@@ -8,7 +8,7 @@ Criação e configuração do vault Obsidian usado pelo Agent Core Squad. Faz pa
 | [Skills](plano-skills.md) | `squad-init` e skills de padrões |
 | Este arquivo | estrutura, modelos de nota, configuração e regras de gravação do vault |
 
-As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault são L07, L16, L18, L19, L22 e L24.
+As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault são L18, L19, L22 e L24.
 
 ## Decisões
 
@@ -47,6 +47,11 @@ Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em 
 **O que vale hoje e o que vai mudar:** as pastas `01-product/` a `09-infra/` mostram o estado atual do projeto. Uma mudança aprovada e ainda não entregue aparece só em `11-deliveries/` e no ADR novo. A nota da regra, do endpoint ou da entidade muda depois da aprovação 3. Se a demanda for cancelada, o estado atual continua certo. Em projeto novo, visão e escopo do MVP entram antes, como `planejado`, porque ainda não há estado atual.
 
 **Correção rápida:** não tem aprovação 1, então só há gravação após a aprovação 3, e apenas se mudou algo registrado, gerou aprendizado ou o perfil é novo. Ver [Fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-rápida).
+
+**PR recusado ou ainda não integrado:** a 2ª atualização acontece antes do merge, então `confirmado` significa entregue e aprovado por você, não integrado à base. Se o PR for recusado, a correção segue os mesmos momentos:
+- na próxima 1ª atualização, a entrega recusada em `11-deliveries/` passa a `cancelado`, com o motivo;
+- na próxima 2ª atualização, as notas do estado atual que vieram dela voltam a descrever o que existe na base; a nota que só existia por causa dela, inclusive o ADR, passa a `cancelado`, e o ADR que ela substituiu volta a `confirmado`;
+- entre as duas, a consulta avisa que nota com `origem` em entrega cancelada não vale. Correção rápida não tem pasta em `11-deliveries/`, então o aviso depende de você, até a 2ª atualização.
 
 Fora desses momentos, o vault é só leitura. A única exceção é o [mapeamento inicial](#mapeamento-inicial-de-projeto-existente), que você solicita e aprova.
 
@@ -210,13 +215,13 @@ tags: []
 | `rascunho` | só no perfil: há comandos ainda não executados |
 | `planejado` | aprovado na aprovação 1, ainda não entregue; só em `11-deliveries/`, ADR novo e, em projeto novo, visão e escopo do MVP |
 | `confirmado` | entregue e aprovado, ou mapeado e aprovado por você |
-| `cancelado` | demanda cancelada; gravado na próxima atualização permitida |
+| `cancelado` | demanda cancelada ou com PR recusado; gravado na próxima atualização permitida |
 | `substituido` | decisão ou regra trocada por outra, com link para a nova; gravado só na 2ª atualização |
 
 | Modelo | Seções |
 |---|---|
 | `project-template.md` | Resumo, estado do MVP, demandas abertas, links principais |
-| `profile-template.md` | Situação, branch base, áreas ativas, padrões, restrições e módulos (caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos). Conteúdo completo em [Modelo do perfil](#modelo-do-perfil) |
+| `profile-template.md` | Situação, branch base, áreas ativas, padrões, restrições e módulos (caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos e ambiente de teste). Conteúdo completo em [Modelo do perfil](#modelo-do-perfil) |
 | `business-rule-template.md` | Regra, a quem se aplica, exceções, exemplos, onde é aplicada no código |
 | `module-template.md` | Responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção |
 | `flow-template.md` | Objetivo, quem inicia, passos, diagrama, falhas e tratamento |
@@ -290,6 +295,14 @@ tags: []
 | Lint | <comando> | NÃO VALIDADO |
 | Build | <comando> | NÃO VALIDADO |
 
+**Ambiente de teste**
+
+- **Variáveis necessárias:** <nomes, sem valores, e caminho do .env.example; ou "não usa">
+- **Serviços necessários:** <banco, fila ou outro, e como iniciar localmente; ou "nenhum">
+- **Testes que usam banco:** <sim ou não, e comando para rodar os demais sem ele, se existir>
+- **Banco de teste:** <local ou descartável, com servidor e nome, sem usuário nem senha>
+- **Confirmação do banco:** <pendente | confirmado pelo usuário em AAAA-MM-DD | não se aplica>
+
 ## Comandos globais
 
 <só em monorepo, se existirem>
@@ -297,7 +310,7 @@ tags: []
 
 - A seção de módulo se repete para cada módulo. Projeto simples tem um, na raiz.
 - Seção sem informação recebe "Não informado".
-- A lacuna L07 (ambiente de teste) da [auditoria](auditoria.md) ainda pode acrescentar campos. A mudança é feita aqui, antes da criação do vault.
+- O ambiente de teste segue as regras do plano do time, em [Ambiente e banco de teste](plano-time-de-agentes.md#ambiente-e-banco-de-teste). Só a sua resposta muda a confirmação do banco, e ela entra na próxima gravação permitida.
 
 ## Pacote de gravação
 
@@ -319,7 +332,7 @@ NÃO INFORMADO: seções sem informação, já perguntadas ao usuário quando im
 |---|---|---|---|
 | 01-product/ | visão, escopo do MVP e roadmap | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
 | 02-business-rules/ | regras, exceções, exemplos e termos | requisitos aprovados, conferidos com o entregue | 2ª |
-| 03-architecture/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelos devs | 1ª, se for novo; mudanças na 2ª |
+| 03-architecture/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelos devs; sua confirmação do banco de teste | 1ª, se for novo; mudanças na 2ª |
 | 03-architecture/, demais | visão geral, módulos e fluxos | desenho aprovado e diff | 2ª |
 | 04-technical-rules/ | código, segurança, erros e testes | desenho aprovado e diff | 2ª |
 | 05-endpoints/ | rota, acesso, request, response, erros, regras e eventos | contratos do desenho e diff | 2ª |
@@ -346,7 +359,7 @@ O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
 3. Em nota existente, muda só as seções recebidas e preserva as demais.
 4. Escolhe nome, pasta e links pelas convenções do vault e atualiza catálogos, nota de entrada e índice.
 5. Na 1ª atualização, nota fora do que esse momento permite: devolve `BLOCKED` e não grava nada desse pacote. Exceções: marcar como `cancelado` uma demanda anterior que você cancelou e atualizar índice, catálogos e nota de entrada.
-6. Na consulta, separa o que vale hoje do que está `planejado` em demanda ainda não entregue.
+6. Na consulta, separa o que vale hoje do que está `planejado` em demanda ainda não entregue e avisa quando a `origem` de uma nota é uma entrega `cancelado`.
 7. Contradição entre o pacote e uma nota existente que não esteja marcada para atualizar ou substituir: devolve `NEEDS_DECISION`.
 
 ## Mapeamento inicial de projeto existente

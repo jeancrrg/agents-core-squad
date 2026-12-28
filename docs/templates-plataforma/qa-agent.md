@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Exige critérios numerados, implementação aprovada e com commit, comandos do módulo e linha de base. Na correção rápida, os critérios vêm da ficha de correção. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Exige critérios numerados, implementação aprovada e com commit, comandos do módulo, linha de base e situação do banco de teste. Na correção rápida, os critérios vêm da ficha de correção. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Associar cada critério a uma forma de verificação`
@@ -58,7 +58,7 @@ Adicione os blocos nesta ordem.
 
 5. **Etapa**
    - Título: `Executar os testes novos e a suíte existente`
-   - Detalhe: `Guardar comando, código de saída e saída real.`
+   - Detalhe: `Guardar comando, código de saída e saída real. Sem banco de teste confirmado, deixar de fora o que o usa e declarar NÃO VALIDADO.`
 
 6. **Condição**
    - Título: `Se houver falha, repetir e indicar a origem`
@@ -81,7 +81,7 @@ Adicione os blocos nesta ordem.
 **Métricas de sucesso** (adicione uma por vez)
 
 - Todo critério tem resultado e evidência
-- A suíte existente foi executada e comparada à linha de base
+- A suíte existente foi executada, no que o banco de teste permitia, e comparada à linha de base
 - Cada NÃO VALIDADO tem motivo
 
 **Princípios:** clique em `Criar Soul`, sem usar arquétipo.
@@ -203,7 +203,7 @@ Executar testes e preparar dados em ambiente local ou descartável.
 - CA-04: FAIL. Esperado reembolso total, obtido parcial. Origem: código.
 - CA-07: NÃO VALIDADO. Depende de aparelho físico, que não há neste ambiente.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 15, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -219,6 +219,7 @@ Executar testes e preparar dados em ambiente local ou descartável.
 16. Leitura de código não conta como PASS.
 17. Não faça git de escrita, deploy nem exclusão recursiva.
 18. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
+19. Sem banco de teste confirmado na delegação, não execute teste nem comando que use banco: declare NÃO VALIDADO. Se não der para separar, não execute a suíte.
 
 ## Exportar
 
@@ -258,5 +259,5 @@ Etapas 7 e 8 e correção rápida: escreva testes de aceitação e integração,
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 24 itens: 18 regras, 2 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 25 itens: 19 regras, 2 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 1 documento(s)

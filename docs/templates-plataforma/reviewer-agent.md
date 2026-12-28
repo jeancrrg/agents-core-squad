@@ -58,11 +58,11 @@ Adicione os blocos nesta ordem.
 
 5. **Etapa**
    - Título: `Procurar defeitos`
-   - Detalhe: `Erro de lógica, caso limite, falha de segurança, perda de dado, concorrência e quebra de compatibilidade.`
+   - Detalhe: `Erro de lógica, caso limite, falha de segurança, perda de dado, concorrência e quebra de compatibilidade. No .env.example, segredo real ou exemplo que aponta para ambiente remoto é BLOQUEANTE.`
 
 6. **Condição**
    - Título: `Se houver testes no diff, conferir se detectam erro`
-   - Detalhe: `O teste falharia caso o comportamento estivesse errado?`
+   - Detalhe: `O teste falharia caso o comportamento estivesse errado? Teste existente alterado sem critério aprovado que justifique é BLOQUEANTE.`
 
 7. **Condição**
    - Título: `Se houver documentação no diff, conferir com o entregue`

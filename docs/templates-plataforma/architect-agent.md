@@ -50,7 +50,7 @@ Adicione os blocos nesta ordem.
 
 3. **Condição**
    - Título: `Se o pedido for de perfil, identificar módulos, versões e comandos`
-   - Detalhe: `Ler manifestos, CI e código. Não executar instalação nem build: os comandos saem como NÃO VALIDADO.`
+   - Detalhe: `Ler manifestos, CI e código. Não executar instalação nem build: os comandos saem como NÃO VALIDADO. Incluir o ambiente de teste.`
 
 4. **Condição**
    - Título: `Se o projeto estiver vazio, propor a stack no desenho`
@@ -161,7 +161,7 @@ Título (31/80)
 Seções de perfil, desenho e ADR
 ```
 
-Conteúdo (742/4.000)
+Conteúdo (1026/4.000)
 
 ````markdown
 Seção sem informação recebe "Não informado"; nunca é preenchida por suposição.
@@ -171,6 +171,7 @@ Seção sem informação recebe "Não informado"; nunca é preenchida por suposi
 - Situação: rascunho até os comandos serem executados.
 - Branch base, áreas ativas, padrões e restrições.
 - Módulos: caminho, tipo (web, mobile, API ou dados), linguagens e versões, agente responsável e comandos de instalar, rodar, testar, lint e build.
+- Ambiente de teste, por módulo: variáveis só pelo nome e caminho do .env.example, serviços necessários e como iniciar, se os testes usam banco e como rodar os demais sem ele. Banco de teste: Não informado. Confirmação do banco: pendente, ou não se aplica se o projeto não usa banco.
 - Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais.
 
 ## Desenho

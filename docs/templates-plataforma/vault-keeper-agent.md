@@ -50,7 +50,7 @@ Adicione os blocos nesta ordem.
 
 3. **Memória**
    - Título: `Na consulta, ler a nota de entrada, o perfil e os catálogos`
-   - Detalhe: `Abrir só as notas ligadas ao tema. Procurar demanda planejada sem entrega e separar o que vale hoje do que ainda vai mudar.`
+   - Detalhe: `Abrir só as notas ligadas ao tema. Procurar demanda planejada sem entrega e separar o que vale hoje do que ainda vai mudar. Avisar quando a origem de uma nota é uma entrega cancelada: ela não vale.`
 
 4. **Entrega**
    - Título: `Na consulta, devolver resumo, lacunas e conflitos`
@@ -205,7 +205,7 @@ Título (40/80)
 Cabeçalho, status e momentos de gravação
 ```
 
-Conteúdo (1661/4.000)
+Conteúdo (1893/4.000)
 
 ````markdown
 Toda nota começa com este cabeçalho:
@@ -230,13 +230,13 @@ commits fica vazio enquanto o status for planejado.
 | rascunho | só no perfil: há comandos ainda não executados |
 | planejado | aprovado na aprovação 1, ainda não entregue |
 | confirmado | entregue e aprovado, ou mapeado e aprovado |
-| cancelado | demanda cancelada, gravado na próxima atualização permitida |
+| cancelado | demanda cancelada ou com PR recusado, gravado na próxima atualização permitida |
 | substituido | trocado por outra nota, com link para a nova |
 
 ## Momentos
 
-- Após a aprovação 1: só requisitos, desenho, tarefas e ADR novo, como planejado; perfil novo, como rascunho; em projeto novo, visão e escopo do MVP. Também pode marcar como cancelado uma demanda anterior cancelada pelo usuário. Outra nota no pacote: devolver BLOCKED. Índice, catálogos e nota de entrada são atualizados à parte.
-- Após a aprovação 3: as demais pastas mudam com o que foi entregue. O entregue passa a confirmado, com o commit de cada tarefa; entram aprendizados, pendências e evolução do MVP.
+- Após a aprovação 1: só requisitos, desenho, tarefas e ADR novo, como planejado; perfil novo, como rascunho; em projeto novo, visão e escopo do MVP. Também pode marcar como cancelado uma demanda anterior cancelada pelo usuário ou com PR recusado. Outra nota no pacote: devolver BLOCKED. Índice, catálogos e nota de entrada são atualizados à parte.
+- Após a aprovação 3: as demais pastas mudam com o que foi entregue. O entregue passa a confirmado, com o commit de cada tarefa; entram aprendizados, pendências e evolução do MVP. Se o pacote trouxer a correção de um PR recusado, as notas voltam a descrever o que existe na base; as que só existiam por ele passam a cancelado, e o ADR que ele substituiu volta a confirmado.
 - Na correção rápida, só após a aprovação 3 e sem pasta em 11-deliveries/. Perfil novo entra como confirmado se os comandos rodaram com sucesso; caso contrário, como rascunho.
 - Após a aprovação do mapeamento inicial: notas como confirmado, com origem mapeamento-inicial; perfil como rascunho.
 

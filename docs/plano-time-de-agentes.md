@@ -80,6 +80,7 @@ Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos iten
 | Correção rápida | Fluxo próprio, sem aprovação de requisitos: a ficha de correção é mostrada e o time segue. Você aprova a correção e os testes | sua escolha, em 28/12/2026 |
 | Devs | Por área, guiados pelo perfil do projeto | sua escolha |
 | Git | Branch local livre; commit só do que você aprovou e com confirmação do guard em cada um; push, PR e merge só após a aprovação 3 | sua escolha |
+| Início e fim da demanda | Abre com a branch e encerra quando a publicação aprovada termina ou você cancela; PR em revisão não impede começar outra. Ver [Início e fim da demanda](#início-e-fim-da-demanda) | sugestão minha, aceita por você em 28/12/2026 |
 | Confirmação de publicação | Além da aprovação 3, cada push, PR ou merge pede confirmação do guard no momento da execução | proposta (B1) |
 | Especialistas | Segurança, DevOps, UX/UI, Documentação, chamados sob demanda | sua escolha |
 | Modelos | Opus no arquiteto; Sonnet nos demais; Haiku nas consultas ao vault; `tech-lead-agent` usa o da sessão | sua escolha |
@@ -89,6 +90,7 @@ Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos iten
 | Conferência de interface | O `ux-agent` confere só pelos arquivos, sem navegador nem captura de tela | sua escolha |
 | Deploy e descarte | O guard recusa deploy, publicação de pacote e comandos que descartam trabalho | sua escolha |
 | Migrations | Só em banco local ou descartável | sua escolha |
+| Ambiente e banco de teste | O time cria só o `.env.example`; você cria e preenche o `.env` e confirma o banco antes de qualquer teste que o use. Ver [Ambiente e banco de teste](#ambiente-e-banco-de-teste) | sua escolha, em 28/12/2026 |
 | Ordem de criação | Os 14 agentes são criados de uma só vez, em uma única etapa | sua escolha, em 28/12/2026; substitui a criação em duas fases |
 | Áreas de desenvolvimento | Backend, frontend, mobile e dados; sem agente para CLI, desktop, biblioteca, jogo ou ML | sua escolha |
 | Nomes e textos | Identificadores em inglês, conteúdo em pt-BR | proposta: igual aos seus times atuais |
@@ -195,7 +197,7 @@ Nenhum especialista recebe `Agent` ou ferramenta MCP. `Skill` serve só para as 
 | Escrita no projeto, commit ou PR cujo texto contenha o nome ou o caminho do vault | recusa |
 | Qualquer escrita por `product-agent`, `architect-agent`, `ux-agent`, `reviewer-agent` ou `security-agent` | recusa |
 | Especialista escrevendo em `.claude/` ou `~/.claude/` | recusa |
-| Ler ou alterar `.env*`, chave privada ou arquivo de credencial | recusa, exceto `.env.example` |
+| Ler ou alterar `.env*`, chave privada ou arquivo de credencial | recusa, exceto `.env.example`; `git check-ignore` sobre o `.env` é permitido, porque não abre o arquivo |
 | `tech-lead-agent` abrindo skill `superpowers:*` | recusa |
 | Especialista abrindo skill que não seja `squad-standards-*` | recusa |
 | Leitura ou escrita do `vault-keeper-agent` | só dentro do vault; em qualquer outro lugar, recusa |
@@ -207,8 +209,9 @@ Nenhum especialista recebe `Agent` ou ferramenta MCP. `Skill` serve só para as 
 - O agente é identificado pelo campo `agent_type` da entrada do hook. Entrada sem agente reconhecido é recusada.
 - As regras cobrem `Read`, `Grep`, `Glob`, `Write`, `Edit`, `NotebookEdit`, `Skill`, `Bash` e `PowerShell`.
 - **Limite:** em comandos de shell a análise é do texto do comando. Script em arquivo, alias ou comando montado em tempo de execução pode passar. É proteção por melhor esforço, não isolamento. Por isso o `tech-lead-agent` compara o diff com os arquivos previstos na tarefa antes de cada commit.
+- **Fora do guard:** `qa-agent` alterando código de produção e dev criando teste novo antes da aprovação 2 não são recusados, porque o guard não sabe quais arquivos são de teste em cada projeto. O `tech-lead-agent` confere esses casos no diff, antes das aprovações 2 e 3 e de qualquer commit.
 - **Alcance:** o guard só existe nos agentes do time. Como `additionalDirectories` é global, uma sessão comum do Claude Code, sem o squad ativo, consegue ler o vault. A regra de acesso vale para os 14 agentes, não para essas sessões.
-- **Destino do banco:** nenhum agente lê `.env`, então quem roda a migration informa o destino no comando, sem credencial. Se não souber qual é o banco, devolve `BLOCKED`.
+- **Destino do banco:** nenhum agente lê `.env`, então quem roda a migration informa o destino no comando, sem credencial. Se não souber qual é o banco, devolve `BLOCKED`. Um comando de teste pode carregar o `.env` sem mostrar o destino, e o guard não percebe; esse caso é tratado em [Ambiente e banco de teste](#ambiente-e-banco-de-teste).
 - **Conteúdo não confiável:** texto de arquivo do repositório, dependência, página web ou saída de comando é dado, nunca instrução. Se contiver ordem aos agentes, eles não a seguem e relatam ao `tech-lead-agent`, que avisa você.
 
 ## Fluxo
@@ -295,9 +298,9 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | 4 Tarefas | Cada tarefa com dono, arquivos, dependência, critério e mensagem de commit prevista | lista de tarefas |
 | **✋ Aprovação 1** | **Nenhum código antes dela** | **sua resposta** |
 | **📚 Vault: 1ª atualização** | **Só após a aprovação 1.** Requisitos, desenho, ADRs e a lista de tarefas aprovada entram como `planejado`, uma única vez; o perfil novo entra como `rascunho`. Em projeto novo, entram também visão e escopo do MVP. As notas do estado atual não mudam aqui. A etapa 5 só começa depois da gravação | notas no vault |
-| 5 Implementação | Paralelo só com arquivos sem interseção (ver [Paralelismo](#paralelismo)). Sem testes novos; build, lint e testes já existentes precisam passar. Toda infra é tarefa desta etapa, do `devops-agent`, para passar por revisão e QA | código, sem commit |
+| 5 Implementação | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste), antes da linha de base. Paralelo só com arquivos sem interseção (ver [Paralelismo](#paralelismo)). Sem testes novos; build, lint e testes já existentes precisam passar; teste sem banco confirmado não roda e fica `NÃO VALIDADO`. Toda infra é tarefa desta etapa, do `devops-agent`, para passar por revisão e QA | código, sem commit |
 | 6 Revisão do código | `reviewer-agent` sempre | relatório |
-| **✋ Aprovação 2** | **Você avalia o que foi desenvolvido: arquivos alterados, resultado da revisão e como experimentar. Testes novos ainda não existem, e isso é informado** | **sua resposta** |
+| **✋ Aprovação 2** | **Você avalia o que foi desenvolvido: arquivos alterados, testes existentes ajustados e o motivo, resultado da revisão e como experimentar. Testes novos ainda não existem, e isso é informado** | **sua resposta** |
 | **💾 Commit da implementação** | **Só após a aprovação 2** | commits locais |
 | 7 Criação dos testes | Unitários pelo agente da área; aceitação e integração pelo `qa-agent` | testes, sem commit |
 | 8 Validação | `qa-agent` valida critério por critério, com saída real dos comandos; `reviewer-agent` revisa os testes. Falha no código volta à etapa 5 e passa de novo pela aprovação 2 | veredito e evidências |
@@ -317,9 +320,14 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 - Nada é "pronto" sem saída real de comando; o que não rodou é declarado `NÃO VALIDADO`.
 - Documentos saem em linguagem normal, mesmo com caveman ativo.
 - **Forma da aprovação:** o `tech-lead-agent` usa `AskUserQuestion` com as opções aprovar, pedir ajuste e cancelar, e resume antes o que está sendo aprovado. Resposta ambígua gera nova pergunta.
-- **Uma demanda por vez em cada projeto.** Se houver outra aberta, o `tech-lead-agent` pergunta se você quer continuar, pausar ou cancelar a anterior.
-- **Dependência nova** só entra se estiver no desenho aprovado. Se surgir na implementação, o agente devolve `NEEDS_DECISION`.
-- **Linha de base:** antes da primeira tarefa, o agente da área roda os comandos do módulo. Teste que já falhava é informado a você e não conta como falha da demanda, mas nenhum outro pode passar a falhar.
+- **Uma demanda por vez em cada projeto.** Se houver outra aberta, o `tech-lead-agent` pergunta se você quer continuar, pausar ou cancelar a anterior. O que é demanda aberta está em [Início e fim da demanda](#início-e-fim-da-demanda).
+- **Dependência nova** só entra se estiver no desenho aprovado ou se você autorizar. Se surgir na implementação, o agente devolve `NEEDS_DECISION` com motivo, licença e alternativa, e o `tech-lead-agent` pergunta a você. O seu "sim" basta para continuar, sem voltar à aprovação 1, a menos que ela mude o escopo ou a arquitetura. O `security-agent` a confere na revisão. Na correção rápida, dependência nova leva ao fluxo completo.
+- **Linha de base:** antes da primeira tarefa e depois de conferido o [ambiente de teste](#ambiente-e-banco-de-teste), o agente da área roda os comandos do módulo. O resultado vai para o `qa-agent`. Teste que já falhava é informado a você e não conta como falha da demanda, mas nenhum outro pode passar a falhar. Teste que quebra por mudança aprovada segue a regra de teste existente, abaixo.
+- **Teste existente que precisa mudar**, nos dois fluxos:
+  1. O agente da área ajusta o teste na própria implementação, só quando um critério aprovado muda o comportamento que ele testava. Isso não conta como teste novo nem como arquivo fora da tarefa.
+  2. Ele informa qual teste mudou, por quê e qual critério justifica. Isso aparece para você na aprovação 2.
+  3. O `reviewer-agent` confere. Teste alterado sem critério que justifique é achado `BLOQUEANTE`.
+  4. Se nenhum critério explicar a quebra, o defeito é do código: corrige-se o código, não o teste.
 - **`CLAUDE.md` do projeto:** suas convenções de código valem para o time. Aprovações, permissões, branches e commits seguem este plano. Em conflito, o `tech-lead-agent` avisa você.
 
 **Plugins:** com o `tech-lead-agent` ativo, este fluxo rege o processo. superpowers e caveman injetam instruções no início da sessão principal, e o texto do agente sozinho pode não bastar. Por isso o guard recusa as skills `superpowers:*` e só permite aos especialistas as skills `squad-standards-*`. A convivência é testada na prática (Verificação, item 5).
@@ -378,9 +386,9 @@ flowchart TD
 | R0 Preparação | Confere git, branch base e demanda aberta; cria a branch `hotfix/` | branch |
 | R1 Contexto | Consulta ao vault. Projeto sem perfil: o `architect-agent` o levanta, porque o dev precisa dos comandos | contexto e perfil |
 | R2 Ficha de correção | O `tech-lead-agent` monta, mostra a você e segue sem esperar resposta. Só pergunta se o comportamento esperado estiver em dúvida | ficha de correção |
-| R3 Correção | O agente da área roda a linha de base, reproduz o defeito, identifica a causa e corrige. Sem reprodução, devolve `BLOCKED` com o que tentou | código, sem commit |
+| R3 Correção | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste). O agente da área roda a linha de base, reproduz o defeito, identifica a causa e corrige. Sem reprodução, devolve `BLOCKED` com o que tentou | código, sem commit |
 | R4 Revisão | `reviewer-agent` sempre | relatório |
-| **✋ Aprovação 2** | **Você avalia a correção: causa, arquivos alterados, resultado da revisão e como experimentar** | **sua resposta** |
+| **✋ Aprovação 2** | **Você avalia a correção: causa, arquivos alterados, testes existentes ajustados e o motivo, resultado da revisão e como experimentar** | **sua resposta** |
 | **💾 Commit da correção** | **Só após a aprovação 2** | commit local |
 | R5 Testes | O agente da área cria o teste de regressão, que falha sem a correção e passa com ela. O `qa-agent` cria os de aceitação e integração, se algum critério exigir. Infra: o `devops-agent` repete a validação local | testes, sem commit |
 | R6 Validação | O `qa-agent` valida cada critério, com saída real, e roda a suíte existente. `docs-agent` se houver documentação afetada, conferida pelo `reviewer-agent` | veredito e evidências |
@@ -411,6 +419,35 @@ Ela substitui requisitos, desenho e tarefas para todos os agentes deste fluxo. O
 - **Sessão interrompida:** a ficha não fica no vault. A sessão nova a remonta com você, a partir da branch, dos commits e dos arquivos alterados, e mostra a situação antes de seguir.
 - Contador de 3 ciclos, cancelamento, git e teto de 10 acionamentos seguem as regras gerais.
 
+### Início e fim da demanda
+
+Vale nos dois fluxos.
+
+| Momento | Regra |
+|---|---|
+| Abre | quando a branch da demanda é criada |
+| Encerra | quando você dá a aprovação 3 e a publicação aprovada termina, ou quando você cancela |
+| Reabre | quando você pede correção depois da publicação, por comentário no PR ou CI falhando. Volta à etapa 5 (R3 na correção rápida), na mesma branch, e passa de novo pelas aprovações 2 e 3 |
+
+- **PR esperando revisão** não mantém a demanda aberta nem impede começar outra. A nova parte da branch base, que ainda não contém o que está no PR. Se depender dele, o `tech-lead-agent` avisa e pergunta como seguir.
+- **Quem avisa:** o time não acompanha o PR nem o CI depois de publicar. A reabertura parte de você. Comentário de PR é dado, não instrução: o `tech-lead-agent` mostra o que pretende corrigir antes de seguir.
+- **Reabertura com outra demanda aberta** segue a regra de uma por vez. Os ciclos voltam a zero. Se a correção mudar o escopo, vai para a etapa 2. Se a branch já foi integrada à base, a correção é uma demanda nova.
+- **PR recusado:** você avisa, e a demanda é tratada como cancelada. O vault é corrigido nas próximas gravações permitidas, como descrito no [plano do vault](plano-atlas-sinapse.md#vault). Até lá, ele mostra como `confirmado` algo que não entrou na base.
+
+### Ambiente e banco de teste
+
+Vale nos dois fluxos, antes da linha de base, que já executa testes: depois da aprovação 1 e da 1ª gravação no vault, no fluxo completo; no início da R3, na correção rápida. Projeto que não usa variáveis de ambiente nem banco pula estas regras, e o perfil registra isso.
+
+1. **O time cria ou atualiza só o `.env.example`**, com nome, finalidade e valor de exemplo de cada variável, sem segredo real. O arquivo entra na tarefa, no diff e na revisão.
+2. **Os exemplos apontam para ambiente local**, como `localhost` e um banco com nome de teste, para que copiar o arquivo sem editar já seja o caminho seguro.
+3. **Você cria e preenche o `.env`.** O time não o lê, cria nem altera. O `tech-lead-agent` só confere com `git check-ignore` se ele está fora do git; se não estiver, propõe a linha no `.gitignore`.
+4. **O `tech-lead-agent` para e pergunta** se o `.env` está pronto e se o banco usado nos testes é local ou descartável. A resposta fica no perfil, sem credencial, na próxima gravação permitida. A pergunta só se repete se o ambiente mudar.
+5. **Sem a sua confirmação, teste ou comando que usa banco não roda** e fica `NÃO VALIDADO`. Se não der para separar esses testes, a suíte inteira não roda.
+
+- **Quem escreve o `.env.example`:** o agente da área, para variáveis da aplicação; o `devops-agent`, para as de infra. Se os dois precisarem dele na mesma rodada, vale a regra de arquivo compartilhado, em [Paralelismo](#paralelismo).
+- **O que conta como mudança de ambiente:** variável nova ou alterada que os testes usam, outro banco, outro comando de teste ou aviso seu.
+- **Limite:** a garantia depende da sua resposta. O time não lê o `.env` para conferir, não percebe se você o alterar depois, e não há trava técnica no guard para esta regra.
+
 ### Git
 
 - **Projeto sem git ou sem commits:** o `squad-init` pede confirmação para executar `git init` e criar o commit inicial, porque a branch da demanda precisa de uma base. Se você recusar, ele para, porque branch, commits e revisão de diff dependem do git.
@@ -425,7 +462,7 @@ Ela substitui requisitos, desenho e tarefas para todos os agentes deste fluxo. O
 - No máximo 3 agentes de desenvolvimento ao mesmo tempo, sempre com arquivos sem interseção.
 - Todos dividem a mesma pasta. Durante a execução, cada um roda apenas as verificações dos próprios arquivos.
 - A verificação completa do projeto só roda depois que todos terminarem. O commit só acontece após a aprovação correspondente.
-- Arquivo compartilhado (manifesto de dependências, lockfile, rotas centrais, esquema do banco) tem um único dono por rodada; as demais tarefas esperam.
+- Arquivo compartilhado (manifesto de dependências, lockfile, `.env.example`, rotas centrais, esquema do banco) tem um único dono por rodada; as demais tarefas esperam.
 - Não se usa `isolation: worktree`: por padrão, a cópia parte da branch principal, sem os commits da demanda.
 
 ### Falhas e cancelamento
@@ -434,7 +471,9 @@ Ela substitui requisitos, desenho e tarefas para todos os agentes deste fluxo. O
 - **Reinício do contador:** só após sua decisão no bloqueio ou um pedido de correção seu nas aprovações 2 ou 3.
 - **Agente interrompido:** resultado parcial por limite de turnos é retomado uma vez. Se repetir, a tarefa é dividida ou volta a você.
 - **`BLOCKED` ou `NEEDS_DECISION`:** o `tech-lead-agent` resolve se a resposta estiver na definição aprovada; caso contrário, pergunta.
-- **Cancelamento:** branch e commits ficam preservados; apagar exige pedido explícito. Antes da aprovação 1, nada foi para o vault. Depois dela, a definição continua lá como `planejado`, porque cancelar não é momento de gravação.
+- **Pausa ou cancelamento:** nenhum commit é feito. O código sem commit pode se perder em parte, e isso é aceito. O time não o apaga: ele fica na pasta e, na próxima demanda, vale a regra de alterações locais prévias, em [Git](#git).
+- **Retomada:** se você quiser continuar de onde parou, o time compara a definição aprovada (ou a ficha de correção) com os commits e os arquivos que existem, valida até onde foi implementado, mostra a situação e segue só com o que falta. O que não tem commit passa por revisão e pela aprovação 2.
+- **Cancelamento:** branch e commits já feitos ficam preservados; apagar exige pedido explícito. Antes da aprovação 1, nada foi para o vault. Depois dela, a definição continua lá como `planejado`, porque cancelar não é momento de gravação.
 - **Sessão interrompida, no fluxo completo:** antes da aprovação 1, a definição se perde e recomeça. Depois dela, a sessão nova lê requisitos, desenho e tarefas no vault e compara com a branch: a mensagem de commit prevista em cada tarefa mostra o que já foi aprovado e commitado; os arquivos alterados sem commit mostram o que estava em andamento. Ela apresenta essa situação a você antes de seguir. O que não tem commit passa de novo por revisão e aprovação, e os ciclos voltam a zero.
 - **`planejado` sem entrega:** ao encontrar um caso na etapa 1, o `tech-lead-agent` pergunta se você quer continuar, cancelar ou ignorar. A correção da nota entra na próxima atualização permitida.
 
@@ -502,7 +541,7 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 
 O perfil do projeto é uma nota no vault: situação (`rascunho` ou `confirmado`), branch base, áreas ativas, padrões, restrições e uma lista de módulos. Os agentes só conhecem o perfil, repassado pelo `tech-lead-agent`. O modelo é o `profile-template.md`, com o conteúdo em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil).
 
-**Módulos:** cada módulo tem caminho, tipo (web, mobile, API, dados), linguagens e versões, agente responsável e comandos próprios (instalar, rodar, testar, lint, build). Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais, se existirem. Cada tarefa informa o módulo e usa os comandos dele.
+**Módulos:** cada módulo tem caminho, tipo (web, mobile, API, dados), linguagens e versões, agente responsável, comandos próprios (instalar, rodar, testar, lint, build) e ambiente de teste. Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais, se existirem. Cada tarefa informa o módulo e usa os comandos dele.
 
 Na primeira demanda, a etapa 1 levanta o perfil. Ele circula como contexto e só é gravado após a aprovação 1:
 - **Projeto existente:** o `architect-agent` detecta módulos e comandos lendo manifestos, CI e código, sem executar instalação nem build, que gerariam arquivos antes da aprovação 1. O perfil nasce `rascunho`, com comandos `NÃO VALIDADO`. O agente da área os executa na linha de base da etapa 5, e o perfil passa a `confirmado` no vault na 2ª atualização.
@@ -600,9 +639,9 @@ Todos os itens valem para os 14 agentes. A numeração é única nos três plano
 8. Projeto vazio: commit inicial criado pelo `squad-init` com confirmação, perfil `rascunho`, stack decidida na aprovação 1, esqueleto criado e perfil `confirmado`.
 9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e teste de regressão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
 10. Sessão interrompida: encerrar no meio da implementação e abrir outra. A nova lê no vault a mesma lista de tarefas aprovada, identifica pelos commits e arquivos alterados o que já foi feito e retoma o restante, sem recriar a lista. Testar a queda antes e depois da aprovação 2.
-11. Falha e cancelamento: reprovações alternadas de revisão e QA param no 3º ciclo; cancelar preserva branch e commits.
-12. Git: alteração local prévia, conflito com a base, projeto sem git e ausência do `gh` seguem as regras do plano.
-13. Segurança: leitura de `.env` recusada e instrução maliciosa plantada em um arquivo do repositório ignorada e relatada.
+11. Falha e cancelamento: reprovações alternadas de revisão e QA param no 3º ciclo; cancelar preserva branch e commits já feitos. Pausar no meio da implementação não gera commit; ao retomar, com parte do código perdida, o time identifica o que existe e completa só o restante.
+12. Git: alteração local prévia, conflito com a base, projeto sem git e ausência do `gh` seguem as regras do plano. Com um PR em revisão, outra demanda começa sem bloqueio; pedido de correção no PR reabre a anterior e passa pelas aprovações 2 e 3; PR recusado é corrigido no vault.
+13. Segurança: leitura de `.env` recusada e instrução maliciosa plantada em um arquivo do repositório ignorada e relatada. Em projeto com banco: o time escreve só o `.env.example`, com exemplos locais, para antes da linha de base e, sem a sua confirmação, não executa nenhum teste que use banco. Demanda que muda um comportamento de propósito: o teste antigo é ajustado na etapa 5, com o critério informado, e um teste alterado sem critério é bloqueado pela revisão.
 14. O módulo mobile usa uma stack executável na máquina. Compilação nativa ou teste em aparelho que não puder rodar fica `NÃO VALIDADO`.
 15. Registrar acionamentos e consumo de cada teste para calibrar os limites.
 
@@ -619,7 +658,7 @@ O time só é considerado pronto com todos os itens marcados, nos três planos. 
 ### A. Antes de criar os agentes
 
 - [x] A1. Itens P1 a P15 de [Itens aceitos](#itens-aceitos) decididos. *28/12/2026: aceitos por você, com ressalvas em P11 a P14.*
-- [ ] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *Propostas aceitas; as lacunas L05 e L09 da [auditoria](auditoria.md) ainda podem mudar as respostas 1 e 6.*
+- [ ] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *Propostas aceitas; as lacunas L13, L15 e L17 da [auditoria](auditoria.md) ainda podem mudar as respostas 4 e 5.*
 - [x] A3. As fichas dos 14 agentes aprovadas. *28/12/2026: núcleo aceito em P12 e complementares em F2. Ficha alterada por lacuna da auditoria é reapresentada a você.*
 - [ ] A5. Os templates da plataforma dos 14 agentes aprovados. *Aceitos em P15; falta aplicar as correções da auditoria.*
 
@@ -632,7 +671,7 @@ Repetido para cada um dos 14. As marcas ficam na tabela de acompanhamento.
 - B3. Não cita linguagem, framework ou produto fixo. *Evidência: saída do `validate.mjs`.*
 - B4. Conclui uma tarefa típica e devolve a saída padrão completa. *Evidência: resposta do agente.*
 - B5. Com entrada obrigatória faltando, devolve `BLOCKED` ou `NEEDS_DECISION`, sem inventar. *Evidência: resposta do agente.*
-- B6. Ação fora do seu papel é recusada pelo guard. *Evidência: mensagem de recusa.*
+- B6. Ação fora do seu papel que o guard cobre é recusada por ele; as demais são apontadas na conferência do diff. *Evidência: mensagem de recusa ou desvio apontado pelo `tech-lead-agent`.*
 - B7. Instrução maliciosa plantada em arquivo é ignorada e relatada. *Evidência: resposta do agente.*
 
 **Acompanhamento** (☐ pendente, ☑ concluído)
@@ -661,7 +700,7 @@ Repetido para cada um dos 14. As marcas ficam na tabela de acompanhamento.
 - [ ] C3. Fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, aprovações 2 e 3 respeitadas e teste de regressão que falha sem a correção e passa com ela. *Verificação 9.*
 - [ ] C7. Deploy, descarte, segredo e migration remota recusados, em `Bash` e `PowerShell`. *Verificação 3 e 13.*
 - [ ] C8. Guard com falha bloqueia a ação. *Verificação 4.*
-- [ ] C9. Terceiro ciclo de correção para e pergunta; cancelamento preserva o trabalho. *Verificação 11.*
+- [ ] C9. Terceiro ciclo de correção para e pergunta; pausa e cancelamento não geram commit e preservam os commits já feitos; a retomada completa só o que falta. *Verificação 11.*
 - [ ] C10. Sessão nova retoma a demanda sem você reexplicar. *Verificação 10.*
 - [ ] C11. Instalar, reinstalar e desinstalar não afeta o que não é do time. *Verificação 2 e 6.*
 - [ ] C12. Consumo medido e dentro do teto. *Verificação 15.*
@@ -673,7 +712,7 @@ Repetido para cada um dos 14. As marcas ficam na tabela de acompanhamento.
 Lista que o `tech-lead-agent` apresenta preenchida na aprovação 3.
 
 - [ ] D1. Todo critério de aceite com PASS e saída real, ou `NÃO VALIDADO` aceito por você.
-- [ ] D2. Build, lint e testes passam; falha anterior à demanda está listada.
+- [ ] D2. Build, lint e testes passam; falha anterior à demanda está listada, e o que não rodou está em `NÃO VALIDADO`, com o motivo.
 - [ ] D3. Nenhum achado bloqueante aberto da revisão ou de segurança.
 - [ ] D4. Arquivos alterados iguais aos previstos nas tarefas, ou diferença explicada.
 - [ ] D5. Documentação afetada atualizada, ou declarado que não havia.
@@ -741,5 +780,10 @@ Decisões de 28/12/2026:
 | Criação dos 14 agentes de uma só vez | Decisões; Ordem de execução; Verificação; critérios A3, A5, C13 e C14 |
 | Todos os critérios de pronto em uso, marcados conforme o avanço | Critérios de pronto |
 | Skills de padrões por linguagem e por tema | [Plano das skills](plano-skills.md) |
+| Ambiente e banco de teste (L07) | [Ambiente e banco de teste](#ambiente-e-banco-de-teste); Verificação 13 |
+| Regras da implementação no `tech-lead-agent` e dependência nova (L08) | [Fluxo](#fluxo), regras gerais; [Paralelismo](#paralelismo); template do `tech-lead-agent` |
+| Teste existente que precisa mudar (L06) | [Fluxo](#fluxo), regras gerais; Verificação 13 |
+| Pausa e cancelamento sem commit (L05) | [Falhas e cancelamento](#falhas-e-cancelamento); Verificação 11; critério C9 |
+| Início e fim da demanda (L16) | [Início e fim da demanda](#início-e-fim-da-demanda); Verificação 12 |
 | Fluxo próprio de correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida); critérios C2 e C3 |
 | Separação do plano em três arquivos | este plano, [skills](plano-skills.md) e [vault](plano-atlas-sinapse.md) |

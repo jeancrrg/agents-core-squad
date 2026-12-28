@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Tarefa nova ou correção da infra. Exige tarefa com arquivos e critérios, trecho do desenho e comandos do módulo. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Tarefa nova ou correção da infra. Exige tarefa com arquivos e critérios, trecho do desenho, comandos do módulo e situação do banco de teste. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Ler a infra e o pipeline existentes`
@@ -50,7 +50,7 @@ Adicione os blocos nesta ordem.
 
 3. **Etapa**
    - Título: `Implementar só o que a tarefa pede`
-   - Detalhe: `Variáveis de ambiente entram só pelo nome, sem valor, no arquivo de exemplo.`
+   - Detalhe: `Variáveis de infra entram no .env.example, com nome, finalidade e exemplo local, sem segredo real. O .env é do usuário.`
 
 4. **Condição**
    - Título: `Se precisar de serviço pago, acesso ou arquivo fora da tarefa, parar`
@@ -245,7 +245,7 @@ Ler a página oficial encontrada na busca.
 - O pipeline passa na checagem local. A execução remota ficou NÃO VALIDADA.
 - Falta cadastrar duas variáveis no serviço de CI. Só você pode fazer isso.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 16, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -261,6 +261,8 @@ Ler a página oficial encontrada na busca.
 16. Não faça git de escrita nem exclusão recursiva.
 17. Não desative verificação do pipeline para fazer passar.
 18. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
+19. Não crie nem altere o .env. Variável nova vai no .env.example da tarefa, com finalidade e exemplo local, sem segredo real.
+20. Sem banco de teste confirmado na delegação, não execute comando que use banco: declare NÃO VALIDADO.
 
 ## Exportar
 
@@ -300,5 +302,5 @@ Etapa 5 e correções da infra: contêiner, CI/CD, ambientes e observabilidade. 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 27 itens: 18 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 29 itens: 20 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 2 documento(s)

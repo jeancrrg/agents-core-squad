@@ -4,15 +4,15 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** ainda não criar os agentes. Há 4 lacunas bloqueantes em aberto.
+- **Veredito:** ainda não criar os agentes. As lacunas bloqueantes foram resolvidas; faltam pontos importantes e menores, F3, F5 e os testes T1 a T7.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
 
 ## Painel
 
-| Grupo | Total | Resolvidos |
+| Grupo | Total | Resolvidos ou com risco aceito |
 |---|---|---|
-| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 4 |
-| [Importantes](#importantes) (L09 a L18 e L26) | 11 | 3 |
+| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 8 |
+| [Importantes](#importantes) (L09 a L18 e L26) | 11 | 6 |
 | [Menores](#menores) (L19 a L25) | 7 | 1 |
 | [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 3 |
 | [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 0 |
@@ -89,43 +89,43 @@ Precisam de decisão antes de criar qualquer agente.
 
 ### L05. Pausar ou cancelar deixa código sem destino
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** antes da aprovação 2 nada tem commit. O commit exige aprovação, e o guard recusa `git stash` e `git restore`. Ao pausar ou cancelar, o código fica solto na pasta e se mistura à próxima demanda.
-- **Proposta:** ao pausar ou cancelar, oferecer um commit `chore: wip <descrição>` na branch da demanda, com sua autorização explícita. Esse commit não conta como aprovação da implementação.
+- **Proposta original (recusada):** ao pausar ou cancelar, oferecer um commit `chore: wip <descrição>` na branch da demanda, com sua autorização explícita. Esse commit não conta como aprovação da implementação.
 - **Ponto de atenção:** cria uma exceção à regra "zero commit sem aprovação do conteúdo" e à leitura de progresso pelos commits, que precisa reconhecer o `wip` como não aprovado.
-- **Onde atualizar:** plano (metas, Falhas e cancelamento, Branches e commits, permissões); ficha 1; template `tech-lead-agent`.
-- **Decisão:** _pendente_
+- **Onde atualizar:** plano (Falhas e cancelamento, Verificação 11 e critério C9); ficha 1; template `tech-lead-agent`.
+- **Decisão:** em 28/12/2026, você definiu uma solução mais simples: nenhum commit ao pausar ou cancelar, aceitando que parte do código se perca. Se a demanda for retomada, o time valida até onde foi implementado e segue com o restante. A regra "zero commit sem aprovação" fica sem exceção. Detalhes no plano, em [Falhas e cancelamento](plano-time-de-agentes.md#falhas-e-cancelamento).
 
 ### L06. Teste existente que precisa mudar
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** a etapa 5 exige que os testes existentes passem e proíbe testes novos. Quando a demanda muda um comportamento de propósito, o teste antigo quebra, e não está definido quem pode ajustá-lo nem quando.
-- **Proposta:** o desenho lista os testes afetados e o motivo; o dono da área os ajusta na etapa 5; o `reviewer-agent` confere se a mudança corresponde ao critério de aceite. Teste fora da lista gera `NEEDS_DECISION`.
-- **Onde atualizar:** plano (Fluxo); modelo de desenho; fichas 3, 4, 5 e 8 a 10; templates `architect-agent`, `backend-agent`, `reviewer-agent` e dos demais devs.
-- **Decisão:** _pendente_
+- **Proposta original (simplificada):** o desenho lista os testes afetados e o motivo; o dono da área os ajusta na etapa 5; o `reviewer-agent` confere se a mudança corresponde ao critério de aceite. Teste fora da lista gera `NEEDS_DECISION`.
+- **Onde atualizar:** plano (Fluxo); fichas 1, 4, 5 e 8 a 10; templates `tech-lead-agent`, `reviewer-agent` e dos quatro devs.
+- **Decisão:** em 28/12/2026, aceita uma versão mais simples, válida nos dois fluxos e sem lista prévia no desenho. O agente da área ajusta o teste na implementação, só quando um critério aprovado muda o comportamento testado, e informa teste, motivo e critério na aprovação 2. O `reviewer-agent` bloqueia teste alterado sem critério. Sem critério que explique a quebra, corrige-se o código. Detalhes no plano, em [Fluxo](plano-time-de-agentes.md#fluxo), regras gerais.
 
 ### L07. Ambiente local e banco de teste sem dono
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** os agentes não leem nem criam `.env`, e não está definido quem prepara banco, variáveis e dependências para rodar o projeto.
 - **Risco de segurança:** um comando de teste comum pode carregar um `.env` que aponta para um banco remoto. O guard analisa só o texto do comando e não percebe. A linha de base e a suíte existente já correm esse risco.
 - **Proposta:** acrescentar ao perfil a seção "Ambiente de teste", com o que é necessário, quem prepara e o destino do banco confirmado por você. Sem essa confirmação, nenhum teste que use banco é executado.
-- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); plano do vault (Modelo do perfil); fichas 1, 3, 4, 6 e 8 a 10; templates correspondentes.
-- **Decisão:** _pendente_
+- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); plano do vault (Modelo do perfil); regras comuns das fichas e fichas 1, 3 a 6, 8 a 10 e 13; templates correspondentes.
+- **Decisão:** proposta aceita em 28/12/2026, com a sua ideia de o time criar só o `.env.example`, com exemplos locais; você cria e preenche o `.env`. O time para antes da linha de base e pede que você confirme o banco. Sem confirmação, teste que usa banco não roda e fica `NÃO VALIDADO`. A garantia depende da sua resposta, sem trava no guard. Detalhes no plano, em [Ambiente e banco de teste](plano-time-de-agentes.md#ambiente-e-banco-de-teste).
 
 ### L08. Template do `tech-lead-agent` incompleto
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** o plano diz que a definição dele contém o fluxo inteiro, mas o template não trata de:
   - linha de base, que o `qa-agent` exige como entrada;
   - projeto vazio, em que a tarefa do esqueleto vem primeiro;
   - arquivo compartilhado com um único dono por rodada;
   - verificação completa só depois que os agentes em paralelo terminam;
   - dependência nova que surge na implementação.
-- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 8 dos 12 permitidos.
-- **Onde atualizar:** template `tech-lead-agent`; ficha 1.
-- **Depende de:** é melhor fechar por último, porque várias outras decisões entram neste template.
-- **Decisão:** _pendente_
+- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 10 dos 12 permitidos.
+- **Onde atualizar:** plano (Fluxo); fichas 1, 4 e 8 a 10; templates `tech-lead-agent` e dos quatro devs.
+- **Depois desta decisão:** L12, L15, L17, L18 e L20 ainda podem acrescentar regras ao template. Cada ponto o atualiza quando for decidido, e o texto final é aprovado em F5.
+- **Decisão:** em 28/12/2026, aceito um documento novo no template, "Regras da implementação", com linha de base, projeto vazio, arquivo compartilhado, agentes em paralelo e dependência nova. Para dependência nova no meio da implementação, a sua autorização basta, sem voltar à aprovação 1, a menos que ela mude o escopo ou a arquitetura; o `security-agent` a confere na revisão.
 
 ## Importantes
 
@@ -133,11 +133,11 @@ Precisam de decisão antes de iniciar a criação.
 
 ### L09. Estado perdido em sessão longa
 
-- **Situação:** `ABERTO`
+- **Situação:** `RISCO ACEITO`
 - **Problema:** aprovações, ciclos e contagem de acionamentos ficam só no contexto. O Claude Code resume sessões longas, e esses dados podem se perder. O plano trata sessão interrompida, mas não esse caso.
-- **Proposta:** arquivo de estado em `~/.claude/squad/state/`, fora do projeto e do vault. Exige exceção no guard, porque hoje o `tech-lead-agent` não pode escrever ali.
-- **Onde atualizar:** plano (pergunta 6, Falhas e cancelamento, permissões); ficha 1; template `tech-lead-agent`.
-- **Decisão:** _pendente_
+- **Proposta (recusada):** arquivo de estado em `~/.claude/squad/state/`, fora do projeto e do vault. Exige exceção no guard, porque hoje o `tech-lead-agent` não pode escrever ali.
+- **Onde atualizar:** nenhum arquivo do time muda.
+- **Decisão:** risco aceito em 28/12/2026, sem nenhuma correção. Motivo: você abrirá sessões novas sempre que possível, para evitar sessões muito extensas.
 
 ### L10. Agente ausente na fase 1: pular ou parar
 
@@ -176,11 +176,11 @@ Precisam de decisão antes de iniciar a criação.
 
 ### L14. Critério B6 impossível em parte
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** B6 exige que o guard recuse ação fora do papel. Nenhuma regra impede o `qa-agent` de alterar código de produção nem um dev de criar teste na etapa 5.
 - **Proposta:** definir no perfil os caminhos de teste para o guard limitar o `qa-agent`, ou aceitar que esses casos sejam conferidos pelo diff e ajustar o texto de B6.
 - **Onde atualizar:** plano (permissões e critério B6).
-- **Decisão:** _pendente_
+- **Decisão:** em 28/12/2026, aceita a conferência pelo diff, sem regra nova no guard. O `tech-lead-agent` aponta esses desvios antes das aprovações 2 e 3, e o texto de B6 passa a separar o que o guard recusa do que o diff mostra.
 
 ### L15. Modo de permissão da sessão indefinido
 
@@ -192,11 +192,11 @@ Precisam de decisão antes de iniciar a criação.
 
 ### L16. Início e fim de uma demanda
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** "demanda aberta" não tem definição verificável. Também falta dizer o que encerra a demanda e o que fazer com PR recusado, CI falhando ou comentário de revisão. O vault registra `confirmado` antes do merge.
 - **Proposta:** definir a demanda como aberta enquanto a branch não estiver integrada à base ou cancelada. Correção pedida no PR volta à etapa 5. PR recusado é corrigido no vault na próxima atualização permitida.
-- **Onde atualizar:** plano do time (Fluxo e Git); plano do vault; template `tech-lead-agent`.
-- **Decisão:** _pendente_
+- **Onde atualizar:** plano do time (Fluxo e Git); plano do vault; fichas 1 e 7; templates `tech-lead-agent` e `vault-keeper-agent`.
+- **Decisão:** em 28/12/2026, proposta aceita com uma mudança: a demanda encerra quando a publicação aprovada termina, e não no merge. Assim, PR em revisão não impede começar outra. Correção pedida no PR ou CI falhando reabre na etapa 5, com novas aprovações 2 e 3. PR recusado é corrigido no vault nas próximas gravações permitidas. Detalhes no plano, em [Início e fim da demanda](plano-time-de-agentes.md#início-e-fim-da-demanda).
 
 ### L17. Aprovação 3 não define o que publicar
 
@@ -270,12 +270,14 @@ Mudanças feitas por decisões posteriores a F2, apresentadas a você em cada po
 
 | Ficha | O que mudou | Origem |
 |---|---|---|
-| Regras comuns | uso das skills de padrões; ficha de correção no lugar de requisitos, desenho e tarefas | L26 e L01 |
-| 1. `tech-lead-agent` | indicação das skills, pacote de gravação e passos da correção rápida | L26, L02 e L01 |
-| 2. `product-agent` e 3. `architect-agent` | passos do mapeamento inicial; na 3, também o perfil na correção rápida | L03 e L01 |
-| 5. `reviewer-agent` | comparação com as skills de padrões; atuação na correção rápida | L26 e L01 |
-| 6. `qa-agent` | atuação na correção rápida | L01 |
-| 7. `vault-keeper-agent` | conferência do pacote e limite da 1ª atualização; consulta na correção rápida | L02, L04 e L01 |
+| Regras comuns | uso das skills de padrões; ficha de correção no lugar de requisitos, desenho e tarefas; `.env` só seu e campo `BANCO DE TESTE` na delegação | L26, L01 e L07 |
+| 1. `tech-lead-agent` | indicação das skills, pacote de gravação, passos da correção rápida, conferência do ambiente de teste, reabertura da demanda, retomada sem commit e testes ajustados na aprovação 2 e regras da implementação | L26, L02, L01, L07, L16, L05, L06 e L08 |
+| 2. `product-agent` e 3. `architect-agent` | passos do mapeamento inicial; na 3, também o perfil na correção rápida e o levantamento do ambiente de teste | L03, L01 e L07 |
+| 4. `backend-agent`, 8. `frontend-agent`, 9. `mobile-agent` e 10. `data-agent` | escrita do `.env.example`; nenhum teste com banco sem confirmação; ajuste de teste existente; dependência nova só com a sua autorização | L07, L06 e L08 |
+| 5. `reviewer-agent` | comparação com as skills de padrões; atuação na correção rápida; conferência do `.env.example` e de teste existente alterado | L26, L01, L07 e L06 |
+| 6. `qa-agent` | atuação na correção rápida; nenhum teste com banco sem confirmação | L01 e L07 |
+| 7. `vault-keeper-agent` | conferência do pacote e limite da 1ª atualização; consulta na correção rápida; tratamento de PR recusado | L02, L04, L01 e L16 |
+| 13. `devops-agent` | variáveis de infra no `.env.example`, agora com exemplo local; nenhum comando com banco sem confirmação | L07 |
 
 ### Detalhes sem confirmação expressa
 
@@ -288,6 +290,12 @@ Regras acrescentadas ao aplicar suas decisões e já apresentadas a você. Valem
 | A skill de tema define a regra; a de linguagem diz como aplicá-la | L26 |
 | A correção rápida mantém duas aprovações separadas: correção (2) e testes (3) | L01 |
 | Mudança de esquema do banco ou dependência nova tira o caso da correção rápida | L01 |
+| Segredo real ou exemplo remoto no `.env.example` é achado `BLOQUEANTE` da revisão | L07 |
+| O que conta como mudança de ambiente e repete a pergunta: variável que os testes usam, banco, comando de teste ou aviso seu | L07 |
+| O time não acompanha PR nem CI depois de publicar; a reabertura parte de você | L16 |
+| Correção de um PR recusado no vault em dois passos: entrega na próxima 1ª atualização e estado atual na próxima 2ª | L16 |
+| Correção depois de a branch ser integrada à base é demanda nova | L16 |
+| O time não apaga o código que sobra na pasta; a próxima demanda lista os arquivos e pergunta como seguir | L05 |
 
 ## Premissas técnicas
 
@@ -321,9 +329,9 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 
 1. L25: commit inicial, para as correções terem histórico.
 2. L02, L04 e L03: conteúdo e momentos do vault. Concluídos.
-3. L05, L06 e L07: regras do fluxo. L01 concluído.
-4. L09 a L18 e os pontos menores restantes. Definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
-5. L08: fechar o template do `tech-lead-agent` com todas as decisões.
+3. L01, L05, L06 e L07: regras do fluxo. Concluídos.
+4. L09 a L18, menos L09, L10, L11, L14 e L16, já decididos, e os pontos menores restantes. Definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
+5. L08: regras da implementação no template do `tech-lead-agent`. Concluído; os pontos restantes o atualizam quando forem decididos.
 6. Concluir F3 e F5, com as decisões anteriores já aplicadas às fichas, modelos e templates.
 7. T1 a T7: teste das premissas. O resultado ainda pode mudar o desenho do guard.
 8. Criação dos 14 agentes na plataforma, de uma só vez.
@@ -349,3 +357,10 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L03 resolvido: `product-agent` e `architect-agent` ganham o modo de mapeamento inicial, só com leitura |
 | 28/12/2026 | L01 resolvido: fluxo próprio de correção rápida, com ficha de correção e sem aprovação de requisitos |
 | 28/12/2026 | Conferência dos registros: decisões, situações e painel corretos; incluídas as fichas alteradas depois da aprovação e os detalhes sem confirmação expressa |
+| 28/12/2026 | L07 resolvido: o time cria só o `.env.example`, você cria o `.env` e confirma o banco antes de qualquer teste que o use |
+| 28/12/2026 | L16 resolvido: a demanda abre com a branch e encerra ao fim da publicação; correção pedida no PR a reabre |
+| 28/12/2026 | L05 resolvido: nenhum commit ao pausar ou cancelar; na retomada, o time valida o que existe e segue com o restante |
+| 28/12/2026 | L09 com risco aceito: sem arquivo de estado nem correção; você evita sessões muito extensas abrindo novas |
+| 28/12/2026 | L06 resolvido: teste existente só muda com critério aprovado que justifique, conferido na revisão e mostrado na aprovação 2 |
+| 28/12/2026 | L14 resolvido: desvio de papel que o guard não cobre é conferido no diff; texto de B6 ajustado |
+| 28/12/2026 | L08 resolvido: documento "Regras da implementação" no template do `tech-lead-agent`; todas as lacunas bloqueantes resolvidas |

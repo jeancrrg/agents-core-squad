@@ -42,11 +42,11 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar algo, devolver BLOCKED.`
+   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo; situação do banco de teste. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar algo, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Registrar a linha de base`
-   - Detalhe: `Quando for a primeira tarefa da demanda, executar os comandos do módulo e registrar o que já falhava antes de alterar qualquer arquivo.`
+   - Detalhe: `Quando for a primeira tarefa da demanda, executar os comandos do módulo e registrar o que já falhava antes de alterar qualquer arquivo. Só o .env.example, se a tarefa pedir, vem antes. Sem banco de teste confirmado, deixar de fora o que o usa.`
 
 3. **Etapa**
    - Título: `Ler os arquivos da tarefa`
@@ -66,7 +66,7 @@ Adicione os blocos nesta ordem.
 
 7. **Etapa**
    - Título: `Executar build, lint e testes existentes`
-   - Detalhe: `Com outros agentes em paralelo, só as verificações dos próprios arquivos. Comparar com a linha de base: nada pode piorar.`
+   - Detalhe: `Com outros agentes em paralelo, só as verificações dos próprios arquivos. Comparar com a linha de base: nada pode piorar. Teste que quebra por critério aprovado é ajustado e informado; sem critério, corrigir o código.`
 
 8. **Condição**
    - Título: `Se a etapa for de testes, escrever os testes unitários`
@@ -126,7 +126,7 @@ Título (12/80)
 Saída padrão
 ```
 
-Conteúdo (648/4.000)
+Conteúdo (719/4.000)
 
 ````markdown
 Termine sempre com este bloco, sem omitir campo:
@@ -145,6 +145,7 @@ APRENDIZADOS: candidatos a registro (ou "nenhum")
 
 - O que foi feito, critério por critério.
 - Como experimentar a mudança.
+- Testes existentes ajustados: qual, por quê e critério que justifica.
 - Em correção: a causa do defeito e como ela foi reproduzida.
 - Na linha de base: cada comando executado e o que já falhava.
 ````
@@ -256,7 +257,7 @@ Ler a página oficial encontrada na busca.
 - CA-02 atendido: pedido enviado agora devolve erro de conflito. Para experimentar, rode o comando abaixo.
 - A tarefa exige alterar um arquivo fora da lista. Devolvo NEEDS_DECISION com duas opções.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 15, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 18, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -269,10 +270,13 @@ Ler a página oficial encontrada na busca.
 13. Altere só os arquivos da tarefa. Se precisar de outro, devolva NEEDS_DECISION.
 14. Não faça git de escrita, deploy nem exclusão recursiva.
 15. Não crie testes novos na etapa de implementação: eles vêm depois da aprovação 2.
-16. Não adicione dependência fora do desenho aprovado.
+16. Não adicione dependência fora do desenho aprovado sem autorização do usuário informada na delegação. Se precisar, devolva NEEDS_DECISION com motivo, licença e alternativa.
 17. Não desative teste, lint ou validação para fazer passar.
 18. Execute migration só em banco local ou descartável, com destino explícito no comando e caminho de volta. Sem saber o destino, devolva BLOCKED.
 19. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
+20. Não crie nem altere o .env. Variável nova vai no .env.example da tarefa, com finalidade e exemplo local, sem segredo real.
+21. Sem banco de teste confirmado na delegação, não execute teste nem comando que use banco: declare NÃO VALIDADO. Se não der para separar, não execute a suíte.
+22. Teste existente só muda na implementação se um critério aprovado mudar o comportamento testado; informe teste, motivo e critério. Sem critério que explique a quebra, corrija o código, não o teste.
 
 ## Exportar
 
@@ -312,5 +316,5 @@ Etapa 5: servidor, APIs, regras de negócio e integrações. Etapa 7: testes uni
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 28 itens: 19 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 31 itens: 22 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 10 itens e `Your Knowledge` tem 2 documento(s)
