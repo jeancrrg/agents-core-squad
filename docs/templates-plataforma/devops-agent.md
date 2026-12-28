@@ -5,7 +5,7 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 | | |
 |---|---|
 | Grupo | Complementar |
-| Contrato de origem | template aceito (P15); a ficha ainda não existe, e este template serve de base para ela |
+| Contrato de origem | [ficha](../fichas-nucleo.md#13-devops-agent), aprovada em 28/12/2026 (F2) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Exige tarefa com arquivos e critérios, trecho do desenho e comandos do módulo. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Tarefa nova ou correção da infra. Exige tarefa com arquivos e critérios, trecho do desenho e comandos do módulo. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Ler a infra e o pipeline existentes`
@@ -287,10 +287,10 @@ hooks:
 
 Time: `Agent Core Squad Complementar`.
 
-**Especialidade no time** (128/240)
+**Especialidade no time** (149/240)
 
 ```text
-Etapa 5: contêiner, CI/CD, ambientes e observabilidade. Valide localmente e liste os passos manuais. Não faça deploy nem commit.
+Etapa 5 e correções da infra: contêiner, CI/CD, ambientes e observabilidade. Valide localmente e liste os passos manuais. Não faça deploy nem commit.
 ```
 
 ## Conferência

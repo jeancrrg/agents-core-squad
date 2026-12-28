@@ -5,7 +5,7 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 | | |
 |---|---|
 | Grupo | Complementar |
-| Contrato de origem | template aceito (P15); a ficha ainda não existe, e este template serve de base para ela |
+| Contrato de origem | [ficha](../fichas-nucleo.md#9-mobile-agent), aprovada em 28/12/2026 (F2) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo. Se faltar algo, devolver BLOCKED.`
+   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho, telas aprovadas e contratos; comandos do módulo. Se faltar algo, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Registrar a linha de base`

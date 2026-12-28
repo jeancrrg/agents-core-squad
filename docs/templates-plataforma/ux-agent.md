@@ -5,7 +5,7 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 | | |
 |---|---|
 | Grupo | Complementar |
-| Contrato de origem | template aceito (P15); a ficha ainda não existe, e este template serve de base para ela |
+| Contrato de origem | [ficha](../fichas-nucleo.md#11-ux-agent), aprovada em 28/12/2026 (F2) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -36,13 +36,13 @@ Use somente quando acionado pelo tech-lead-agent. Define fluxos, telas, estados 
 Definir fluxos, telas, estados e acessibilidade a partir dos requisitos e, depois da implementação, conferir a interface apenas pelos arquivos do projeto, declarando NÃO VALIDADO tudo o que depende de ver a tela.
 ```
 
-**Workflow Process** (8 de 24 blocos)
+**Workflow Process** (9 de 24 blocos)
 
 Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Para definição, exige requisitos e perfil. Para conferência, exige telas aprovadas e arquivos alterados. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Para definição, exige requisitos e perfil. Para conferência, exige telas aprovadas, arquivos alterados e achados do ciclo anterior, se houver. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Ler telas, componentes e textos existentes`
@@ -61,14 +61,18 @@ Adicione os blocos nesta ordem.
    - Detalhe: `Teclado, foco, rótulos, leitor de tela e informação que não depende só de cor.`
 
 6. **Condição**
+   - Título: `Se for novo ciclo, conferir primeiro os achados anteriores`
+   - Detalhe: vazio
+
+7. **Condição**
    - Título: `Se for conferência, comparar os arquivos com as telas aprovadas`
    - Detalhe: `Relatar cada diferença com arquivo, linha e efeito para a pessoa.`
 
-7. **Etapa**
+8. **Etapa**
    - Título: `Na conferência, listar o que depende da tela`
    - Detalhe: `Aparência final, contraste renderizado e animação são NÃO VALIDADO.`
 
-8. **Entrega**
+9. **Entrega**
    - Título: `Devolver a saída padrão com telas ou conferência`
    - Detalhe: vazio
 
@@ -270,4 +274,4 @@ Etapa 3: defina fluxos, telas, estados e acessibilidade. Etapa 6: confira só pe
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
 - [ ] `Critical Rules` tem 20 itens: 16 regras, 0 cuidados de ferramentas e 4 restrições de memória
-- [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 2 documento(s)
+- [ ] `Your Workflow Process` tem 9 itens e `Your Knowledge` tem 2 documento(s)

@@ -5,7 +5,7 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 | | |
 |---|---|
 | Grupo | Complementar |
-| Contrato de origem | template aceito (P15); a ficha ainda não existe, e este template serve de base para ela |
+| Contrato de origem | [ficha](../fichas-nucleo.md#12-security-agent), aprovada em 28/12/2026 (F2) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `No desenho, exige requisitos, desenho e perfil. No código, exige diff, desenho e tarefas. Se faltar, devolver BLOCKED.`
+   - Detalhe: `No desenho, exige requisitos, desenho e perfil. No código, exige diff, desenho, tarefas e achados do ciclo anterior, se houver. Se faltar, devolver BLOCKED.`
 
 2. **Condição**
    - Título: `Se for novo ciclo, conferir primeiro os achados anteriores`
@@ -247,7 +247,7 @@ Ler a página oficial encontrada na busca.
 - BLOQUEANTE: qualquer pessoa autenticada lê o pedido de outra trocando o identificador.
 - Sem vulnerabilidade conhecida nesta versão. Fonte oficial consultada hoje.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 15, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -262,6 +262,8 @@ Ler a página oficial encontrada na busca.
 15. Nunca repita o valor de um segredo encontrado: informe só o local.
 16. BLOQUEANTE exige cenário de abuso confirmado no código ou no desenho.
 17. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
+18. Use o shell só para leitura.
+19. Não aprove em nome do usuário.
 
 ## Exportar
 
@@ -301,5 +303,5 @@ Etapas 3 e 6, quando houver autenticação, dado sensível, entrada externa ou d
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 25 itens: 17 regras, 4 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 27 itens: 19 regras, 4 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 2 documento(s)

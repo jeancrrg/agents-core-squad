@@ -25,7 +25,7 @@ Evitar refazer um time a cada projeto. Metas (aceitas, P1):
 - Nenhum projeto contém menção ao vault.
 
 **2. Quem faz o quê, sem sobreposição?**
-São 14 agentes, criados de uma só vez, cada um com responsabilidade e local de escrita definidos em [Time](#time). O contrato de cada agente do núcleo (entradas, passos, saída, limites e pronto) está em [fichas-nucleo.md](fichas-nucleo.md); as fichas dos outros 7 ainda serão escritas, antes da criação. O conteúdo para criar cada um dos 14 está em [templates-plataforma](templates-plataforma/README.md). Cada artefato tem um único autor, e só o `vault-keeper-agent` grava no vault. Em código, o dono é definido por tarefa, com a lista de arquivos na delegação.
+São 14 agentes, criados de uma só vez, cada um com responsabilidade e local de escrita definidos em [Time](#time). O contrato de cada agente (entradas, passos, saída, limites e pronto) está em [fichas-nucleo.md](fichas-nucleo.md). O conteúdo para criar cada um dos 14 está em [templates-plataforma](templates-plataforma/README.md). Cada artefato tem um único autor, e só o `vault-keeper-agent` grava no vault. Em código, o dono é definido por tarefa, com a lista de arquivos na delegação.
 
 **3. Quem orquestra e como os agentes se comunicam?**
 Só o `tech-lead-agent` aciona agentes. Os demais devolvem a saída padrão a ele e param. Não conversam entre si. Ver [Orquestração](#orquestração).
@@ -116,7 +116,7 @@ Os itens P1 a P15 foram aceitos por você em 28/12/2026. Aceite com ressalva lib
 | P12 | Fichas do núcleo | Contrato dos 7 agentes, em [fichas-nucleo.md](fichas-nucleo.md) | Aceito, **com ressalva:** você ainda valida na implementação |
 | P13 | Critérios de pronto | Lista de checagem em [Critérios de pronto](#critérios-de-pronto) | Aceito, **com ressalva:** todos os blocos (A a D) são usados e marcados conforme a criação avança |
 | P14 | Regras de lacunas | Uma demanda por vez, dependência nova, linha de base dos testes e precedência do `CLAUDE.md`, em [Fluxo](#fluxo) | Aceito, **com ressalva:** você ainda valida na implementação |
-| P15 | Templates da plataforma | Conteúdo dos 14 templates e complemento manual do cabeçalho, em [templates-plataforma](templates-plataforma/README.md). Os 7 complementares são base para as fichas que ainda não existem | Aceito |
+| P15 | Templates da plataforma | Conteúdo dos 14 templates e complemento manual do cabeçalho, em [templates-plataforma](templates-plataforma/README.md). Os 7 complementares serviram de base para as fichas 8 a 14 | Aceito |
 
 ## Time
 
@@ -681,8 +681,7 @@ Você cria os agentes no [My Agent Studio](https://felipeaguiarcode.github.io/my
 
 ```
 README.md  CLAUDE.md  package.json
-docs/fichas-nucleo.md                 contrato dos 7 agentes do núcleo (já existe)
-docs/fichas-complementares.md         contrato dos outros 7 agentes (a escrever)
+docs/fichas-nucleo.md                 contrato dos 14 agentes (já existe)
 docs/templates-plataforma/*.md        guia e 14 templates para o My Agent Studio (já existem)
 src/agents/tech-lead-agent.md         orquestrador, fluxo e formato de delegação
 src/agents/*-agent.md                 os outros 13 agentes, exportados da plataforma
@@ -709,7 +708,7 @@ Os 14 agentes são criados de uma só vez. Não há fase intermediária nem libe
 
 O grupo só indica em que time da plataforma o agente entra e onde fica a ficha dele.
 
-**Pré-condição:** todos os itens do bloco A de [Critérios de pronto](#critérios-de-pronto) marcados. Isso inclui escrever e aprovar as fichas dos 7 complementares.
+**Pré-condição:** todos os itens do bloco A de [Critérios de pronto](#critérios-de-pronto) marcados.
 
 1. Teste das premissas com dois agentes mínimos e um guard mínimo, em projeto descartável (Verificação, item 5). Se uma premissa falhar, o plano é corrigido antes de seguir.
 2. Estrutura do repositório, `validate.mjs`, `install.mjs` e `guard.mjs` completo, com testes primeiro.
@@ -762,7 +761,7 @@ O time só é considerado pronto com todos os itens marcados. Cada marca exige e
 
 - [x] A1. Itens P1 a P15 de [Itens aceitos](#itens-aceitos) decididos. *28/12/2026: aceitos por você, com ressalvas em P11 a P14.*
 - [ ] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *Propostas aceitas; as lacunas L05 e L09 da [auditoria](auditoria.md) ainda podem mudar as respostas 1 e 6.*
-- [ ] A3. As fichas dos 14 agentes aprovadas. *As 7 do núcleo foram aceitas em P12; faltam as 7 complementares e as correções da auditoria.*
+- [x] A3. As fichas dos 14 agentes aprovadas. *28/12/2026: núcleo aceito em P12 e complementares em F2. Ficha alterada por lacuna da auditoria é reapresentada a você.*
 - [ ] A4. As seções dos 14 modelos de nota aprovadas, incluindo `profile-template.md`. *Aceitas em P11; falta aplicar as correções da auditoria.*
 - [ ] A5. Os templates da plataforma dos 14 agentes aprovados. *Aceitos em P15; falta aplicar as correções da auditoria.*
 
@@ -875,7 +874,7 @@ Terceira revisão, em 28/12/2026, após a análise do My Agent Studio:
 | Kit do time contraria as três aprovações | Criação na plataforma |
 | Tabela de comportamento obrigatória na exportação | Time |
 | `profile-template.md` citado como escrito, mas ausente do repositório | Modelos de nota; critério A4 |
-| Fichas dos 7 complementares inexistentes | Templates aceitos em P15; Ordem de execução, pré-condição; critério A3 |
+| Fichas dos 7 complementares inexistentes | `fichas-nucleo.md`, fichas 8 a 14, aprovadas em F2; Ordem de execução, pré-condição; critério A3 |
 
 Decisões de 28/12/2026:
 

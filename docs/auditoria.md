@@ -4,7 +4,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** ainda não criar os agentes. Há 8 lacunas bloqueantes, e faltam as fichas dos 7 agentes complementares.
+- **Veredito:** ainda não criar os agentes. Há 8 lacunas bloqueantes.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
 
 ## Painel
@@ -14,7 +14,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 | [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 0 |
 | [Importantes](#importantes) (L09 a L18) | 10 | 2 |
 | [Menores](#menores) (L19 a L25) | 7 | 1 |
-| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 1 |
+| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 2 |
 | [Premissas a testar](#premissas-a-testar) (T1 a T6) | 6 | 0 |
 
 ## Como usar este arquivo
@@ -39,7 +39,7 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 |---|---|
 | [Plano](plano-time-de-agentes.md): decisões, fluxo, permissões, vault, ordem de execução, verificação e critérios de pronto | escrito; P1 a P15 aceitos em 28/12/2026, com ressalvas |
 | [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; aceitas em P12, com validação na implementação |
-| Fichas dos 7 agentes complementares | não existem; precisam ser escritas antes da criação |
+| [Fichas](fichas-nucleo.md) dos 7 agentes complementares | escritas e aprovadas em 28/12/2026 (F2) |
 | [Templates da plataforma](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
 | 14 modelos de nota do vault | só as seções, no plano; nenhum arquivo |
 | `guard.mjs`, `install.mjs`, `validate.mjs`, testes e skill `squad-init` | não existem; previstos na ordem de execução |
@@ -58,7 +58,7 @@ Precisam de decisão antes de criar qualquer agente.
 - **Situação:** `ABERTO`
 - **Problema:** a correção rápida dispensa requisitos, desenho e tarefas aprovadas. Porém, o `qa-agent` exige critérios numerados, o `backend-agent` exige tarefa aprovada e trecho do desenho, e o `reviewer-agent` exige requisitos, desenho e tarefas. Pela regra comum 2, entrada faltando gera `BLOCKED`. Também não há caminho para projeto sem perfil no vault.
 - **Proposta:** o `tech-lead-agent` monta uma ficha de correção com defeito, comportamento esperado, critérios numerados, arquivos e módulo. Os três agentes a aceitam no lugar das entradas do fluxo completo. Sem perfil no vault, o `architect-agent` o levanta antes da correção, e definimos quando ele é gravado.
-- **Onde atualizar:** plano (Fluxo); fichas 1, 4, 5 e 6; templates `tech-lead-agent`, `backend-agent`, `reviewer-agent`, `qa-agent` e dos demais devs; fichas dos demais devs, a escrever.
+- **Onde atualizar:** plano (Fluxo); fichas 1, 4, 5, 6 e 8 a 10; templates `tech-lead-agent`, `backend-agent`, `reviewer-agent`, `qa-agent` e dos demais devs.
 - **Decisão:** _pendente_
 
 ### L02. Boa parte do conteúdo do vault não tem autor
@@ -100,7 +100,7 @@ Precisam de decisão antes de criar qualquer agente.
 - **Situação:** `ABERTO`
 - **Problema:** a etapa 5 exige que os testes existentes passem e proíbe testes novos. Quando a demanda muda um comportamento de propósito, o teste antigo quebra, e não está definido quem pode ajustá-lo nem quando.
 - **Proposta:** o desenho lista os testes afetados e o motivo; o dono da área os ajusta na etapa 5; o `reviewer-agent` confere se a mudança corresponde ao critério de aceite. Teste fora da lista gera `NEEDS_DECISION`.
-- **Onde atualizar:** plano (Fluxo); modelo de desenho; fichas 3, 4 e 5; templates `architect-agent`, `backend-agent`, `reviewer-agent` e dos demais devs; fichas dos demais devs, a escrever.
+- **Onde atualizar:** plano (Fluxo); modelo de desenho; fichas 3, 4, 5 e 8 a 10; templates `architect-agent`, `backend-agent`, `reviewer-agent` e dos demais devs.
 - **Decisão:** _pendente_
 
 ### L07. Ambiente local e banco de teste sem dono
@@ -109,7 +109,7 @@ Precisam de decisão antes de criar qualquer agente.
 - **Problema:** os agentes não leem nem criam `.env`, e não está definido quem prepara banco, variáveis e dependências para rodar o projeto.
 - **Risco de segurança:** um comando de teste comum pode carregar um `.env` que aponta para um banco remoto. O guard analisa só o texto do comando e não percebe. A linha de base e a suíte existente já correm esse risco.
 - **Proposta:** acrescentar ao perfil a seção "Ambiente de teste", com o que é necessário, quem prepara e o destino do banco confirmado por você. Sem essa confirmação, nenhum teste que use banco é executado.
-- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); modelo de perfil; fichas 1, 3, 4 e 6; templates correspondentes.
+- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); modelo de perfil; fichas 1, 3, 4, 6 e 8 a 10; templates correspondentes.
 - **Decisão:** _pendente_
 
 ### L08. Template do `tech-lead-agent` incompleto
@@ -230,7 +230,7 @@ Precisam de decisão antes de iniciar a criação.
 | # | Item | Situação | Decisão |
 |---|---|---|---|
 | F1 | Aceite de P1 a P15, no [plano](plano-time-de-agentes.md#itens-aceitos) | `RESOLVIDO` | Todos aceitos em 28/12/2026, com as [ressalvas](#ressalvas-de-f1) abaixo |
-| F2 | Aprovação das 14 fichas: as 7 do [núcleo](fichas-nucleo.md), já aceitas em P12, depois das correções; e as 7 complementares, ainda a escrever | `ABERTO` | _pendente_ |
+| F2 | Aprovação das 14 fichas: as 7 do [núcleo](fichas-nucleo.md), aceitas em P12, e as 7 complementares (8 a 14) | `RESOLVIDO` | Aprovadas em 28/12/2026. As do núcleo mantêm a ressalva de validação na implementação. Se uma lacuna alterar uma ficha, só a mudança é reapresentada |
 | F3 | Aprovação das seções dos 14 modelos de nota, já aceitas em P11, depois das correções | `ABERTO` | _pendente_ |
 | F4 | Origem do `profile-template.md`: você tem o arquivo ou ele é criado a partir das seções do plano | `ABERTO` | _pendente_ |
 | F5 | Aprovação dos 14 templates, já aceitos em P15, depois das correções | `ABERTO` | _pendente_ |
@@ -278,7 +278,7 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 3. L01, L05, L06 e L07: regras do fluxo.
 4. L09 a L18 e os pontos menores restantes.
 5. L08: fechar o template do `tech-lead-agent` com todas as decisões.
-6. Escrever as fichas dos 7 complementares, já com as decisões anteriores, e concluir F2 a F5.
+6. Concluir F3 a F5, com as decisões anteriores já aplicadas às fichas, modelos e templates.
 7. T1 a T6: teste das premissas. O resultado ainda pode mudar o desenho do guard.
 8. Criação dos 14 agentes na plataforma, de uma só vez.
 
@@ -292,3 +292,5 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L25 resolvido: commit inicial do repositório |
 | 28/12/2026 | F1 resolvido: P1 a P15 aceitos, com ressalvas em P11 a P14; critério A1 marcado no plano |
 | 28/12/2026 | Criação em duas fases substituída por criação única dos 14 agentes; L10 e L11 superados; F2 e F5 passam a cobrir os 14 |
+| 28/12/2026 | Fichas dos 7 agentes complementares escritas em `fichas-nucleo.md`; F2 aguarda validação |
+| 28/12/2026 | F2 resolvido: 14 fichas aprovadas; templates de `frontend`, `mobile`, `data`, `ux`, `security` e `devops` alinhados às fichas; critério A3 marcado no plano |

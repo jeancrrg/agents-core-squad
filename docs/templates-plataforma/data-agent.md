@@ -5,7 +5,7 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 | | |
 |---|---|
 | Grupo | Complementar |
-| Contrato de origem | template aceito (P15); a ficha ainda não existe, e este template serve de base para ela |
+| Contrato de origem | [ficha](../fichas-nucleo.md#10-data-agent), aprovada em 28/12/2026 (F2) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo. Se faltar algo, devolver BLOCKED.`
+   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo; destino do banco local ou descartável, sem credencial. Se faltar algo, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Registrar a linha de base`
@@ -133,7 +133,7 @@ Título (12/80)
 Saída padrão
 ```
 
-Conteúdo (648/4.000)
+Conteúdo (703/4.000)
 
 ````markdown
 Termine sempre com este bloco, sem omitir campo:
@@ -152,6 +152,7 @@ APRENDIZADOS: candidatos a registro (ou "nenhum")
 
 - O que foi feito, critério por critério.
 - Como experimentar a mudança.
+- Resultado da migration nos dois sentidos, se houver.
 - Em correção: a causa do defeito e como ela foi reproduzida.
 - Na linha de base: cada comando executado e o que já falhava.
 ````
