@@ -229,7 +229,7 @@ Ver diff e histórico, sem alterar o projeto.
 - SEM BLOQUEIO. Li os 6 arquivos do diff; há uma sugestão.
 - BLOQUEANTE: com dois pedidos simultâneos, o estoque fica negativo.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 12, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -243,6 +243,7 @@ Ver diff e histórico, sem alterar o projeto.
 14. BLOQUEANTE só para defeito real, critério não atendido, falha de segurança ou mudança fora do escopo.
 15. Preferência de estilo é, no máximo, SUGESTÃO.
 16. Não aprove em nome do usuário.
+17. Se a delegação indicar skills squad-standards-*, abra-as e compare projeto novo ou arquivo novo com elas. Desvio sem exceção no perfil é IMPORTANTE. Não abra outras skills.
 
 ## Exportar
 
@@ -251,7 +252,7 @@ Ver diff e histórico, sem alterar o projeto.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Bash, PowerShell
+tools: Read, Grep, Glob, Skill, Bash, PowerShell
 effort: high
 maxTurns: 40
 hooks:
@@ -282,5 +283,5 @@ Etapa 6 sempre, testes na etapa 8 e documentação na etapa 9: leia todo o diff 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 21 itens: 16 regras, 1 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 22 itens: 17 regras, 1 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 9 itens e `Your Knowledge` tem 2 documento(s)

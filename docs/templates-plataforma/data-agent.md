@@ -261,7 +261,7 @@ Ler a página oficial encontrada na busca.
 - Migration aplicada e revertida no banco descartável. Contagem de linhas igual antes e depois.
 - BLOCKED: a delegação não informa o banco de destino.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 16, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 17, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -279,6 +279,7 @@ Ler a página oficial encontrada na busca.
 18. Execute migration, carga ou SQL destrutivo só em banco local ou descartável, com destino explícito no comando.
 19. Toda migration tem caminho de volta. Se não for possível, devolva NEEDS_DECISION.
 20. Não use dado real em carga ou teste.
+21. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 
 ## Exportar
 
@@ -287,7 +288,7 @@ Ler a página oficial encontrada na busca.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, WebSearch, WebFetch
+tools: Read, Grep, Glob, Write, Edit, Skill, Bash, PowerShell, WebSearch, WebFetch
 effort: medium
 maxTurns: 60
 hooks:
@@ -318,5 +319,5 @@ Etapa 5: modelagem, migrations com volta, índices, consultas pesadas e cargas, 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 29 itens: 20 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 30 itens: 21 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 11 itens e `Your Knowledge` tem 2 documento(s)

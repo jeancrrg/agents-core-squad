@@ -12,15 +12,15 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 | Grupo | Total | Resolvidos |
 |---|---|---|
 | [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 0 |
-| [Importantes](#importantes) (L09 a L18) | 10 | 2 |
+| [Importantes](#importantes) (L09 a L18 e L26) | 11 | 3 |
 | [Menores](#menores) (L19 a L25) | 7 | 1 |
-| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 2 |
-| [Premissas a testar](#premissas-a-testar) (T1 a T6) | 6 | 0 |
+| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 3 |
+| [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 0 |
 
 ## Como usar este arquivo
 
 1. Você escolhe um ponto e decide: aceita a proposta, muda ou recusa.
-2. A decisão é escrita no campo **Decisão** do ponto.
+2. A decisão é escrita no campo **Decisão** do ponto. "Plano", sem complemento, é o [plano do time](plano-time-de-agentes.md).
 3. Os arquivos listados em **Onde atualizar** são corrigidos.
 4. O ponto passa a `RESOLVIDO`, e o painel e o [histórico](#histórico) são atualizados.
 
@@ -37,7 +37,9 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 
 | Item | Situação |
 |---|---|
-| [Plano](plano-time-de-agentes.md): decisões, fluxo, permissões, vault, ordem de execução, verificação e critérios de pronto | escrito; P1 a P15 aceitos em 28/12/2026, com ressalvas |
+| [Plano do time](plano-time-de-agentes.md): decisões, fluxo, permissões, ordem de execução, verificação e critérios de pronto | escrito; P1 a P15 aceitos em 28/12/2026, com ressalvas |
+| [Plano das skills](plano-skills.md): `squad-init` e 9 skills de padrões | escrito; falta definir o conteúdo das 9 |
+| [Plano do vault](plano-atlas-sinapse.md): estrutura, modelos de nota e configuração | escrito, separado do plano do time em 28/12/2026 |
 | [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; aceitas em P12, com validação na implementação |
 | [Fichas](fichas-nucleo.md) dos 7 agentes complementares | escritas e aprovadas em 28/12/2026 (F2) |
 | [Templates da plataforma](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
@@ -66,7 +68,7 @@ Precisam de decisão antes de criar qualquer agente.
 - **Situação:** `ABERTO`
 - **Problema:** visão, escopo do MVP, roadmap, glossário, módulos, fluxos, endpoints, eventos, entidades e integrações têm pasta no vault, mas nenhuma ficha os entrega como saída. O `product-agent` devolve só requisitos, e o `architect-agent`, só perfil, desenho e ADR. O `vault-keeper-agent` não lê o projeto; ele teria de inventar o conteúdo ou deixá-lo vazio.
 - **Proposta:** criar uma tabela "tipo de nota, autor e momento". Sugestão inicial: `product-agent` para `01-product/` e `02-business-rules/`; `architect-agent` para as pastas técnicas, com conferência do que foi realmente entregue antes da 2ª atualização.
-- **Onde atualizar:** plano (Vault e Fluxo); fichas 2, 3 e 7; templates `product-agent`, `architect-agent`, `vault-keeper-agent` e `tech-lead-agent`.
+- **Onde atualizar:** plano do vault; plano do time (Fluxo); fichas 2, 3 e 7; templates `product-agent`, `architect-agent`, `vault-keeper-agent` e `tech-lead-agent`.
 - **Decisão:** _pendente_
 
 ### L03. Mapeamento inicial ausente dos templates
@@ -83,7 +85,7 @@ Precisam de decisão antes de criar qualquer agente.
 - **Situação:** `ABERTO`
 - **Problema:** cada nota tem um único `status`. Se uma regra `confirmado` for alterada na aprovação 1, ela vira `planejado` e o vault perde o estado atual. Se a demanda for cancelada, a informação fica errada.
 - **Proposta:** a 1ª atualização grava só em `11-deliveries/`, ADRs, perfil novo e, em projeto novo, visão e escopo do MVP. As demais pastas mudam apenas na 2ª atualização, com o que foi entregue.
-- **Onde atualizar:** plano (Vault, Fluxo e Modelos de nota); ficha 7; template `vault-keeper-agent`.
+- **Onde atualizar:** plano do vault (Vault e Modelos de nota); plano do time (Fluxo); ficha 7; template `vault-keeper-agent`.
 - **Decisão:** _pendente_
 
 ### L05. Pausar ou cancelar deixa código sem destino
@@ -109,7 +111,7 @@ Precisam de decisão antes de criar qualquer agente.
 - **Problema:** os agentes não leem nem criam `.env`, e não está definido quem prepara banco, variáveis e dependências para rodar o projeto.
 - **Risco de segurança:** um comando de teste comum pode carregar um `.env` que aponta para um banco remoto. O guard analisa só o texto do comando e não percebe. A linha de base e a suíte existente já correm esse risco.
 - **Proposta:** acrescentar ao perfil a seção "Ambiente de teste", com o que é necessário, quem prepara e o destino do banco confirmado por você. Sem essa confirmação, nenhum teste que use banco é executado.
-- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); modelo de perfil; fichas 1, 3, 4, 6 e 8 a 10; templates correspondentes.
+- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); plano do vault (Modelo do perfil); fichas 1, 3, 4, 6 e 8 a 10; templates correspondentes.
 - **Decisão:** _pendente_
 
 ### L08. Template do `tech-lead-agent` incompleto
@@ -121,7 +123,7 @@ Precisam de decisão antes de criar qualquer agente.
   - arquivo compartilhado com um único dono por rodada;
   - verificação completa só depois que os agentes em paralelo terminam;
   - dependência nova que surge na implementação.
-- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 5 dos 12 permitidos.
+- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 6 dos 12 permitidos.
 - **Onde atualizar:** template `tech-lead-agent`; ficha 1.
 - **Depende de:** é melhor fechar por último, porque várias outras decisões entram neste template.
 - **Decisão:** _pendente_
@@ -194,7 +196,7 @@ Precisam de decisão antes de iniciar a criação.
 - **Situação:** `ABERTO`
 - **Problema:** "demanda aberta" não tem definição verificável. Também falta dizer o que encerra a demanda e o que fazer com PR recusado, CI falhando ou comentário de revisão. O vault registra `confirmado` antes do merge.
 - **Proposta:** definir a demanda como aberta enquanto a branch não estiver integrada à base ou cancelada. Correção pedida no PR volta à etapa 5. PR recusado é corrigido no vault na próxima atualização permitida.
-- **Onde atualizar:** plano (Fluxo, Git, Vault); template `tech-lead-agent`.
+- **Onde atualizar:** plano do time (Fluxo e Git); plano do vault; template `tech-lead-agent`.
 - **Decisão:** _pendente_
 
 ### L17. Aprovação 3 não define o que publicar
@@ -210,8 +212,27 @@ Precisam de decisão antes de iniciar a criação.
 - **Situação:** `ABERTO`
 - **Problema:** o `vault-keeper-agent` não pode sobrescrever edição sua, mas não tem como detectá-la: não usa git nem guarda registro da última gravação.
 - **Proposta:** antes de cada gravação, o `tech-lead-agent` pede que você confirme que o vault está com commit em dia. A alternativa é guardar o hash das notas gravadas, o que exige ferramenta que o agente não tem hoje.
-- **Onde atualizar:** plano (Vault); fichas 1 e 7; templates `tech-lead-agent` e `vault-keeper-agent`.
+- **Onde atualizar:** plano do vault; fichas 1 e 7; templates `tech-lead-agent` e `vault-keeper-agent`.
 - **Decisão:** _pendente_
+
+### L26. Padrões por linguagem em skill
+
+- **Situação:** `RESOLVIDO`
+- **Origem:** pedido seu em 28/12/2026. Já decidido: haverá uma skill por linguagem, para que dois projetos na mesma linguagem, como Java, sigam os mesmos padrões.
+- **Problema:** três regras atuais impedem ou enfraquecem a ideia:
+  - nenhum especialista recebe a ferramenta `Skill`;
+  - os agentes não podem citar tecnologia fixa, então o `backend-agent` não pode apontar direto para a skill de Java;
+  - se só o dev usar a skill, o desenho e a revisão podem seguir outro padrão.
+- **Proposta:**
+  1. As skills ficam em `src/skills/squad-standards-<linguagem>/`, versionadas aqui e instaladas pelo `install.mjs`. A primeira é `squad-standards-java`.
+  2. O perfil informa a linguagem do módulo, e o `tech-lead-agent` indica a skill na delegação. Os agentes continuam sem tecnologia fixa.
+  3. `architect-agent`, devs, `qa-agent` e `reviewer-agent` recebem `Skill`, e o guard só lhes permite abrir `squad-standards-*`. Desvio do padrão é achado da revisão.
+  4. Em projeto novo, a skill é obrigatória. Em projeto existente, vale para código novo; conflito com o padrão atual gera `NEEDS_DECISION`, e a exceção aprovada fica no perfil.
+  5. Linguagem sem skill segue os padrões do projeto, e o `tech-lead-agent` avisa.
+- **Limite:** a skill orienta e a revisão confere, mas não há trava técnica para estilo de código. Regra que ferramenta consegue verificar deve ir também para o lint do projeto.
+- **Onde atualizar:** plano (Decisões, Ferramentas e permissões, Plugins, Independência de stack, Modelo do perfil, Arquivos a criar, Verificação); regras comuns e fichas 1, 3 a 6 e 8 a 10; templates correspondentes.
+- **A definir depois:** o conteúdo da skill de Java, que é decisão sua.
+- **Decisão:** proposta aceita em 28/12/2026. Em projeto existente, a skill vale só para código novo. Ampliada no mesmo dia com 8 skills por tema, que valem também para `ux-agent`, `security-agent`, `devops-agent` e `docs-agent`. Detalhes no plano das skills, em [Skills de padrões](plano-skills.md#skills-de-padrões).
 
 ## Menores
 
@@ -222,7 +243,7 @@ Precisam de decisão antes de iniciar a criação.
 | L21 | Só o `security-agent` é proibido de enviar código ou nome do projeto em buscas | Estender a regra a todos com acesso à web | regras comuns das fichas; templates com web | `ABERTO` | _pendente_ |
 | L22 | O guard confere o local da gravação no vault, não o momento | Declarar como risco aceito, como na aprovação 1 | plano | `ABERTO` | _pendente_ |
 | L23 | Testes B4 a B7 sem tarefa típica definida nem número de repetições | Definir um cenário por agente e 3 execuções de cada | plano | `ABERTO` | _pendente_ |
-| L24 | "Situação" das tarefas sem valores definidos | Usar `planejada`, `implementada` e `cancelada` | plano (Modelos de nota) | `ABERTO` | _pendente_ |
+| L24 | "Situação" das tarefas sem valores definidos | Usar `planejada`, `implementada` e `cancelada` | plano do vault (Modelos de nota) | `ABERTO` | _pendente_ |
 | L25 | Repositório sem nenhum commit | Fazer um commit inicial antes das correções | repositório | `RESOLVIDO` | Aceito: commit inicial feito em 28/12/2026 |
 
 ## Aprovações formais
@@ -232,7 +253,7 @@ Precisam de decisão antes de iniciar a criação.
 | F1 | Aceite de P1 a P15, no [plano](plano-time-de-agentes.md#itens-aceitos) | `RESOLVIDO` | Todos aceitos em 28/12/2026, com as [ressalvas](#ressalvas-de-f1) abaixo |
 | F2 | Aprovação das 14 fichas: as 7 do [núcleo](fichas-nucleo.md), aceitas em P12, e as 7 complementares (8 a 14) | `RESOLVIDO` | Aprovadas em 28/12/2026. As do núcleo mantêm a ressalva de validação na implementação. Se uma lacuna alterar uma ficha, só a mudança é reapresentada |
 | F3 | Aprovação das seções dos 14 modelos de nota, já aceitas em P11, depois das correções | `ABERTO` | _pendente_ |
-| F4 | Origem do `profile-template.md`: você tem o arquivo ou ele é criado a partir das seções do plano | `ABERTO` | _pendente_ |
+| F4 | Origem do `profile-template.md` | `RESOLVIDO` | O arquivo original foi excluído por você. O conteúdo está no plano do vault, em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil), e o arquivo é criado junto com o vault |
 | F5 | Aprovação dos 14 templates, já aceitos em P15, depois das correções | `ABERTO` | _pendente_ |
 
 ### Ressalvas de F1
@@ -270,19 +291,20 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | T4 | A confirmação pedida pelo guard vale em `bypassPermissions` | declarar o modo não suportado | `ABERTO` | _pendente_ |
 | T5 | A confirmação pedida pelo guard vale no modo `auto` | trocar a confirmação por recusa ou por outro mecanismo | `ABERTO` | _pendente_ |
 | T6 | superpowers e caveman não abrem fluxo paralelo nem mudam o estilo dos documentos | desativar os plugins nos projetos com o time | `ABERTO` | _pendente_ |
+| T7 | Um especialista consegue abrir uma skill `squad-standards-*` indicada na delegação, e o guard recusa as demais | o especialista lê o arquivo da skill com `Read`, em caminho liberado | `ABERTO` | _pendente_ |
 
 ## Ordem sugerida
 
 1. L25: commit inicial, para as correções terem histórico.
 2. L02, L04 e L03: conteúdo e momentos do vault.
 3. L01, L05, L06 e L07: regras do fluxo.
-4. L09 a L18 e os pontos menores restantes.
+4. L09 a L18 e os pontos menores restantes. Definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
 5. L08: fechar o template do `tech-lead-agent` com todas as decisões.
-6. Concluir F3 a F5, com as decisões anteriores já aplicadas às fichas, modelos e templates.
-7. T1 a T6: teste das premissas. O resultado ainda pode mudar o desenho do guard.
+6. Concluir F3 e F5, com as decisões anteriores já aplicadas às fichas, modelos e templates.
+7. T1 a T7: teste das premissas. O resultado ainda pode mudar o desenho do guard.
 8. Criação dos 14 agentes na plataforma, de uma só vez.
 
-**Pronto para criar os agentes quando:** L01 a L18 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T6 tiverem resultado registrado.
+**Pronto para criar os agentes quando:** L01 a L18 e L26 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T7 tiverem resultado registrado.
 
 ## Histórico
 
@@ -294,3 +316,7 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | Criação em duas fases substituída por criação única dos 14 agentes; L10 e L11 superados; F2 e F5 passam a cobrir os 14 |
 | 28/12/2026 | Fichas dos 7 agentes complementares escritas em `fichas-nucleo.md`; F2 aguarda validação |
 | 28/12/2026 | F2 resolvido: 14 fichas aprovadas; templates de `frontend`, `mobile`, `data`, `ux`, `security` e `devops` alinhados às fichas; critério A3 marcado no plano |
+| 28/12/2026 | F4 resolvido: conteúdo do `profile-template.md` incluído no plano, para criação junto com o vault |
+| 28/12/2026 | L26 e T7 abertos: padrões por linguagem em skill, a pedido seu |
+| 28/12/2026 | L26 resolvido: padrões por linguagem em skill, só em código novo nos projetos existentes; plano, fichas e templates ajustados |
+| 28/12/2026 | Registradas 8 skills de padrões por tema, além da de Java; plano separado em três arquivos: time, skills e vault |

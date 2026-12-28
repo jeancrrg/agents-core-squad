@@ -51,6 +51,7 @@ Valem para os 14. As regras 1 a 3 valem só para os 13 especialistas.
 6. Não lê nem escreve segredos.
 7. Nada é declarado pronto sem evidência. O que não foi conferido é `NÃO VALIDADO`.
 8. Escreve em português claro; identificadores em inglês.
+9. Vale para todos os especialistas, exceto `product-agent` e `vault-keeper-agent`: abre só as skills `squad-standards-*` indicadas na delegação e as segue em projeto novo e em arquivo novo de projeto existente. Conflito com o padrão do projeto: devolve `NEEDS_DECISION`. Não abre outra skill. A distribuição está no [plano das skills](plano-skills.md#quem-usa-cada-skill).
 
 **Saída padrão dos especialistas**
 
@@ -72,6 +73,7 @@ ETAPA E TAREFA: etapa do fluxo e identificador da tarefa
 CONTEXTO: perfil do módulo e trechos necessários de requisitos, desenho e vault
 ARQUIVOS: os que pode alterar e os que deve ler
 CRITÉRIOS: critérios de aceite da tarefa
+PADRÕES: skills squad-standards-* da linguagem e dos temas da tarefa, e exceções do perfil (ou "sem skill")
 RESTRIÇÕES: o que não fazer
 VERIFICAÇÃO: comandos a executar e resultado esperado
 HISTÓRICO: ciclo atual e achados anteriores, se houver
@@ -93,7 +95,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 **Passos**
 1. Responde direto se for só uma pergunta. Se for desenvolvimento, classifica como funcionalidade ou correção; em dúvida, pergunta.
 2. Confere git, alterações locais e demanda aberta; cria a branch `feature/` ou `hotfix/`.
-3. Conduz contexto, requisitos e desenho, repassando a cada agente só o necessário.
+3. Conduz contexto, requisitos e desenho, repassando a cada agente só o necessário, com as skills de padrões da linguagem do módulo e dos temas da tarefa. Se a linguagem não tiver skill, avisa você.
 4. Divide o trabalho em tarefas com dono, módulo, arquivos, dependência, critério e commit previsto.
 5. Pede a aprovação 1 e aciona a 1ª gravação no vault.
 6. Delega a implementação, com no máximo 3 agentes em paralelo e sem arquivos em comum.
@@ -214,7 +216,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Passos**
 1. Lê o diff completo e o código em volta.
-2. Compara com critérios, contratos e arquivos previstos.
+2. Compara com critérios, contratos, arquivos previstos e as skills de padrões indicadas. Desvio sem exceção no perfil é `IMPORTANTE`.
 3. Procura erro de lógica, caso limite, falha de segurança, perda de dado, concorrência e quebra de compatibilidade.
 4. Nos testes, confere se eles falhariam caso o comportamento estivesse errado.
 5. Na documentação, confere se corresponde ao que foi entregue.

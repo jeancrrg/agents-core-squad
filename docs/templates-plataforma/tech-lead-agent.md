@@ -175,7 +175,7 @@ Coordenador que confere evidências, não relatos. Delega o trabalho, mas respon
 
 ## Etapa 3 de 5: Conhecimento
 
-**Base de conhecimento:** 5 documento(s). Use `Escrever documento` para cada um.
+**Base de conhecimento:** 6 documento(s). Use `Escrever documento` para cada um.
 
 ### Documento 1: Delegação padrão
 
@@ -185,7 +185,7 @@ Título (16/80)
 Delegação padrão
 ```
 
-Conteúdo (1047/4.000)
+Conteúdo (1228/4.000)
 
 ````markdown
 Use este formato em todo acionamento:
@@ -196,6 +196,7 @@ ETAPA E TAREFA: etapa do fluxo e identificador da tarefa
 CONTEXTO: perfil do módulo e trechos necessários de requisitos, desenho e vault
 ARQUIVOS: os que pode alterar e os que deve ler
 CRITÉRIOS: critérios de aceite da tarefa
+PADRÕES: skills squad-standards-* da linguagem e dos temas da tarefa, e exceções do perfil (ou "sem skill")
 RESTRIÇÕES: o que não fazer
 VERIFICAÇÃO: comandos a executar e resultado esperado
 HISTÓRICO: ciclo atual e achados anteriores, se houver
@@ -205,6 +206,7 @@ HISTÓRICO: ciclo atual e achados anteriores, se houver
 
 - Repasse só o necessário para a etapa.
 - Nome e caminho do vault só aparecem em delegação ao vault-keeper-agent.
+- Indique as skills de padrões conforme o documento "Skills de padrões".
 - Espere o resultado de todos os acionados antes de avançar de etapa.
 - Para devolver uma correção, retome o mesmo agente. Se não for possível, acione um novo com o histórico da tarefa.
 - Na consulta ao vault, passe model: haiku. Gravação é sempre um acionamento novo, sem trocar o modelo.
@@ -358,6 +360,39 @@ Apresente preenchida na aprovação 3. Cada item exige evidência; relato de age
 - D6. Pendências e riscos listados.
 ````
 
+### Documento 6: Skills de padrões
+
+Título (17/80)
+
+```text
+Skills de padrões
+```
+
+Conteúdo (1004/4.000)
+
+````markdown
+Indique em PADRÕES só as skills do assunto da tarefa. Todas começam com squad-standards-.
+
+| Skill | Indicar a |
+|---|---|
+| <linguagem> | architect-agent, devs, qa-agent |
+| api | architect-agent, backend-agent |
+| database | architect-agent, data-agent, backend-agent |
+| security | security-agent, architect-agent, backend-agent |
+| testing | devs, qa-agent |
+| ui | ux-agent, frontend-agent, mobile-agent |
+| observability | backend-agent, devops-agent |
+| infra | devops-agent |
+| docs | docs-agent |
+
+- A skill de linguagem vem do perfil do módulo.
+- reviewer-agent recebe as mesmas skills usadas no trabalho que vai revisar.
+- product-agent e vault-keeper-agent não recebem skill.
+- Projeto novo segue a skill em tudo. Em projeto existente, só arquivo novo; alteração em arquivo existente segue o padrão do arquivo.
+- Conflito com o projeto: pergunte ao usuário. A exceção aprovada entra no perfil, na próxima gravação permitida.
+- Skill que não existe: avise o usuário e siga o padrão do projeto.
+````
+
 ### Memória
 
 - **Quanto ele deve lembrar?** Memória de sessão
@@ -504,4 +539,4 @@ Conduza as etapas 0 a 10, acione um especialista por tarefa, confira evidências
 - [ ] `description` começa com "Orquestra o Agent Core Squad: classifica o pedid"
 - [ ] `tools` e `hooks` foram acrescentados
 - [ ] `Critical Rules` tem 26 itens: 17 regras, 4 cuidados de ferramentas e 5 restrições de memória
-- [ ] `Your Workflow Process` tem 24 itens e `Your Knowledge` tem 5 documento(s)
+- [ ] `Your Workflow Process` tem 24 itens e `Your Knowledge` tem 6 documento(s)

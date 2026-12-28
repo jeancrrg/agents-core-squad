@@ -247,7 +247,7 @@ Ler a página oficial encontrada na busca.
 - BLOQUEANTE: qualquer pessoa autenticada lê o pedido de outra trocando o identificador.
 - Sem vulnerabilidade conhecida nesta versão. Fonte oficial consultada hoje.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 15, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 16, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -264,6 +264,7 @@ Ler a página oficial encontrada na busca.
 17. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
 18. Use o shell só para leitura.
 19. Não aprove em nome do usuário.
+20. Se a delegação indicar skills squad-standards-*, abra-as e compare desenho e arquivo novo com elas. Desvio é IMPORTANTE; BLOQUEANTE segue exigindo cenário de abuso. Não abra outras skills.
 
 ## Exportar
 
@@ -272,7 +273,7 @@ Ler a página oficial encontrada na busca.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Bash, PowerShell, WebSearch, WebFetch
+tools: Read, Grep, Glob, Skill, Bash, PowerShell, WebSearch, WebFetch
 effort: high
 maxTurns: 40
 hooks:
@@ -303,5 +304,5 @@ Etapas 3 e 6, quando houver autenticação, dado sensível, entrada externa ou d
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 27 itens: 19 regras, 4 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 28 itens: 20 regras, 4 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 2 documento(s)

@@ -1,0 +1,343 @@
+# Plano do vault atlas-sinapse
+
+Criação e configuração do vault Obsidian usado pelo Agent Core Squad. Faz parte de um conjunto de três planos:
+
+| Plano | Assunto |
+|---|---|
+| [Time de agentes](plano-time-de-agentes.md) | agentes, fluxo, permissões, instalação e ordem geral |
+| [Skills](plano-skills.md) | `squad-init` e skills de padrões |
+| Este arquivo | estrutura, modelos de nota, configuração e regras de gravação do vault |
+
+As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault são L02, L03, L04, L07, L16, L18, L19, L22 e L24.
+
+## Decisões
+
+| Tema | Decisão | Origem |
+|---|---|---|
+| Vault | Novo, multiprojeto e fonte de verdade sobre os projetos, em `C:\Users\jeanc\Documents\dev\obsidian` | sua escolha |
+| Nome do vault | `atlas-sinapse` | sua escolha |
+| Estrutura do vault | A de [Estrutura de pastas](#estrutura-de-pastas), sem variação | aprovada por você |
+| Projeto existente | Mapeamento inicial completo, somente quando você solicitar | sua escolha |
+| Isolamento | O projeto não sabe que o vault existe: nenhum apontamento em README, CLAUDE.md, código, commit ou PR | sua escolha |
+| Atualização do vault | Somente após a aprovação 1 e após a aprovação final (hoje, a 3) | sua escolha; a final passou de 2 para 3 com a nova aprovação |
+| Demanda em andamento | Requisitos, desenho e tarefas gravados uma única vez, após a aprovação 1; tarefas marcadas como implementadas somente após a aprovação 3 | sua escolha |
+| Localização do projeto no vault | Índice em `00-home/projects-index.md`, com nome, caminho local e remoto git; sem apontamento no projeto | sua escolha |
+| Commits do vault | Feitos por você, para validar o que foi gravado; o time só grava as notas | sua escolha |
+| Specs e ADRs | Só no vault; o projeto não tem `docs/squad/` nem `docs/adr/` | sua escolha |
+| Acesso ao vault | Pasta incluída em `permissions.additionalDirectories` do `~/.claude/settings.json`; só o `vault-keeper-agent` lê e grava | sua escolha |
+| Modelo do perfil | `profile-template.md`, 14º modelo do vault | sua escolha |
+| Idioma do vault | Textos das notas e `status` em português; nomes de pastas e arquivos em inglês, como na estrutura aprovada | sua escolha |
+
+## Vault
+
+Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em `C:\Users\jeanc\Documents\dev\obsidian\atlas-sinapse`. Não tem relação com o `primo-resolve-sinapse`.
+
+**Isolamento:** o time conhece o vault; o projeto, não. O caminho fica só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`. README, CLAUDE.md, código, configuração, commits e PRs do projeto nunca citam o vault.
+
+**Como o projeto é encontrado:** o `vault-keeper-agent` compara o caminho local, o remoto git e o nome do projeto aberto com `00-home/projects-index.md`. Sem correspondência segura, pergunta a você pelo `tech-lead-agent`.
+
+**Quando é atualizado:**
+
+| Momento | O que entra | `status` |
+|---|---|---|
+| Após a aprovação 1 | Visão e escopo do MVP, perfil, requisitos, desenho, ADRs, lista de tarefas | `planejado`; perfil novo, `rascunho` |
+| Após a aprovação 3 | O que foi entregue, tarefas marcadas como implementadas, evolução do MVP, aprendizados, pendências | `confirmado` |
+
+Fora desses momentos, o vault é só leitura. A única exceção é o [mapeamento inicial](#mapeamento-inicial-de-projeto-existente), que você solicita e aprova.
+
+**O que não entra:** progresso de tarefa durante a implementação, contador de ciclos, relatórios de revisão e QA, suposição como fato, segredo, credencial ou dado pessoal.
+
+**Modelos e convenções:** em [Modelos de nota](#modelos-de-nota), aceitos com validação na implementação (P11).
+
+## Estrutura de pastas
+
+Estrutura aprovada em 28/12/2026, com o `profile-template.md` acrescentado a seu pedido. Deve ser usada exatamente assim na criação do vault. `book-store` e suas notas são um exemplo fictício: mostram o padrão de cada pasta e não são criados.
+
+```
+atlas-sinapse/
+│
+├── 00-home/
+│   └── projects-index.md                      lista os projetos: nome, caminho local, remoto git
+│
+├── 01-projects/
+│   └── book-store/
+│       ├── book-store.md                      entrada: resumo, estado do MVP, links principais
+│       │
+│       ├── 01-product/
+│       │   ├── book-store-vision.md           problema, público e proposta de valor
+│       │   ├── book-store-mvp-scope.md        o que entra e o que fica fora do MVP
+│       │   └── book-store-roadmap.md          funcionalidades e situação de cada uma
+│       │
+│       ├── 02-business-rules/
+│       │   ├── book-store-glossary.md         termos do negócio e seus significados
+│       │   ├── order-cancellation-rules.md    quem pode cancelar, até quando, com qual reembolso
+│       │   └── stock-reservation-rules.md     quando o livro é reservado e liberado
+│       │
+│       ├── 03-architecture/
+│       │   ├── book-store-profile.md          stack, módulos, comandos, branch base
+│       │   ├── book-store-overview.md         visão geral e diagrama das partes
+│       │   ├── modules/
+│       │   │   ├── orders-module.md           responsabilidade e dependências de pedidos
+│       │   │   ├── catalog-module.md          responsabilidade e dependências do catálogo
+│       │   │   └── web-store-module.md        páginas do site e APIs que consome
+│       │   └── flows/
+│       │       ├── checkout-flow.md           do carrinho ao pagamento confirmado
+│       │       └── order-cancellation-flow.md do pedido de cancelamento ao reembolso
+│       │
+│       ├── 04-technical-rules/
+│       │   ├── book-store-code-standards.md   padrões e organização do código
+│       │   ├── book-store-security.md         autenticação, permissões, dados sensíveis
+│       │   ├── book-store-error-handling.md   formato de erros, logs, retentativas
+│       │   └── book-store-testing.md          tipos de teste e o que cada um cobre
+│       │
+│       ├── 05-endpoints/
+│       │   ├── book-store-endpoints.md        catálogo: método, rota e função de todos
+│       │   ├── auth/
+│       │   │   └── POST-login.md              autentica o cliente e devolve o token
+│       │   ├── catalog/
+│       │   │   ├── GET-list-books.md          lista livros com filtro e paginação
+│       │   │   └── GET-book-details.md        mostra dados e estoque de um livro
+│       │   └── orders/
+│       │       ├── POST-create-order.md       cria o pedido e reserva o estoque
+│       │       └── POST-cancel-order.md       cancela o pedido e inicia o reembolso
+│       │
+│       ├── 06-events/
+│       │   ├── book-store-events.md           catálogo: quem publica e quem consome
+│       │   ├── order-created.md               avisa que um pedido foi criado
+│       │   ├── order-cancelled.md             avisa o cancelamento; libera estoque
+│       │   └── payment-confirmed.md           avisa que o pagamento foi aprovado
+│       │
+│       ├── 07-data/
+│       │   ├── book-store-data-model.md       diagrama e relacionamentos
+│       │   └── entities/
+│       │       ├── book-entity.md             campos e regras do livro
+│       │       ├── customer-entity.md         campos e regras do cliente
+│       │       └── order-entity.md            campos, situações e índices do pedido
+│       │
+│       ├── 08-integrations/
+│       │   ├── payment-gateway.md             cobrança e reembolso; limites e falhas
+│       │   └── email-service.md               envio de confirmações ao cliente
+│       │
+│       ├── 09-infra/
+│       │   ├── book-store-environments.md     ambientes e nomes das variáveis, sem valores
+│       │   ├── book-store-ci-cd.md            pipeline de build, testes e publicação
+│       │   └── book-store-observability.md    logs, métricas e alertas
+│       │
+│       ├── 10-decisions/
+│       │   ├── adr-001-use-relational-database.md     por que banco relacional
+│       │   └── adr-002-refund-via-events.md           por que o reembolso é assíncrono
+│       │
+│       ├── 11-deliveries/
+│       │   └── order-cancellation/                    uma pasta por demanda
+│       │       ├── order-cancellation-requirements.md requisitos e critérios de aceite
+│       │       ├── order-cancellation-design.md       desenho técnico e telas aprovados
+│       │       └── order-cancellation-tasks.md        tarefas, situação e commits
+│       │
+│       └── 12-learnings/
+│           └── duplicated-refund-on-retry.md          causa e solução do reembolso duplicado
+│
+├── 02-shared/
+│   ├── patterns/
+│   │   └── idempotent-requests.md             como evitar operação repetida, em qualquer projeto
+│   └── learnings/
+│       └── payment-retry-pitfalls.md          cuidados ao repetir chamadas de pagamento
+│
+└── 99-templates/
+    ├── project-template.md                    modelo da nota de entrada
+    ├── profile-template.md                    modelo do perfil do projeto
+    ├── business-rule-template.md              modelo de regra de negócio
+    ├── module-template.md                     modelo de módulo
+    ├── flow-template.md                       modelo de fluxo
+    ├── endpoint-template.md                   modelo de endpoint
+    ├── event-template.md                      modelo de evento
+    ├── entity-template.md                     modelo de entidade
+    ├── integration-template.md                modelo de integração
+    ├── adr-template.md                        modelo de decisão
+    ├── requirements-template.md               modelo de requisitos
+    ├── design-template.md                     modelo de desenho
+    ├── tasks-template.md                      modelo de tarefas
+    └── learning-template.md                   modelo de aprendizado
+```
+
+**Na criação do vault** nascem `00-home/` com o índice vazio, `01-projects/`, `02-shared/` com `patterns/` e `learnings/`, e `99-templates/` com os 14 modelos. A pasta de um projeto e suas subpastas nascem quando houver conteúdo: projeto sem eventos não tem `06-events/`.
+
+**Nomes**
+- Pastas e notas em inglês, minúsculas e hífen; conteúdo em pt-BR. Só o método HTTP usa maiúsculas.
+- Nota geral leva o nome do projeto (`book-store-overview.md`); nota específica leva o próprio assunto (`order-cancelled.md`).
+- Se dois projetos tiverem notas de mesmo nome, os links usam o caminho completo.
+
+**Conteúdo mínimo**
+
+| Nota | Conteúdo |
+|---|---|
+| Endpoint | O que faz, quem pode usar, request, response, erros, regras de negócio, eventos que dispara |
+| Evento | Quando ocorre, quem publica, quem consome, payload, o que acontece em falha |
+| Entidade | Significado, campos, relacionamentos, índices, regras |
+| Integração | Finalidade, operações usadas, limites, comportamento se o serviço cair |
+
+**Uso**
+- O agente lê primeiro o catálogo e abre só as notas necessárias.
+- `11-deliveries/` é histórico do que foi pedido; as demais pastas mostram o estado atual do projeto.
+
+## Modelos de nota
+
+Toda nota tem o mesmo cabeçalho. Textos, chaves e valores ficam em português; nomes de arquivos e pastas, em inglês.
+
+```yaml
+---
+tipo: requisitos
+projeto: book-store
+status: planejado
+criado: 2026-12-28
+atualizado: 2026-12-28
+origem: order-cancellation
+commits: []
+tags: []
+---
+```
+
+`origem` é a pasta da demanda em `11-deliveries/` ou `mapeamento-inicial`. `commits` lista os que comprovam o conteúdo e fica vazio enquanto for `planejado`.
+
+| `status` | Uso |
+|---|---|
+| `rascunho` | só no perfil: há comandos ainda não executados |
+| `planejado` | aprovado na aprovação 1, ainda não entregue |
+| `confirmado` | entregue e aprovado, ou mapeado e aprovado por você |
+| `cancelado` | demanda cancelada; gravado na próxima atualização permitida |
+| `substituido` | decisão ou regra trocada por outra, com link para a nova |
+
+| Modelo | Seções |
+|---|---|
+| `project-template.md` | Resumo, estado do MVP, demandas abertas, links principais |
+| `profile-template.md` | Situação, branch base, áreas ativas, padrões, restrições e módulos (caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos). Conteúdo completo em [Modelo do perfil](#modelo-do-perfil) |
+| `business-rule-template.md` | Regra, a quem se aplica, exceções, exemplos, onde é aplicada no código |
+| `module-template.md` | Responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção |
+| `flow-template.md` | Objetivo, quem inicia, passos, diagrama, falhas e tratamento |
+| `endpoint-template.md` | O que faz, quem pode usar, request, response, erros, regras de negócio, eventos que dispara |
+| `event-template.md` | Quando ocorre, quem publica, quem consome, payload, falhas |
+| `entity-template.md` | Significado, campos, relacionamentos, índices, regras |
+| `integration-template.md` | Finalidade, operações usadas, limites, comportamento se o serviço cair, nomes das variáveis sem valores |
+| `adr-template.md` | Contexto, decisão, alternativas descartadas, consequências, o que substitui |
+| `requirements-template.md` | Problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados, dúvidas resolvidas |
+| `design-template.md` | Resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos, ADRs |
+| `tasks-template.md` | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação, commit feito |
+| `learning-template.md` | Problema, causa, solução, como evitar, quando se aplica |
+
+Nota sem modelo próprio, como glossário ou visão geral, usa só o cabeçalho e o conteúdo descrito na [Estrutura de pastas](#estrutura-de-pastas). Seção sem informação recebe "Não informado"; nunca é preenchida por suposição.
+
+## Modelo do perfil
+
+O arquivo original foi excluído. Na criação do vault, `99-templates/profile-template.md` nasce com este conteúdo:
+
+````markdown
+---
+tipo: perfil
+projeto: <nome-do-projeto>
+status: rascunho
+criado: <AAAA-MM-DD>
+atualizado: <AAAA-MM-DD>
+origem: <pasta-da-demanda ou mapeamento-inicial>
+commits: []
+tags: []
+---
+
+# Perfil de <nome-do-projeto>
+
+## Situação
+
+<rascunho: há comandos ainda não executados | confirmado: comandos executados com sucesso>
+
+## Branch base
+
+<nome da branch>
+
+## Áreas ativas
+
+<backend, frontend, mobile, dados, infra>
+
+## Padrões
+
+<convenções próprias deste projeto>
+
+**Exceções às skills de padrões:** <exceção aprovada, motivo e demanda de origem>
+
+## Restrições
+
+<o que não pode mudar e por quê>
+
+## Módulos
+
+### <nome-do-módulo>
+
+- **Caminho:** <pasta no projeto>
+- **Tipo:** <web, mobile, API ou dados>
+- **Linguagens e versões:** <linguagem e versão>
+- **Skill da linguagem:** <squad-standards-linguagem ou "sem skill">
+- **Agente responsável:** <nome do agente>
+
+| Comando | Valor | Situação |
+|---|---|---|
+| Instalar | <comando> | NÃO VALIDADO |
+| Rodar | <comando> | NÃO VALIDADO |
+| Testar | <comando> | NÃO VALIDADO |
+| Lint | <comando> | NÃO VALIDADO |
+| Build | <comando> | NÃO VALIDADO |
+
+## Comandos globais
+
+<só em monorepo, se existirem>
+````
+
+- A seção de módulo se repete para cada módulo. Projeto simples tem um, na raiz.
+- Seção sem informação recebe "Não informado".
+- A lacuna L07 (ambiente de teste) da [auditoria](auditoria.md) ainda pode acrescentar campos. A mudança é feita aqui, antes da criação do vault.
+
+## Mapeamento inicial de projeto existente
+
+Só acontece quando você pedir. O time nunca inicia nem recomeça um mapeamento por conta própria.
+
+1. Você solicita o mapeamento de um projeto.
+2. O `architect-agent` levanta a parte técnica no código, e o `product-agent`, produto e regras de negócio. É só leitura: sem branch, código ou commit.
+3. O que o código não comprova é perguntado a você; sem resposta, fica listado como lacuna, nunca como fato.
+4. O `tech-lead-agent` apresenta o levantamento e pede sua aprovação.
+5. Após a aprovação, o `vault-keeper-agent` grava as notas como `confirmado`; o perfil fica `rascunho` até os comandos serem executados na primeira demanda. Você valida e faz o commit no vault.
+
+Sem mapeamento, o projeto existente segue o fluxo normal: a etapa 1 avisa que ele não está no vault, levanta só o perfil, e cada demanda registra apenas o que tocar.
+
+## Criação e configuração
+
+Corresponde à etapa 3 da [ordem de execução](plano-time-de-agentes.md#ordem-de-execução). O acesso é configurado depois, na instalação dos agentes.
+
+**Criar**
+1. Criar a pasta `C:\Users\jeanc\Documents\dev\obsidian\atlas-sinapse`. Se já existir com conteúdo, parar e perguntar.
+2. Criar `00-home/`, `01-projects/`, `02-shared/patterns/`, `02-shared/learnings/` e `99-templates/`, exatamente como na [Estrutura de pastas](#estrutura-de-pastas).
+3. Criar `00-home/projects-index.md` vazio, com as colunas nome, caminho local e remoto git.
+4. Criar os 14 [modelos de nota](#modelos-de-nota) em `99-templates/`. O `profile-template.md` usa o conteúdo de [Modelo do perfil](#modelo-do-perfil).
+5. Executar `git init`, sem commit.
+6. Você abre a pasta no Obsidian, confere e faz o primeiro commit.
+
+**Configurar o acesso**
+1. O `install.mjs` recebe o caminho em `--vault`.
+2. Ele grava o caminho só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`, com cópia de segurança e sua confirmação.
+3. A verificação 17 confirma que só o `vault-keeper-agent` tem acesso.
+
+As regras que impedem os outros agentes de acessar o vault estão em [Ferramentas e permissões](plano-time-de-agentes.md#ferramentas-e-permissões).
+
+## Verificação
+
+A numeração é única nos três planos. Os testes usam um vault de teste, nunca o real.
+
+16. Isolamento: após o fluxo completo, busca pelo nome e pelo caminho do vault nos arquivos, commits e configuração do projeto não encontra nada, e `docs/squad/` e `docs/adr/` não existem.
+17. Acesso ao vault a partir de outro projeto: leitura e escrita funcionam para o `vault-keeper-agent`; os demais, incluindo o `tech-lead-agent`, são recusados em `Read`, `Grep`, `Glob`, `Write`, `Edit` e shell, e o caminho do vault não vai parar na configuração do projeto.
+18. Mapeamento inicial: não ocorre sem pedido; quando pedido, não altera o projeto e só grava no vault após a aprovação. As pastas do vault criado são iguais às da estrutura aprovada.
+
+As verificações 6, 9 e 10 do [plano do time](plano-time-de-agentes.md#verificação) também conferem o vault durante o fluxo.
+
+## Critérios de pronto
+
+Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](plano-time-de-agentes.md#critérios-de-pronto).
+
+- [ ] A4. As seções dos 14 modelos de nota aprovadas, incluindo `profile-template.md`. *Aceitas em P11; falta aplicar as correções da auditoria.*
+- [ ] C4. Só o `vault-keeper-agent` acessa o vault. *Verificação 17.*
+- [ ] C5. O vault muda só nos dois momentos do fluxo e no mapeamento aprovado. *Verificação 9 e 18.*
+- [ ] C6. O projeto não contém menção ao vault. *Verificação 16.*

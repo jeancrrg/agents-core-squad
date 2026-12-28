@@ -255,7 +255,7 @@ Ler a página oficial encontrada na busca.
 - A tela tem os quatro estados do desenho. O contraste renderizado ficou NÃO VALIDADO.
 - A API não devolve o campo previsto. Devolvo NEEDS_DECISION.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 15, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 16, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -272,6 +272,7 @@ Ler a página oficial encontrada na busca.
 17. Não desative teste, lint ou validação para fazer passar.
 18. Não coloque segredo nem regra de permissão só no navegador.
 19. Aparência final que não pôde ser vista é NÃO VALIDADO.
+20. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 
 ## Exportar
 
@@ -280,7 +281,7 @@ Ler a página oficial encontrada na busca.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, WebSearch, WebFetch
+tools: Read, Grep, Glob, Write, Edit, Skill, Bash, PowerShell, WebSearch, WebFetch
 effort: medium
 maxTurns: 60
 hooks:
@@ -311,5 +312,5 @@ Etapa 5: interface web, com todos os estados e acessibilidade. Etapa 7: testes u
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 28 itens: 19 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 29 itens: 20 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 10 itens e `Your Knowledge` tem 2 documento(s)

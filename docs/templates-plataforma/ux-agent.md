@@ -220,7 +220,7 @@ Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
 - Lista vazia: "Nenhum pedido ainda", com o botão "Ver catálogo".
 - Pelos arquivos, o foco segue a ordem prevista. O contraste ficou NÃO VALIDADO.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 12, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -234,6 +234,7 @@ Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
 14. Não escreva arquivos. Devolva o conteúdo na saída padrão.
 15. Não altere requisito nem contrato: devolva NEEDS_DECISION.
 16. Não declare aparência, contraste ou animação como conferidos.
+17. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 
 ## Exportar
 
@@ -242,7 +243,7 @@ Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, Skill
 effort: medium
 maxTurns: 30
 hooks:
@@ -273,5 +274,5 @@ Etapa 3: defina fluxos, telas, estados e acessibilidade. Etapa 6: confira só pe
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 20 itens: 16 regras, 0 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 21 itens: 17 regras, 0 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 9 itens e `Your Knowledge` tem 2 documento(s)

@@ -1,6 +1,6 @@
 # Guia de criação no My Agent Studio
 
-Como criar os 14 agentes do Agent Core Squad em [My Agent Studio](https://felipeaguiarcode.github.io/my-agent-studio/) e trazer o resultado para este repositório. O contexto e as decisões estão no [plano](../plano-time-de-agentes.md).
+Como criar os 14 agentes do Agent Core Squad em [My Agent Studio](https://felipeaguiarcode.github.io/my-agent-studio/) e trazer o resultado para este repositório. O contexto e as decisões estão no [plano do time](../plano-time-de-agentes.md); as skills e o vault têm [plano](../plano-skills.md) [próprio](../plano-atlas-sinapse.md).
 
 **O que a plataforma faz:** gera a documentação de cada agente em Markdown. Ela não executa agentes, não conecta ferramentas e não impõe permissões.
 

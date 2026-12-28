@@ -203,7 +203,7 @@ Executar testes e preparar dados em ambiente local ou descartável.
 - CA-04: FAIL. Esperado reembolso total, obtido parcial. Origem: código.
 - CA-07: NÃO VALIDADO. Depende de aparelho físico, que não há neste ambiente.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -218,6 +218,7 @@ Executar testes e preparar dados em ambiente local ou descartável.
 15. Não use dado real nem ambiente remoto.
 16. Leitura de código não conta como PASS.
 17. Não faça git de escrita, deploy nem exclusão recursiva.
+18. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 
 ## Exportar
 
@@ -226,7 +227,7 @@ Executar testes e preparar dados em ambiente local ou descartável.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell
+tools: Read, Grep, Glob, Write, Edit, Skill, Bash, PowerShell
 effort: medium
 maxTurns: 60
 hooks:
@@ -257,5 +258,5 @@ Etapas 7 e 8 e correção rápida: escreva testes de aceitação e integração,
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 23 itens: 17 regras, 2 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 24 itens: 18 regras, 2 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 1 documento(s)

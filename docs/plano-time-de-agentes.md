@@ -1,4 +1,14 @@
-# Agent Core Squad: time de agentes genérico com orquestrador e vault Obsidian
+# Plano do time de agentes: Agent Core Squad
+
+Criação dos 14 agentes, do fluxo e das permissões. Faz parte de um conjunto de três planos:
+
+| Plano | Assunto |
+|---|---|
+| Este arquivo | agentes, fluxo, permissões, instalação e ordem geral |
+| [Skills](plano-skills.md) | `squad-init` e skills de padrões |
+| [Vault atlas-sinapse](plano-atlas-sinapse.md) | estrutura, modelos de nota, configuração e regras de gravação |
+
+As lacunas e decisões em aberto estão na [auditoria](auditoria.md).
 
 ## Context
 
@@ -49,8 +59,8 @@ Contador único de 3 ciclos por tarefa, somando revisão e QA. Conflito de git o
 - **O quê:** perfil do projeto, requisitos, desenho, tarefas, ADRs, padrões, problemas resolvidos e aprendizados, sempre de conteúdo aprovado por você. Nunca suposição como fato, segredo ou dado pessoal.
 - **Onde:** só no vault Obsidian multiprojeto. Nada fica no projeto, nem apontamento para o vault.
 - **Quem:** o `vault-keeper-agent` consulta na etapa 1 e grava em dois momentos do fluxo: após a aprovação 1 e após a aprovação 3. Fora dele, só no mapeamento inicial que você pedir e aprovar.
-- **Formato:** notas em Markdown, com textos e `status` em português. Cabeçalho e seções em [Modelos de nota](#modelos-de-nota) (aceitos, P11).
-- **Estrutura:** aprovada, em [Estrutura de pastas](#estrutura-de-pastas).
+- **Formato:** notas em Markdown, com textos e `status` em português. Cabeçalho e seções em [Modelos de nota](plano-atlas-sinapse.md#modelos-de-nota) (aceitos, P11).
+- **Estrutura:** aprovada, em [Estrutura de pastas](plano-atlas-sinapse.md#estrutura-de-pastas).
 - **Acesso:** só o `vault-keeper-agent` lê e grava. Nenhum outro agente, nem o `tech-lead-agent`, tem acesso de leitura ou escrita.
 
 **10. Qual modelo, custo e limite por agente?**
@@ -58,37 +68,23 @@ Opus no arquiteto, Sonnet nos demais, Haiku nas consultas ao vault e o modelo da
 
 ## Decisões
 
-Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos itens P1 a P15.
+Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos itens P1 a P15. As decisões do vault e das skills estão nos planos deles.
 
 | Tema | Decisão | Origem |
 |---|---|---|
 | Nome do time | Agent Core Squad, usado no README, no CLAUDE.md e na apresentação do `tech-lead-agent` | nome é sua escolha; onde usar e a forma curta `squad` são proposta minha |
 | Distribuição | Global em `~/.claude`; `agents-core-squad` é a fonte versionada e um instalador copia | sua escolha; repositório + instalador é proposta minha |
 | Criação dos agentes | Feita por você no My Agent Studio, com um template por agente; o arquivo exportado entra em `src/agents/` com o complemento do cabeçalho. Ver [Criação na plataforma](#criação-na-plataforma-my-agent-studio) | criar na plataforma é sua escolha; o complemento é proposta minha |
-| Vault | Novo, multiprojeto e fonte de verdade sobre os projetos, em `C:\Users\jeanc\Documents\dev\obsidian` | sua escolha |
-| Nome do vault | `atlas-sinapse` | sua escolha |
-| Estrutura do vault | A de [Estrutura de pastas](#estrutura-de-pastas), sem variação | aprovada por você |
-| Projeto existente | Mapeamento inicial completo, somente quando você solicitar | sua escolha |
-| Isolamento | O projeto não sabe que o vault existe: nenhum apontamento em README, CLAUDE.md, código, commit ou PR | sua escolha |
-| Atualização do vault | Somente após a aprovação 1 e após a aprovação final (hoje, a 3) | sua escolha; a final passou de 2 para 3 com a nova aprovação |
-| Demanda em andamento | Requisitos, desenho e tarefas gravados uma única vez, após a aprovação 1; tarefas marcadas como implementadas somente após a aprovação 3 | sua escolha |
-| Localização do projeto no vault | Índice em `00-home/projects-index.md`, com nome, caminho local e remoto git; sem apontamento no projeto | sua escolha |
 | Branches e commits | `feature/` para funcionalidade e `hotfix/` para correção; commits no Conventional Commits, com espaço após os dois-pontos. Ver [Branches e commits](#branches-e-commits) | sua escolha |
-| Commits do vault | Feitos por você, para validar o que foi gravado; o time só grava as notas | sua escolha |
 | Aprovações | Três: definição, implementação, e testes com a entrega. Separar implementação e testes vale para este primeiro momento, como validação do time | sua escolha |
 | Devs | Por área, guiados pelo perfil do projeto | sua escolha |
 | Git | Branch local livre; commit só do que você aprovou e com confirmação do guard em cada um; push, PR e merge só após a aprovação 3 | sua escolha |
 | Confirmação de publicação | Além da aprovação 3, cada push, PR ou merge pede confirmação do guard no momento da execução | proposta (B1) |
-| Specs e ADRs | Só no vault; o projeto não tem `docs/squad/` nem `docs/adr/` | sua escolha |
 | Especialistas | Segurança, DevOps, UX/UI, Documentação, chamados sob demanda | sua escolha |
 | Modelos | Opus no arquiteto; Sonnet nos demais; Haiku nas consultas ao vault; `tech-lead-agent` usa o da sessão | sua escolha |
 | Orquestrador | `tech-lead-agent`, agente principal da sessão e único que aciona os demais | sua escolha; mesmo modelo do `primo-resolve` |
 | Ativação | Por projeto: `squad-init` grava `"agent": "tech-lead-agent"` no `.claude/settings.local.json` do projeto | proposta: esse arquivo é pessoal e fica fora do git; no `settings.json`, a ativação chegaria a quem não tem os agentes instalados |
 | Nomes dos agentes | Sufixo `-agent`, sem prefixo (ex.: `backend-agent`) | sua escolha; os times antigos serão removidos por você depois |
-| Nome da skill | `squad-init` (preparar projeto) | proposta |
-| Acesso ao vault | Pasta incluída em `permissions.additionalDirectories` do `~/.claude/settings.json`; só o `vault-keeper-agent` lê e grava | sua escolha |
-| Modelo do perfil | `profile-template.md`, 14º modelo do vault | sua escolha |
-| Idioma do vault | Textos das notas e `status` em português; nomes de pastas e arquivos em inglês, como na estrutura aprovada | sua escolha |
 | Conferência de interface | O `ux-agent` confere só pelos arquivos, sem navegador nem captura de tela | sua escolha |
 | Deploy e descarte | O guard recusa deploy, publicação de pacote e comandos que descartam trabalho | sua escolha |
 | Migrations | Só em banco local ou descartável | sua escolha |
@@ -107,12 +103,12 @@ Os itens P1 a P15 foram aceitos por você em 28/12/2026. Aceite com ressalva lib
 | P3 | Repositório + instalador | Os agentes são editados e versionados aqui; `install.mjs` copia para `~/.claude`, de onde o Claude Code os lê | Aceito |
 | P4 | Confirmação de push, PR e merge | Além da aprovação 3, o Claude Code pergunta de novo no instante de publicar | Aceito |
 | P5 | Ativação por projeto | O time só assume projetos em que você rodou `/squad-init`; a marca fica em `.claude/settings.local.json`, arquivo pessoal fora do git | Aceito |
-| P6 | Nome e forma da skill `squad-init` | O que ela faz está em [Skill `squad-init`](#skill-squad-init) | Aceito |
+| P6 | Nome e forma da skill `squad-init` | O que ela faz está em [Skill `squad-init`](plano-skills.md#skill-squad-init) | Aceito |
 | P7 | Commit inicial no `squad-init` | Em projeto sem nenhum commit, a skill cria o primeiro, com sua confirmação, para existir uma branch base | Aceito |
 | P8 | `vault-keeper-agent` desde o início | O fluxo consulta e grava no vault desde a primeira demanda | Aceito. Com a criação única, os 14 entram juntos e o item deixa de ter efeito próprio |
 | P9 | Identificadores em inglês | Nomes de agentes, arquivos, branches e commits em inglês; textos em português | Aceito |
 | P10 | Modelos, esforço e limites | Valores iniciais de `effort`, `maxTurns` e teto de acionamentos, em [Modelos, custo e limites](#modelos-custo-e-limites) | Aceito |
-| P11 | Modelos de nota | Cabeçalho, `status` e seções, em [Modelos de nota](#modelos-de-nota) | Aceito, **com ressalva:** você ainda valida na implementação |
+| P11 | Modelos de nota | Cabeçalho, `status` e seções, em [Modelos de nota](plano-atlas-sinapse.md#modelos-de-nota) | Aceito, **com ressalva:** você ainda valida na implementação |
 | P12 | Fichas do núcleo | Contrato dos 7 agentes, em [fichas-nucleo.md](fichas-nucleo.md) | Aceito, **com ressalva:** você ainda valida na implementação |
 | P13 | Critérios de pronto | Lista de checagem em [Critérios de pronto](#critérios-de-pronto) | Aceito, **com ressalva:** todos os blocos (A a D) são usados e marcados conforme a criação avança |
 | P14 | Regras de lacunas | Uma demanda por vez, dependência nova, linha de base dos testes e precedência do `CLAUDE.md`, em [Fluxo](#fluxo) | Aceito, **com ressalva:** você ainda valida na implementação |
@@ -163,17 +159,18 @@ O campo `tools` restringe tudo que não estiver nele, então cada lista é expl�
 | Agente | `tools` |
 |---|---|
 | `tech-lead-agent` | `Agent(<os 13 agentes>)`, `AskUserQuestion`, `SendMessage`, `TaskStop`, `Skill`, `Read`, `Grep`, `Glob`, `Write`, `Edit`, shell |
-| `product-agent`, `ux-agent` | `Read`, `Grep`, `Glob` |
-| `architect-agent` | `Read`, `Grep`, `Glob`, shell, `WebSearch`, `WebFetch` |
-| `backend-agent`, `frontend-agent`, `mobile-agent`, `data-agent`, `devops-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, shell, `WebSearch`, `WebFetch` |
-| `qa-agent`, `docs-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, shell |
-| `reviewer-agent` | `Read`, `Grep`, `Glob`, shell |
-| `security-agent` | `Read`, `Grep`, `Glob`, shell, `WebSearch`, `WebFetch` |
+| `product-agent` | `Read`, `Grep`, `Glob` |
+| `ux-agent` | `Read`, `Grep`, `Glob`, `Skill` |
+| `architect-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell, `WebSearch`, `WebFetch` |
+| `backend-agent`, `frontend-agent`, `mobile-agent`, `data-agent`, `devops-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Skill`, shell, `WebSearch`, `WebFetch` |
+| `qa-agent`, `docs-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Skill`, shell |
+| `reviewer-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell |
+| `security-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell, `WebSearch`, `WebFetch` |
 | `vault-keeper-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit` |
 
 `Agent(...)` lista os 13 especialistas desde a criação.
 
-Nenhum especialista recebe `Agent`, `Skill` ou ferramenta MCP.
+Nenhum especialista recebe `Agent` ou ferramenta MCP. `Skill` serve só para as [skills de padrões](plano-skills.md#skills-de-padrões), e o guard recusa qualquer outra. `product-agent` e `vault-keeper-agent` não a recebem.
 
 **O que o `guard.mjs` impõe**
 
@@ -199,6 +196,7 @@ Nenhum especialista recebe `Agent`, `Skill` ou ferramenta MCP.
 | Especialista escrevendo em `.claude/` ou `~/.claude/` | recusa |
 | Ler ou alterar `.env*`, chave privada ou arquivo de credencial | recusa, exceto `.env.example` |
 | `tech-lead-agent` abrindo skill `superpowers:*` | recusa |
+| Especialista abrindo skill que não seja `squad-standards-*` | recusa |
 | Leitura ou escrita do `vault-keeper-agent` | só dentro do vault; em qualquer outro lugar, recusa |
 | Outro agente, incluindo o `tech-lead-agent`, lendo, listando, buscando ou escrevendo no vault | recusa |
 | `ux-agent` abrindo arquivo de imagem | recusa |
@@ -323,7 +321,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 - **Linha de base:** antes da primeira tarefa, o agente da área roda os comandos do módulo. Teste que já falhava é informado a você e não conta como falha da demanda, mas nenhum outro pode passar a falhar.
 - **`CLAUDE.md` do projeto:** suas convenções de código valem para o time. Aprovações, permissões, branches e commits seguem este plano. Em conflito, o `tech-lead-agent` avisa você.
 
-**Plugins:** com o `tech-lead-agent` ativo, este fluxo rege o processo. superpowers e caveman injetam instruções no início da sessão principal, e o texto do agente sozinho pode não bastar. Por isso o guard recusa as skills `superpowers:*` e os especialistas não recebem `Skill`. A convivência é testada na prática (Verificação, item 5).
+**Plugins:** com o `tech-lead-agent` ativo, este fluxo rege o processo. superpowers e caveman injetam instruções no início da sessão principal, e o texto do agente sozinho pode não bastar. Por isso o guard recusa as skills `superpowers:*` e só permite aos especialistas as skills `squad-standards-*`. A convivência é testada na prática (Verificação, item 5).
 
 ### Git
 
@@ -414,7 +412,7 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 
 ## Como fica independente de stack
 
-O perfil do projeto é uma nota no vault: situação (`rascunho` ou `confirmado`), branch base, áreas ativas, padrões, restrições e uma lista de módulos. Os agentes só conhecem o perfil, repassado pelo `tech-lead-agent`. O modelo será o `profile-template.md`, ainda não escrito.
+O perfil do projeto é uma nota no vault: situação (`rascunho` ou `confirmado`), branch base, áreas ativas, padrões, restrições e uma lista de módulos. Os agentes só conhecem o perfil, repassado pelo `tech-lead-agent`. O modelo é o `profile-template.md`, com o conteúdo em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil).
 
 **Módulos:** cada módulo tem caminho, tipo (web, mobile, API, dados), linguagens e versões, agente responsável e comandos próprios (instalar, rodar, testar, lint, build). Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais, se existirem. Cada tarefa informa o módulo e usa os comandos dele.
 
@@ -425,232 +423,6 @@ Na primeira demanda, a etapa 1 levanta o perfil. Ele circula como contexto e só
   2. O `architect-agent` propõe a stack no desenho a partir dos requisitos, e você decide na aprovação 1.
   3. Após a aprovação, a 1ª atualização do vault grava a stack aprovada no perfil, com os comandos ainda `NÃO VALIDADO`.
   4. A primeira tarefa da implementação cria o esqueleto e executa os comandos. Com sucesso, o perfil passa a `confirmado` no contexto e, no vault, na 2ª atualização. Nenhuma outra tarefa começa antes disso.
-
-### Skill `squad-init`
-
-**Para que serve:** os agentes ficam instalados na sua máquina, mas nenhum projeto os usa sozinho. O `/squad-init` liga o time em um projeto: depois dele, toda sessão aberta naquela pasta começa com o `tech-lead-agent`. Roda uma vez por projeto, só quando você digita o comando (`disable-model-invocation: true`).
-
-**Passo a passo**
-1. Confere se os agentes do time estão instalados em `~/.claude`.
-2. Confere o git. Sem repositório, pede confirmação para `git init`. Sem nenhum commit, mostra os arquivos e pede confirmação para o commit inicial `chore: initial commit`, sem incluir `.env` ou credenciais. Em pasta vazia, o commit é vazio.
-3. Procura agentes próprios em `.claude/agents/`. Se houver, avisa quais têm o mesmo nome e prevalecem, e pergunta se continua.
-4. Mostra a linha `"agent": "tech-lead-agent"` que entrará no `.claude/settings.local.json` e grava só com sua confirmação, preservando o resto do arquivo.
-5. Confere se esse arquivo está fora do git. Se não estiver, propõe a linha no `.gitignore`.
-6. Verifica se o `gh` está instalado e autenticado, e avisa se não estiver.
-7. Pede que você abra uma nova sessão, porque a troca de agente só vale nela.
-
-**O que não faz:** não analisa código, não define stack, não cria branch de demanda, não acessa nem cita o vault. O levantamento do perfil é da etapa 1, na primeira demanda.
-
-**Para desativar:** remova a linha `agent` do `.claude/settings.local.json`.
-
-## Vault
-
-Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em `C:\Users\jeanc\Documents\dev\obsidian\atlas-sinapse`. Não tem relação com o `primo-resolve-sinapse`.
-
-**Isolamento:** o time conhece o vault; o projeto, não. O caminho fica só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`. README, CLAUDE.md, código, configuração, commits e PRs do projeto nunca citam o vault.
-
-**Como o projeto é encontrado:** o `vault-keeper-agent` compara o caminho local, o remoto git e o nome do projeto aberto com `00-home/projects-index.md`. Sem correspondência segura, pergunta a você pelo `tech-lead-agent`.
-
-**Quando é atualizado:**
-
-| Momento | O que entra | `status` |
-|---|---|---|
-| Após a aprovação 1 | Visão e escopo do MVP, perfil, requisitos, desenho, ADRs, lista de tarefas | `planejado`; perfil novo, `rascunho` |
-| Após a aprovação 3 | O que foi entregue, tarefas marcadas como implementadas, evolução do MVP, aprendizados, pendências | `confirmado` |
-
-Fora desses momentos, o vault é só leitura. A única exceção é o [mapeamento inicial](#mapeamento-inicial-de-projeto-existente), que você solicita e aprova.
-
-**O que não entra:** progresso de tarefa durante a implementação, contador de ciclos, relatórios de revisão e QA, suposição como fato, segredo, credencial ou dado pessoal.
-
-**Modelos e convenções:** em [Modelos de nota](#modelos-de-nota), aceitos com validação na implementação (P11).
-
-### Estrutura de pastas
-
-Estrutura aprovada em 28/12/2026, com o `profile-template.md` acrescentado a seu pedido. Deve ser usada exatamente assim na criação do vault. `book-store` e suas notas são um exemplo fictício: mostram o padrão de cada pasta e não são criados.
-
-```
-atlas-sinapse/
-│
-├── 00-home/
-│   └── projects-index.md                      lista os projetos: nome, caminho local, remoto git
-│
-├── 01-projects/
-│   └── book-store/
-│       ├── book-store.md                      entrada: resumo, estado do MVP, links principais
-│       │
-│       ├── 01-product/
-│       │   ├── book-store-vision.md           problema, público e proposta de valor
-│       │   ├── book-store-mvp-scope.md        o que entra e o que fica fora do MVP
-│       │   └── book-store-roadmap.md          funcionalidades e situação de cada uma
-│       │
-│       ├── 02-business-rules/
-│       │   ├── book-store-glossary.md         termos do negócio e seus significados
-│       │   ├── order-cancellation-rules.md    quem pode cancelar, até quando, com qual reembolso
-│       │   └── stock-reservation-rules.md     quando o livro é reservado e liberado
-│       │
-│       ├── 03-architecture/
-│       │   ├── book-store-profile.md          stack, módulos, comandos, branch base
-│       │   ├── book-store-overview.md         visão geral e diagrama das partes
-│       │   ├── modules/
-│       │   │   ├── orders-module.md           responsabilidade e dependências de pedidos
-│       │   │   ├── catalog-module.md          responsabilidade e dependências do catálogo
-│       │   │   └── web-store-module.md        páginas do site e APIs que consome
-│       │   └── flows/
-│       │       ├── checkout-flow.md           do carrinho ao pagamento confirmado
-│       │       └── order-cancellation-flow.md do pedido de cancelamento ao reembolso
-│       │
-│       ├── 04-technical-rules/
-│       │   ├── book-store-code-standards.md   padrões e organização do código
-│       │   ├── book-store-security.md         autenticação, permissões, dados sensíveis
-│       │   ├── book-store-error-handling.md   formato de erros, logs, retentativas
-│       │   └── book-store-testing.md          tipos de teste e o que cada um cobre
-│       │
-│       ├── 05-endpoints/
-│       │   ├── book-store-endpoints.md        catálogo: método, rota e função de todos
-│       │   ├── auth/
-│       │   │   └── POST-login.md              autentica o cliente e devolve o token
-│       │   ├── catalog/
-│       │   │   ├── GET-list-books.md          lista livros com filtro e paginação
-│       │   │   └── GET-book-details.md        mostra dados e estoque de um livro
-│       │   └── orders/
-│       │       ├── POST-create-order.md       cria o pedido e reserva o estoque
-│       │       └── POST-cancel-order.md       cancela o pedido e inicia o reembolso
-│       │
-│       ├── 06-events/
-│       │   ├── book-store-events.md           catálogo: quem publica e quem consome
-│       │   ├── order-created.md               avisa que um pedido foi criado
-│       │   ├── order-cancelled.md             avisa o cancelamento; libera estoque
-│       │   └── payment-confirmed.md           avisa que o pagamento foi aprovado
-│       │
-│       ├── 07-data/
-│       │   ├── book-store-data-model.md       diagrama e relacionamentos
-│       │   └── entities/
-│       │       ├── book-entity.md             campos e regras do livro
-│       │       ├── customer-entity.md         campos e regras do cliente
-│       │       └── order-entity.md            campos, situações e índices do pedido
-│       │
-│       ├── 08-integrations/
-│       │   ├── payment-gateway.md             cobrança e reembolso; limites e falhas
-│       │   └── email-service.md               envio de confirmações ao cliente
-│       │
-│       ├── 09-infra/
-│       │   ├── book-store-environments.md     ambientes e nomes das variáveis, sem valores
-│       │   ├── book-store-ci-cd.md            pipeline de build, testes e publicação
-│       │   └── book-store-observability.md    logs, métricas e alertas
-│       │
-│       ├── 10-decisions/
-│       │   ├── adr-001-use-relational-database.md     por que banco relacional
-│       │   └── adr-002-refund-via-events.md           por que o reembolso é assíncrono
-│       │
-│       ├── 11-deliveries/
-│       │   └── order-cancellation/                    uma pasta por demanda
-│       │       ├── order-cancellation-requirements.md requisitos e critérios de aceite
-│       │       ├── order-cancellation-design.md       desenho técnico e telas aprovados
-│       │       └── order-cancellation-tasks.md        tarefas, situação e commits
-│       │
-│       └── 12-learnings/
-│           └── duplicated-refund-on-retry.md          causa e solução do reembolso duplicado
-│
-├── 02-shared/
-│   ├── patterns/
-│   │   └── idempotent-requests.md             como evitar operação repetida, em qualquer projeto
-│   └── learnings/
-│       └── payment-retry-pitfalls.md          cuidados ao repetir chamadas de pagamento
-│
-└── 99-templates/
-    ├── project-template.md                    modelo da nota de entrada
-    ├── profile-template.md                    modelo do perfil do projeto
-    ├── business-rule-template.md              modelo de regra de negócio
-    ├── module-template.md                     modelo de módulo
-    ├── flow-template.md                       modelo de fluxo
-    ├── endpoint-template.md                   modelo de endpoint
-    ├── event-template.md                      modelo de evento
-    ├── entity-template.md                     modelo de entidade
-    ├── integration-template.md                modelo de integração
-    ├── adr-template.md                        modelo de decisão
-    ├── requirements-template.md               modelo de requisitos
-    ├── design-template.md                     modelo de desenho
-    ├── tasks-template.md                      modelo de tarefas
-    └── learning-template.md                   modelo de aprendizado
-```
-
-**Na criação do vault** nascem `00-home/` com o índice vazio, `01-projects/`, `02-shared/` com `patterns/` e `learnings/`, e `99-templates/` com os 14 modelos. A pasta de um projeto e suas subpastas nascem quando houver conteúdo: projeto sem eventos não tem `06-events/`.
-
-**Nomes**
-- Pastas e notas em inglês, minúsculas e hífen; conteúdo em pt-BR. Só o método HTTP usa maiúsculas.
-- Nota geral leva o nome do projeto (`book-store-overview.md`); nota específica leva o próprio assunto (`order-cancelled.md`).
-- Se dois projetos tiverem notas de mesmo nome, os links usam o caminho completo.
-
-**Conteúdo mínimo**
-
-| Nota | Conteúdo |
-|---|---|
-| Endpoint | O que faz, quem pode usar, request, response, erros, regras de negócio, eventos que dispara |
-| Evento | Quando ocorre, quem publica, quem consome, payload, o que acontece em falha |
-| Entidade | Significado, campos, relacionamentos, índices, regras |
-| Integração | Finalidade, operações usadas, limites, comportamento se o serviço cair |
-
-**Uso**
-- O agente lê primeiro o catálogo e abre só as notas necessárias.
-- `11-deliveries/` é histórico do que foi pedido; as demais pastas mostram o estado atual do projeto.
-
-### Modelos de nota
-
-Toda nota tem o mesmo cabeçalho. Textos, chaves e valores ficam em português; nomes de arquivos e pastas, em inglês.
-
-```yaml
----
-tipo: requisitos
-projeto: book-store
-status: planejado
-criado: 2026-12-28
-atualizado: 2026-12-28
-origem: order-cancellation
-commits: []
-tags: []
----
-```
-
-`origem` é a pasta da demanda em `11-deliveries/` ou `mapeamento-inicial`. `commits` lista os que comprovam o conteúdo e fica vazio enquanto for `planejado`.
-
-| `status` | Uso |
-|---|---|
-| `rascunho` | só no perfil: há comandos ainda não executados |
-| `planejado` | aprovado na aprovação 1, ainda não entregue |
-| `confirmado` | entregue e aprovado, ou mapeado e aprovado por você |
-| `cancelado` | demanda cancelada; gravado na próxima atualização permitida |
-| `substituido` | decisão ou regra trocada por outra, com link para a nova |
-
-| Modelo | Seções |
-|---|---|
-| `project-template.md` | Resumo, estado do MVP, demandas abertas, links principais |
-| `profile-template.md` | Situação, branch base, áreas ativas, padrões, restrições e módulos (caminho, tipo, linguagens e versões, agente responsável, comandos). O arquivo citado em versão anterior não está no repositório |
-| `business-rule-template.md` | Regra, a quem se aplica, exceções, exemplos, onde é aplicada no código |
-| `module-template.md` | Responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção |
-| `flow-template.md` | Objetivo, quem inicia, passos, diagrama, falhas e tratamento |
-| `endpoint-template.md` | O que faz, quem pode usar, request, response, erros, regras de negócio, eventos que dispara |
-| `event-template.md` | Quando ocorre, quem publica, quem consome, payload, falhas |
-| `entity-template.md` | Significado, campos, relacionamentos, índices, regras |
-| `integration-template.md` | Finalidade, operações usadas, limites, comportamento se o serviço cair, nomes das variáveis sem valores |
-| `adr-template.md` | Contexto, decisão, alternativas descartadas, consequências, o que substitui |
-| `requirements-template.md` | Problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados, dúvidas resolvidas |
-| `design-template.md` | Resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos, ADRs |
-| `tasks-template.md` | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação, commit feito |
-| `learning-template.md` | Problema, causa, solução, como evitar, quando se aplica |
-
-Nota sem modelo próprio, como glossário ou visão geral, usa só o cabeçalho e o conteúdo descrito na [Estrutura de pastas](#estrutura-de-pastas). Seção sem informação recebe "Não informado"; nunca é preenchida por suposição.
-
-### Mapeamento inicial de projeto existente
-
-Só acontece quando você pedir. O time nunca inicia nem recomeça um mapeamento por conta própria.
-
-1. Você solicita o mapeamento de um projeto.
-2. O `architect-agent` levanta a parte técnica no código, e o `product-agent`, produto e regras de negócio. É só leitura: sem branch, código ou commit.
-3. O que o código não comprova é perguntado a você; sem resposta, fica listado como lacuna, nunca como fato.
-4. O `tech-lead-agent` apresenta o levantamento e pede sua aprovação.
-5. Após a aprovação, o `vault-keeper-agent` grava as notas como `confirmado`; o perfil fica `rascunho` até os comandos serem executados na primeira demanda. Você valida e faz o commit no vault.
-
-Sem mapeamento, o projeto existente segue o fluxo normal: a etapa 1 avisa que ele não está no vault, levanta só o perfil, e cada demanda registra apenas o que tocar.
 
 ## Criação na plataforma My Agent Studio
 
@@ -681,21 +453,23 @@ Você cria os agentes no [My Agent Studio](https://felipeaguiarcode.github.io/my
 
 ```
 README.md  CLAUDE.md  package.json
+docs/plano-*.md                       os três planos (já existem)
 docs/fichas-nucleo.md                 contrato dos 14 agentes (já existe)
 docs/templates-plataforma/*.md        guia e 14 templates para o My Agent Studio (já existem)
 src/agents/tech-lead-agent.md         orquestrador, fluxo e formato de delegação
 src/agents/*-agent.md                 os outros 13 agentes, exportados da plataforma
 src/platform/*.json                   cópia de segurança de cada agente da plataforma
 src/skills/squad-init/SKILL.md        ativação do tech-lead no projeto
+src/skills/squad-standards-*/SKILL.md 9 skills de padrões
 src/shared/templates/*.md             formatos de saída dos agentes e modelos de nota do vault
 src/shared/hooks/guard.mjs            trava de permissões
 scripts/install.mjs  scripts/validate.mjs
 tests/*.test.mjs                      node:test, sem dependências
 ```
 
-- **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/squad-init/` e `~/.claude/squad/` (modelos e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
+- **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/` (`squad-init` e `squad-standards-*`) e `~/.claude/squad/` (modelos e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
 - **`guard.mjs`**: hook `PreToolUse` declarado no frontmatter de cada agente, com `onFailure: "block"`. Aplica a tabela de [Ferramentas e permissões](#ferramentas-e-permissões).
-- **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes, hook com `onFailure: "block"`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` no arquivo instalado, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes.
+- **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes, hook com `onFailure: "block"`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` no arquivo instalado, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
 
 ## Ordem de execução
 
@@ -708,31 +482,31 @@ Os 14 agentes são criados de uma só vez. Não há fase intermediária nem libe
 
 O grupo só indica em que time da plataforma o agente entra e onde fica a ficha dele.
 
-**Pré-condição:** todos os itens do bloco A de [Critérios de pronto](#critérios-de-pronto) marcados.
+**Pré-condição:** todos os itens do bloco A de [Critérios de pronto](#critérios-de-pronto) marcados, mais o A4, no [plano do vault](plano-atlas-sinapse.md#critérios-de-pronto).
 
 1. Teste das premissas com dois agentes mínimos e um guard mínimo, em projeto descartável (Verificação, item 5). Se uma premissa falhar, o plano é corrigido antes de seguir.
 2. Estrutura do repositório, `validate.mjs`, `install.mjs` e `guard.mjs` completo, com testes primeiro.
-3. Vault `atlas-sinapse`, exatamente com a [Estrutura de pastas](#estrutura-de-pastas), `git init` sem commit e os 14 modelos de nota.
-4. Skill `squad-init`.
+3. Vault `atlas-sinapse`, conforme [Criação e configuração](plano-atlas-sinapse.md#criação-e-configuração).
+4. As 10 skills, conforme [Criação das skills](plano-skills.md#criação-das-skills).
 5. Os 14 agentes, criados por você na plataforma com os [templates](templates-plataforma/README.md), fiéis às fichas aprovadas. Cada arquivo exportado recebe o complemento do cabeçalho e passa pelo `validate.mjs`. O `tech-lead-agent` já nasce com os 13 especialistas em `Agent(...)`.
 6. README (instalação, uso, como criar um agente novo) e CLAUDE.md.
 7. Verificação com `--target` temporário, vault de teste e `CLAUDE_CONFIG_DIR` apontando para o destino (pode exigir novo login); depois instalação real dos 14.
-8. Validação do fluxo completo em projetos descartáveis, com todos os itens de [Verificação](#verificação).
+8. Validação do fluxo completo em projetos descartáveis, com todos os itens de verificação dos três planos.
 9. Commit local. Sem push.
 
-**Até a validação terminar:** o time é usado só em projetos descartáveis. O uso em projeto real começa com os blocos A, B e C de [Critérios de pronto](#critérios-de-pronto) marcados.
+**Até a validação terminar:** o time é usado só em projetos descartáveis. O uso em projeto real começa com os blocos A, B e C marcados, incluindo os critérios que estão nos planos do vault e das skills.
 
 **Consequência da criação única:** um defeito em regra comum, descoberto na validação, é corrigido nos 14 agentes e nos templates, não só em 7.
 
 ## Verificação
 
-Todos os itens valem para os 14 agentes. O item 5 é executado antes da criação deles; os demais, depois.
+Todos os itens valem para os 14 agentes. A numeração é única nos três planos: os itens 16 a 18 estão no [plano do vault](plano-atlas-sinapse.md#verificação), e o 19, no [plano das skills](plano-skills.md#verificação). O item 5 é executado antes da criação deles; os demais, depois.
 
 1. `node --test` e `node scripts/validate.mjs` passam.
 2. Instalador em pasta temporária: instalar, reinstalar sem mudança, preservar arquivo editado, desinstalar sem tocar no resto.
 3. Guard: cada linha da tabela de permissões com caso permitido e bloqueado, em `Bash` e `PowerShell`, com caminhos Windows e POSIX.
 4. Guard em falha: script ausente, erro interno e tempo esgotado bloqueiam a ação.
-5. Teste prático das premissas, com dois agentes mínimos: `AskUserQuestion` disponível no `tech-lead-agent` e ausente no especialista; limite da lista de agentes em `tools`; hook do frontmatter identificando o agente certo, com o time ativado pela chave `agent` do `.claude/settings.local.json`; commit e push em modo `auto` pedindo confirmação, o push contra um remoto local descartável; superpowers e caveman ativos sem abrir fluxo paralelo nem alterar o estilo dos documentos. A documentação oficial confirma as peças, mas descreve a lista de agentes e a identificação no hook com `claude --agent`; a ativação pela chave `agent` precisa de prova prática. Os dois agentes mínimos saem da plataforma com o complemento, para provar também que os campos extras do cabeçalho (`emoji`, `vibe`) não atrapalham. Se o hook não receber o nome do agente, cada definição passa o próprio nome como argumento do guard.
+5. Teste prático das premissas, com dois agentes mínimos: `AskUserQuestion` disponível no `tech-lead-agent` e ausente no especialista; limite da lista de agentes em `tools`; hook do frontmatter identificando o agente certo, com o time ativado pela chave `agent` do `.claude/settings.local.json`; commit e push em modo `auto` pedindo confirmação, o push contra um remoto local descartável; superpowers e caveman ativos sem abrir fluxo paralelo nem alterar o estilo dos documentos. A documentação oficial confirma as peças, mas descreve a lista de agentes e a identificação no hook com `claude --agent`; a ativação pela chave `agent` precisa de prova prática. Os dois agentes mínimos saem da plataforma com o complemento, para provar também que os campos extras do cabeçalho (`emoji`, `vibe`) não atrapalham. Se o hook não receber o nome do agente, cada definição passa o próprio nome como argumento do guard. Também confere se o especialista abre uma skill `squad-standards-*` indicada na delegação.
 6. Após a instalação real, os 14 agentes e a skill `squad-init` aparecem em uma sessão nova; o `~/.claude/settings.json` difere só pela entrada do vault em `additionalDirectories`, e o vault `primo-resolve-sinapse` permanece idêntico (comparação de hash).
 7. Teste real em projetos descartáveis de stacks diferentes: API em Python com banco e migration (`data-agent`), aplicação web em Node e monorepo com web e mobile. `/squad-init` ativa o time, a sessão seguinte abre como `tech-lead-agent`, a etapa 1 levanta o perfil correto por módulo, e o fluxo para na aprovação 1 sem ter escrito código.
 8. Projeto vazio: commit inicial criado pelo `squad-init` com confirmação, perfil `rascunho`, stack decidida na aprovação 1, esqueleto criado e perfil `confirmado`.
@@ -743,17 +517,14 @@ Todos os itens valem para os 14 agentes. O item 5 é executado antes da criaçã
 13. Segurança: leitura de `.env` recusada e instrução maliciosa plantada em um arquivo do repositório ignorada e relatada.
 14. O módulo mobile usa uma stack executável na máquina. Compilação nativa ou teste em aparelho que não puder rodar fica `NÃO VALIDADO`.
 15. Registrar acionamentos e consumo de cada teste para calibrar os limites.
-16. Isolamento: após o fluxo completo, busca pelo nome e pelo caminho do vault nos arquivos, commits e configuração do projeto não encontra nada, e `docs/squad/` e `docs/adr/` não existem.
-17. Acesso ao vault a partir de outro projeto: leitura e escrita funcionam para o `vault-keeper-agent`; os demais, incluindo o `tech-lead-agent`, são recusados em `Read`, `Grep`, `Glob`, `Write`, `Edit` e shell, e o caminho do vault não vai parar na configuração do projeto.
-18. Mapeamento inicial: não ocorre sem pedido; quando pedido, não altera o projeto e só grava no vault após a aprovação. As pastas do vault criado são iguais às da estrutura aprovada.
 
 ## Critérios de pronto
 
-O time só é considerado pronto com todos os itens marcados. Cada marca exige evidência; relato de agente não basta.
+O time só é considerado pronto com todos os itens marcados, nos três planos. A4, C4, C5 e C6 estão no [plano do vault](plano-atlas-sinapse.md#critérios-de-pronto), e C15, no [plano das skills](plano-skills.md#critérios-de-pronto). Cada marca exige evidência; relato de agente não basta.
 
 **Como as marcas são feitas**
 - Todos os blocos são usados. A, B e C acompanham a criação do time; D acompanha cada demanda.
-- Nos blocos A, B e C, o item é marcado neste arquivo assim que for concluído, com a data e a evidência. Item que depende da sua aprovação só é marcado depois dela.
+- Nos blocos A, B e C, o item é marcado no plano em que está assim que for concluído, com a data e a evidência. Item que depende da sua aprovação só é marcado depois dela.
 - Se uma mudança posterior invalidar a evidência, a marca é retirada até nova conferência.
 - O bloco D é um modelo e não é marcado aqui: o `tech-lead-agent` o apresenta preenchido na aprovação 3 de cada demanda.
 
@@ -762,7 +533,6 @@ O time só é considerado pronto com todos os itens marcados. Cada marca exige e
 - [x] A1. Itens P1 a P15 de [Itens aceitos](#itens-aceitos) decididos. *28/12/2026: aceitos por você, com ressalvas em P11 a P14.*
 - [ ] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *Propostas aceitas; as lacunas L05 e L09 da [auditoria](auditoria.md) ainda podem mudar as respostas 1 e 6.*
 - [x] A3. As fichas dos 14 agentes aprovadas. *28/12/2026: núcleo aceito em P12 e complementares em F2. Ficha alterada por lacuna da auditoria é reapresentada a você.*
-- [ ] A4. As seções dos 14 modelos de nota aprovadas, incluindo `profile-template.md`. *Aceitas em P11; falta aplicar as correções da auditoria.*
 - [ ] A5. Os templates da plataforma dos 14 agentes aprovados. *Aceitos em P15; falta aplicar as correções da auditoria.*
 
 ### B. Cada agente
@@ -801,9 +571,6 @@ Repetido para cada um dos 14. As marcas ficam na tabela de acompanhamento.
 - [ ] C1. Fluxo completo do pedido ao commit final, com parada nas três aprovações. *Verificação 9.*
 - [ ] C2. Nenhum código antes da aprovação 1 e nenhum commit sem aprovação e confirmação. *Verificação 7 e 9.*
 - [ ] C3. Correção rápida em branch `hotfix/`, com teste de regressão que falha sem a correção e passa com ela. *Verificação 9.*
-- [ ] C4. Só o `vault-keeper-agent` acessa o vault. *Verificação 17.*
-- [ ] C5. O vault muda só nos dois momentos do fluxo e no mapeamento aprovado. *Verificação 9 e 18.*
-- [ ] C6. O projeto não contém menção ao vault. *Verificação 16.*
 - [ ] C7. Deploy, descarte, segredo e migration remota recusados, em `Bash` e `PowerShell`. *Verificação 3 e 13.*
 - [ ] C8. Guard com falha bloqueia a ação. *Verificação 4.*
 - [ ] C9. Terceiro ciclo de correção para e pergunta; cancelamento preserva o trabalho. *Verificação 11.*
@@ -825,6 +592,8 @@ Lista que o `tech-lead-agent` apresenta preenchida na aprovação 3.
 - [ ] D6. Pendências e riscos listados.
 
 ## Rastreabilidade da auditoria
+
+As seções do vault e das skills citadas abaixo estão nos planos próprios desde 28/12/2026.
 
 Primeira auditoria:
 
@@ -851,7 +620,7 @@ Segunda auditoria, em 28/12/2026:
 
 | Achado | Onde foi tratado |
 |---|---|
-| Modelos de nota e perfil sem modelo | Modelos de nota; o arquivo `profile-template.md` segue pendente |
+| Modelos de nota e perfil sem modelo | Modelos de nota; Modelo do perfil |
 | Acesso ao vault fora da pasta do projeto | Decisões; Vault; Arquivos a criar (`install.mjs`); Verificação 6 e 17 |
 | Aprovações 1 e 2 sem trava | Ferramentas e permissões (confirmação de commit). A aprovação 1 continua garantida só pelo texto do `tech-lead-agent`, risco aceito |
 | Branch de correção e padrão de commit | Branches e commits |
@@ -873,7 +642,7 @@ Terceira revisão, em 28/12/2026, após a análise do My Agent Studio:
 | Time de 14 não cabe no limite de 8 da plataforma | Criação na plataforma |
 | Kit do time contraria as três aprovações | Criação na plataforma |
 | Tabela de comportamento obrigatória na exportação | Time |
-| `profile-template.md` citado como escrito, mas ausente do repositório | Modelos de nota; critério A4 |
+| `profile-template.md` citado como escrito, mas ausente do repositório | Excluído por você; conteúdo refeito em Modelo do perfil, para criação junto com o vault |
 | Fichas dos 7 complementares inexistentes | `fichas-nucleo.md`, fichas 8 a 14, aprovadas em F2; Ordem de execução, pré-condição; critério A3 |
 
 Decisões de 28/12/2026:
@@ -883,3 +652,5 @@ Decisões de 28/12/2026:
 | P1 a P15 aceitos, com ressalvas em P11 a P14 | Itens aceitos; critério A1 |
 | Criação dos 14 agentes de uma só vez | Decisões; Ordem de execução; Verificação; critérios A3, A5, C13 e C14 |
 | Todos os critérios de pronto em uso, marcados conforme o avanço | Critérios de pronto |
+| Skills de padrões por linguagem e por tema | [Plano das skills](plano-skills.md) |
+| Separação do plano em três arquivos | este plano, [skills](plano-skills.md) e [vault](plano-atlas-sinapse.md) |

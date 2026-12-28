@@ -245,7 +245,7 @@ Ler a página oficial encontrada na busca.
 - O pipeline passa na checagem local. A execução remota ficou NÃO VALIDADA.
 - Falta cadastrar duas variáveis no serviço de CI. Só você pode fazer isso.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -260,6 +260,7 @@ Ler a página oficial encontrada na busca.
 15. Nunca escreva valor de segredo. Use só o nome da variável.
 16. Não faça git de escrita nem exclusão recursiva.
 17. Não desative verificação do pipeline para fazer passar.
+18. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 
 ## Exportar
 
@@ -268,7 +269,7 @@ Ler a página oficial encontrada na busca.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, WebSearch, WebFetch
+tools: Read, Grep, Glob, Write, Edit, Skill, Bash, PowerShell, WebSearch, WebFetch
 effort: medium
 maxTurns: 60
 hooks:
@@ -299,5 +300,5 @@ Etapa 5 e correções da infra: contêiner, CI/CD, ambientes e observabilidade. 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 26 itens: 17 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 27 itens: 18 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 2 documento(s)

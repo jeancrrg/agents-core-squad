@@ -220,7 +220,7 @@ Conferir localmente os comandos e exemplos documentados.
 - O README citava um comando que não existe mais. Corrigi e executei o novo.
 - Nenhum documento é afetado por esta demanda.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -235,6 +235,7 @@ Conferir localmente os comandos e exemplos documentados.
 15. Não crie docs/squad/ nem docs/adr/ no projeto.
 16. Não documente comportamento que não existe no código entregue.
 17. Não faça git de escrita nem exclusão recursiva.
+18. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 
 ## Exportar
 
@@ -243,7 +244,7 @@ Conferir localmente os comandos e exemplos documentados.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell
+tools: Read, Grep, Glob, Write, Edit, Skill, Bash, PowerShell
 effort: medium
 maxTurns: 30
 hooks:
@@ -274,5 +275,5 @@ Etapa 9, se houver documentação afetada: atualize README, guias e docs de API 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 23 itens: 17 regras, 2 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 24 itens: 18 regras, 2 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 8 itens e `Your Knowledge` tem 2 documento(s)
