@@ -1,10 +1,12 @@
 # Fichas dos 7 agentes do núcleo
 
-**Situação:** aguardando aprovação (item P12 do [plano](plano-time-de-agentes.md)).
+**Situação:** aceitas em 28/12/2026 (item P12 do [plano](plano-time-de-agentes.md)), com a ressalva de que você ainda as valida na implementação. As correções da [auditoria](auditoria.md) ainda serão aplicadas.
+
+Os 14 agentes são criados de uma só vez. As fichas dos 7 complementares ainda não existem e precisam ser escritas e aprovadas antes da criação.
 
 Cada ficha é o contrato do agente. O agente é criado na plataforma My Agent Studio com o [template](templates-plataforma/README.md) escrito a partir dela, sem acrescentar poderes. Ferramentas, modelo, esforço e turnos estão nas tabelas do plano e não se repetem aqui.
 
-| Agente | Em uma frase | Template | Aprovada |
+| Agente | Em uma frase | Template | Validada na implementação |
 |---|---|---|---|
 | [`tech-lead-agent`](#1-tech-lead-agent) | Conduz a demanda, pede suas aprovações e faz os commits | [abrir](templates-plataforma/tech-lead-agent.md) | ☐ |
 | [`product-agent`](#2-product-agent) | Transforma o pedido em requisitos verificáveis | [abrir](templates-plataforma/product-agent.md) | ☐ |
@@ -162,7 +164,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Missão:** implementar servidor, APIs, regras de negócio e integrações conforme o desenho aprovado.
 
-**Quando é acionado:** linha de base, etapa 5, testes unitários da etapa 7 e correções. Na fase 1, também cuida de mudança simples de esquema.
+**Quando é acionado:** linha de base, etapa 5, testes unitários da etapa 7 e correções. Também cuida de mudança simples de esquema; modelagem, índice, consulta pesada e carga são do `data-agent`.
 
 **Entradas obrigatórias**
 - Tarefa aprovada, com arquivos, critérios e módulo.

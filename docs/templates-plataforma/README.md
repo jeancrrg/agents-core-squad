@@ -4,14 +4,16 @@ Como criar os 14 agentes do Agent Core Squad em [My Agent Studio](https://felipe
 
 **O que a plataforma faz:** gera a documentação de cada agente em Markdown. Ela não executa agentes, não conecta ferramentas e não impõe permissões.
 
-## Ordem de criação
+## Agentes a criar
 
-| Fase | Agentes |
+Os 14 são criados de uma só vez. Os grupos servem para montar os dois times da plataforma, que aceita no máximo 8 agentes por time.
+
+| Grupo | Agentes |
 |---|---|
-| 1. Núcleo | [tech-lead-agent](tech-lead-agent.md), [product-agent](product-agent.md), [architect-agent](architect-agent.md), [backend-agent](backend-agent.md), [reviewer-agent](reviewer-agent.md), [qa-agent](qa-agent.md), [vault-keeper-agent](vault-keeper-agent.md) |
-| 2. Complementares | [frontend-agent](frontend-agent.md), [mobile-agent](mobile-agent.md), [data-agent](data-agent.md), [ux-agent](ux-agent.md), [security-agent](security-agent.md), [devops-agent](devops-agent.md), [docs-agent](docs-agent.md) |
+| Núcleo | [tech-lead-agent](tech-lead-agent.md), [product-agent](product-agent.md), [architect-agent](architect-agent.md), [backend-agent](backend-agent.md), [reviewer-agent](reviewer-agent.md), [qa-agent](qa-agent.md), [vault-keeper-agent](vault-keeper-agent.md) |
+| Complementares | [frontend-agent](frontend-agent.md), [mobile-agent](mobile-agent.md), [data-agent](data-agent.md), [ux-agent](ux-agent.md), [security-agent](security-agent.md), [devops-agent](devops-agent.md), [docs-agent](docs-agent.md) |
 
-Os templates da fase 2 são propostas: podem mudar com o que for aprendido na validação do núcleo.
+Os 14 templates foram aceitos em 28/12/2026 (P15). Ainda podem mudar com as correções da [auditoria](../auditoria.md), que devem ser aplicadas antes da criação.
 
 ## O que cada etapa pede
 
@@ -66,7 +68,7 @@ Opcional. Serve para visualizar e documentar o time em `Times de agentes`. Um ti
 
 - **Nome do time:** `Agent Core Squad`
 - **Como o time trabalha:** `Time com gerente`
-- **Integrantes:** `tech-lead-agent` e os 6 especialistas da fase 1
+- **Integrantes:** `tech-lead-agent` e os 6 especialistas do núcleo
 
 **Objetivo do time**
 
@@ -78,7 +80,7 @@ Levar aplicações web, mobile, APIs e seus dados, em qualquer stack, do pedido 
 
 - **Nome do time:** `Agent Core Squad Complementar`
 - **Como o time trabalha:** `Time com gerente`
-- **Integrantes:** `tech-lead-agent` e os 7 especialistas da fase 2
+- **Integrantes:** `tech-lead-agent` e os 7 especialistas complementares
 
 **Objetivo do time**
 

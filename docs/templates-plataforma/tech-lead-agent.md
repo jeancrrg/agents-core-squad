@@ -4,8 +4,8 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 
 | | |
 |---|---|
-| Fase | 1. Núcleo |
-| Contrato de origem | [ficha, aguardando sua aprovação](../fichas-nucleo.md#1-tech-lead-agent) |
+| Grupo | Núcleo |
+| Contrato de origem | [ficha](../fichas-nucleo.md#1-tech-lead-agent), aceita com validação na implementação (P12) |
 | Papel no time | gerente |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -474,7 +474,7 @@ Pedir as três aprovações e resolver dúvidas que mudam o resultado.
 3. No cabeçalho do arquivo, acrescente as linhas abaixo antes do segundo `---`. A plataforma não gera esses campos.
 
 ```yaml
-tools: Agent(product-agent, architect-agent, backend-agent, reviewer-agent, qa-agent, vault-keeper-agent), AskUserQuestion, SendMessage, TaskStop, Skill, Read, Grep, Glob, Write, Edit, Bash, PowerShell
+tools: Agent(product-agent, architect-agent, backend-agent, reviewer-agent, qa-agent, vault-keeper-agent, frontend-agent, mobile-agent, data-agent, ux-agent, security-agent, devops-agent, docs-agent), AskUserQuestion, SendMessage, TaskStop, Skill, Read, Grep, Glob, Write, Edit, Bash, PowerShell
 hooks:
   PreToolUse:
     - matcher: "Read|Grep|Glob|Write|Edit|NotebookEdit|Skill|Bash|PowerShell"
@@ -486,12 +486,6 @@ hooks:
 ```
 
 `{{GUARD_PATH}}` fica assim mesmo: o `install.mjs` troca pelo caminho real na instalação.
-
-Na fase 2, troque a linha `tools` por:
-
-```yaml
-tools: Agent(product-agent, architect-agent, backend-agent, reviewer-agent, qa-agent, vault-keeper-agent, frontend-agent, mobile-agent, data-agent, ux-agent, security-agent, devops-agent, docs-agent), AskUserQuestion, SendMessage, TaskStop, Skill, Read, Grep, Glob, Write, Edit, Bash, PowerShell
-```
 
 ## No time
 

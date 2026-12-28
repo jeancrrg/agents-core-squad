@@ -4,8 +4,8 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 
 | | |
 |---|---|
-| Fase | 1. Núcleo |
-| Contrato de origem | [ficha, aguardando sua aprovação](../fichas-nucleo.md#5-reviewer-agent) |
+| Grupo | Núcleo |
+| Contrato de origem | [ficha](../fichas-nucleo.md#5-reviewer-agent), aceita com validação na implementação (P12) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.

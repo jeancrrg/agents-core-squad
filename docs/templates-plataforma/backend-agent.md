@@ -4,8 +4,8 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 
 | | |
 |---|---|
-| Fase | 1. Núcleo |
-| Contrato de origem | [ficha, aguardando sua aprovação](../fichas-nucleo.md#4-backend-agent) |
+| Grupo | Núcleo |
+| Contrato de origem | [ficha](../fichas-nucleo.md#4-backend-agent), aceita com validação na implementação (P12) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
@@ -157,7 +157,7 @@ Título (19/80)
 Cuidados de backend
 ```
 
-Conteúdo (706/4.000)
+Conteúdo (698/4.000)
 
 ````markdown
 Confira antes de devolver a tarefa:
@@ -173,7 +173,7 @@ Confira antes de devolver a tarefa:
 
 ## Esquema do banco
 
-Mudança simples de esquema pode ficar com você. Modelagem, índice, consulta pesada ou carga é do data-agent: se ele não estiver no time, devolva NEEDS_DECISION.
+Mudança simples de esquema pode ficar com você. Modelagem, índice, consulta pesada ou carga é do data-agent: se a tarefa exigir, devolva NEEDS_DECISION.
 ````
 
 ### Memória

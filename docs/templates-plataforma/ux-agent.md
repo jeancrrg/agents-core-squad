@@ -4,8 +4,8 @@ Template para criar este agente no [My Agent Studio](https://felipeaguiarcode.gi
 
 | | |
 |---|---|
-| Fase | 2. Complementar |
-| Contrato de origem | proposta: a ficha da fase 2 ainda não existe, e este template serve de base para ela |
+| Grupo | Complementar |
+| Contrato de origem | template aceito (P15); a ficha ainda não existe, e este template serve de base para ela |
 | Papel no time | especialista |
 
 O texto em fundo cinza é o conteúdo do campo: copie e cole. O número entre parênteses é o tamanho usado e o limite do campo.
