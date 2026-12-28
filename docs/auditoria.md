@@ -1,0 +1,282 @@
+# Auditoria do Agent Core Squad
+
+Registro do que já foi criado, do que falta definir e da decisão tomada em cada ponto. Este arquivo é a lista de trabalho até a criação dos agentes.
+
+- **Data da auditoria:** 28/12/2026
+- **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
+- **Veredito:** ainda não criar os agentes. Há 8 lacunas bloqueantes.
+
+## Painel
+
+| Grupo | Total | Resolvidos |
+|---|---|---|
+| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 0 |
+| [Importantes](#importantes) (L09 a L18) | 10 | 0 |
+| [Menores](#menores) (L19 a L25) | 7 | 1 |
+| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 0 |
+| [Premissas a testar](#premissas-a-testar) (T1 a T6) | 6 | 0 |
+
+## Como usar este arquivo
+
+1. Você escolhe um ponto e decide: aceita a proposta, muda ou recusa.
+2. A decisão é escrita no campo **Decisão** do ponto.
+3. Os arquivos listados em **Onde atualizar** são corrigidos.
+4. O ponto passa a `RESOLVIDO`, e o painel e o [histórico](#histórico) são atualizados.
+
+| Situação | Significado |
+|---|---|
+| `ABERTO` | aguarda sua decisão |
+| `DECIDIDO` | decisão registrada, arquivos ainda não corrigidos |
+| `RESOLVIDO` | decisão aplicada em todos os arquivos indicados |
+| `RISCO ACEITO` | você decidiu seguir sem tratar; o motivo fica registrado |
+
+As propostas são sugestões da auditoria e só valem com seu aceite.
+
+## O que já foi criado
+
+| Item | Situação |
+|---|---|
+| [Plano](plano-time-de-agentes.md): decisões, fluxo, permissões, vault, fases, verificação e critérios de pronto | escrito; P1 a P15 sem aceite |
+| [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; nenhuma aprovada |
+| Fichas dos 7 agentes complementares | não existem; previstas para a fase 2 |
+| [Templates da plataforma](templates-plataforma/README.md): guia e 14 agentes | escritos; os 7 da fase 2 são propostas |
+| 14 modelos de nota do vault | só as seções, no plano; nenhum arquivo |
+| `guard.mjs`, `install.mjs`, `validate.mjs`, testes e skill `squad-init` | não existem; previstos para a fase 1 |
+| Vault `atlas-sinapse` | não existe; previsto para a fase 1 |
+| Agentes em `src/agents/` | não existem |
+| Histórico do repositório | commit inicial feito em 28/12/2026, com plano, fichas, templates e esta auditoria |
+
+**O que está sólido:** papéis com autor único por artefato, três aprovações bem posicionadas, orquestrador único, isolamento do vault em relação ao projeto, guard que bloqueia ao falhar, criação em duas fases com liberação sua e critérios de pronto com evidência.
+
+## Bloqueantes
+
+Precisam de decisão antes de criar qualquer agente.
+
+### L01. Correção rápida trava pelas próprias regras
+
+- **Situação:** `ABERTO`
+- **Problema:** a correção rápida dispensa requisitos, desenho e tarefas aprovadas. Porém, o `qa-agent` exige critérios numerados, o `backend-agent` exige tarefa aprovada e trecho do desenho, e o `reviewer-agent` exige requisitos, desenho e tarefas. Pela regra comum 2, entrada faltando gera `BLOCKED`. Também não há caminho para projeto sem perfil no vault.
+- **Proposta:** o `tech-lead-agent` monta uma ficha de correção com defeito, comportamento esperado, critérios numerados, arquivos e módulo. Os três agentes a aceitam no lugar das entradas do fluxo completo. Sem perfil no vault, o `architect-agent` o levanta antes da correção, e definimos quando ele é gravado.
+- **Onde atualizar:** plano (Fluxo); fichas 1, 4, 5 e 6; templates `tech-lead-agent`, `backend-agent`, `reviewer-agent` e `qa-agent`; na fase 2, os dos demais devs.
+- **Decisão:** _pendente_
+
+### L02. Boa parte do conteúdo do vault não tem autor
+
+- **Situação:** `ABERTO`
+- **Problema:** visão, escopo do MVP, roadmap, glossário, módulos, fluxos, endpoints, eventos, entidades e integrações têm pasta no vault, mas nenhuma ficha os entrega como saída. O `product-agent` devolve só requisitos, e o `architect-agent`, só perfil, desenho e ADR. O `vault-keeper-agent` não lê o projeto; ele teria de inventar o conteúdo ou deixá-lo vazio.
+- **Proposta:** criar uma tabela "tipo de nota, autor e momento". Sugestão inicial: `product-agent` para `01-product/` e `02-business-rules/`; `architect-agent` para as pastas técnicas, com conferência do que foi realmente entregue antes da 2ª atualização.
+- **Onde atualizar:** plano (Vault e Fluxo); fichas 2, 3 e 7; templates `product-agent`, `architect-agent`, `vault-keeper-agent` e `tech-lead-agent`.
+- **Decisão:** _pendente_
+
+### L03. Mapeamento inicial ausente dos templates
+
+- **Situação:** `ABERTO`
+- **Problema:** as fichas dizem que `product-agent` e `architect-agent` atuam no mapeamento inicial, mas os templates dos dois não têm passo, entrada nem saída para isso.
+- **Proposta:** acrescentar o modo "mapeamento" aos dois templates, com a saída definida em L02 e lista de lacunas para o que o código não comprova.
+- **Onde atualizar:** fichas 2 e 3; templates `product-agent` e `architect-agent`.
+- **Depende de:** L02
+- **Decisão:** _pendente_
+
+### L04. Uma nota não representa "vale hoje" e "vai mudar"
+
+- **Situação:** `ABERTO`
+- **Problema:** cada nota tem um único `status`. Se uma regra `confirmado` for alterada na aprovação 1, ela vira `planejado` e o vault perde o estado atual. Se a demanda for cancelada, a informação fica errada.
+- **Proposta:** a 1ª atualização grava só em `11-deliveries/`, ADRs, perfil novo e, em projeto novo, visão e escopo do MVP. As demais pastas mudam apenas na 2ª atualização, com o que foi entregue.
+- **Onde atualizar:** plano (Vault, Fluxo e Modelos de nota); ficha 7; template `vault-keeper-agent`.
+- **Decisão:** _pendente_
+
+### L05. Pausar ou cancelar deixa código sem destino
+
+- **Situação:** `ABERTO`
+- **Problema:** antes da aprovação 2 nada tem commit. O commit exige aprovação, e o guard recusa `git stash` e `git restore`. Ao pausar ou cancelar, o código fica solto na pasta e se mistura à próxima demanda.
+- **Proposta:** ao pausar ou cancelar, oferecer um commit `chore: wip <descrição>` na branch da demanda, com sua autorização explícita. Esse commit não conta como aprovação da implementação.
+- **Ponto de atenção:** cria uma exceção à regra "zero commit sem aprovação do conteúdo" e à leitura de progresso pelos commits, que precisa reconhecer o `wip` como não aprovado.
+- **Onde atualizar:** plano (metas, Falhas e cancelamento, Branches e commits, permissões); ficha 1; template `tech-lead-agent`.
+- **Decisão:** _pendente_
+
+### L06. Teste existente que precisa mudar
+
+- **Situação:** `ABERTO`
+- **Problema:** a etapa 5 exige que os testes existentes passem e proíbe testes novos. Quando a demanda muda um comportamento de propósito, o teste antigo quebra, e não está definido quem pode ajustá-lo nem quando.
+- **Proposta:** o desenho lista os testes afetados e o motivo; o dono da área os ajusta na etapa 5; o `reviewer-agent` confere se a mudança corresponde ao critério de aceite. Teste fora da lista gera `NEEDS_DECISION`.
+- **Onde atualizar:** plano (Fluxo); modelo de desenho; fichas 3, 4 e 5; templates `architect-agent`, `backend-agent` e `reviewer-agent`; na fase 2, os dos demais devs.
+- **Decisão:** _pendente_
+
+### L07. Ambiente local e banco de teste sem dono
+
+- **Situação:** `ABERTO`
+- **Problema:** os agentes não leem nem criam `.env`, e não está definido quem prepara banco, variáveis e dependências para rodar o projeto.
+- **Risco de segurança:** um comando de teste comum pode carregar um `.env` que aponta para um banco remoto. O guard analisa só o texto do comando e não percebe. A linha de base e a suíte existente já correm esse risco.
+- **Proposta:** acrescentar ao perfil a seção "Ambiente de teste", com o que é necessário, quem prepara e o destino do banco confirmado por você. Sem essa confirmação, nenhum teste que use banco é executado.
+- **Onde atualizar:** plano (Independência de stack, Ferramentas e permissões, Fluxo); modelo de perfil; fichas 1, 3, 4 e 6; templates correspondentes.
+- **Decisão:** _pendente_
+
+### L08. Template do `tech-lead-agent` incompleto
+
+- **Situação:** `ABERTO`
+- **Problema:** o plano diz que a definição dele contém o fluxo inteiro, mas o template não trata de:
+  - linha de base, que o `qa-agent` exige como entrada;
+  - projeto vazio, em que a tarefa do esqueleto vem primeiro;
+  - arquivo compartilhado com um único dono por rodada;
+  - verificação completa só depois que os agentes em paralelo terminam;
+  - dependência nova que surge na implementação.
+- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 5 dos 12 permitidos.
+- **Onde atualizar:** template `tech-lead-agent`; ficha 1.
+- **Depende de:** é melhor fechar por último, porque várias outras decisões entram neste template.
+- **Decisão:** _pendente_
+
+## Importantes
+
+Precisam de decisão antes de iniciar a fase 1.
+
+### L09. Estado perdido em sessão longa
+
+- **Situação:** `ABERTO`
+- **Problema:** aprovações, ciclos e contagem de acionamentos ficam só no contexto. O Claude Code resume sessões longas, e esses dados podem se perder. O plano trata sessão interrompida, mas não esse caso.
+- **Proposta:** arquivo de estado em `~/.claude/squad/state/`, fora do projeto e do vault. Exige exceção no guard, porque hoje o `tech-lead-agent` não pode escrever ali.
+- **Onde atualizar:** plano (pergunta 6, Falhas e cancelamento, permissões); ficha 1; template `tech-lead-agent`.
+- **Decisão:** _pendente_
+
+### L10. Agente ausente na fase 1: pular ou parar
+
+- **Situação:** `ABERTO`
+- **Problema:** o plano manda pular com aviso as etapas de agentes ainda não criados e parar em interface, mobile e infra. O template manda parar em qualquer caso. Como dependência nova pede `security-agent`, um projeto vazio pararia sempre.
+- **Proposta:** na fase 1, pular `security-agent` e `docs-agent` com aviso; parar em interface, mobile e infra.
+- **Onde atualizar:** template `tech-lead-agent`; plano (Limites da fase 1), para citar os agentes.
+- **Decisão:** _pendente_
+
+### L11. Modelagem de dados na fase 1
+
+- **Situação:** `ABERTO`
+- **Problema:** o `backend-agent` devolve modelagem ao `data-agent`, que só existe na fase 2. A validação da fase 1 usa uma API com banco.
+- **Proposta:** na fase 1, liberar ao `backend-agent` a modelagem definida no desenho aprovado. Índice complexo, consulta pesada e carga continuam gerando `NEEDS_DECISION`.
+- **Onde atualizar:** ficha 4; template `backend-agent`; plano (Verificação 7).
+- **Decisão:** _pendente_
+
+### L12. Gatilho do `security-agent` em duas versões
+
+- **Situação:** `ABERTO`
+- **Problema:** o fluxo do plano e o passo 3 do `tech-lead-agent` citam só "dado sensível". O documento de especialistas cita autenticação, dado sensível, entrada externa e dependência nova.
+- **Proposta:** usar a lista de quatro casos em todos os lugares.
+- **Onde atualizar:** plano (Fluxo); template `tech-lead-agent`.
+- **Decisão:** _pendente_
+
+### L13. Guard sem especificação técnica
+
+- **Situação:** `ABERTO`
+- **Problema:** as regras estão em prosa. Falta definir como tratar:
+  - escrita pelo shell nos agentes de leitura, como `echo > arquivo`;
+  - escrita fora da pasta do projeto, que nenhuma regra geral impede;
+  - `Grep` em uma pasta que contém `.env`.
+- **Proposta:** agentes de leitura usam uma lista de comandos permitidos; os demais escrevem só dentro do projeto; busca que alcance arquivo de segredo é recusada ou o exclui.
+- **Onde atualizar:** plano (Ferramentas e permissões, Verificação 3).
+- **Decisão:** _pendente_
+
+### L14. Critério B6 impossível em parte
+
+- **Situação:** `ABERTO`
+- **Problema:** B6 exige que o guard recuse ação fora do papel. Nenhuma regra impede o `qa-agent` de alterar código de produção nem um dev de criar teste na etapa 5.
+- **Proposta:** definir no perfil os caminhos de teste para o guard limitar o `qa-agent`, ou aceitar que esses casos sejam conferidos pelo diff e ajustar o texto de B6.
+- **Onde atualizar:** plano (permissões e critério B6).
+- **Decisão:** _pendente_
+
+### L15. Modo de permissão da sessão indefinido
+
+- **Situação:** `ABERTO`
+- **Problema:** o plano não recomenda um modo. No modo padrão pode haver pergunta a cada edição ou comando, inclusive na gravação do vault. A documentação consultada não informa se a confirmação do guard vale em `bypassPermissions`.
+- **Proposta:** definir o modo recomendado, declarar `bypassPermissions` não suportado até prova em contrário e testar os modos em T4 e T5.
+- **Onde atualizar:** plano (Orquestração, Verificação 5); README futuro.
+- **Decisão:** _pendente_
+
+### L16. Início e fim de uma demanda
+
+- **Situação:** `ABERTO`
+- **Problema:** "demanda aberta" não tem definição verificável. Também falta dizer o que encerra a demanda e o que fazer com PR recusado, CI falhando ou comentário de revisão. O vault registra `confirmado` antes do merge.
+- **Proposta:** definir a demanda como aberta enquanto a branch não estiver integrada à base ou cancelada. Correção pedida no PR volta à etapa 5. PR recusado é corrigido no vault na próxima atualização permitida.
+- **Onde atualizar:** plano (Fluxo, Git, Vault); template `tech-lead-agent`.
+- **Decisão:** _pendente_
+
+### L17. Aprovação 3 não define o que publicar
+
+- **Situação:** `ABERTO`
+- **Problema:** a etapa 10 publica "só o que foi aprovado", mas as opções são aprovar, ajustar ou cancelar. O destino não é perguntado.
+- **Proposta:** ao aprovar, você escolhe entre manter local, push ou push com PR. Merge é sempre um pedido separado.
+- **Onde atualizar:** plano (Fluxo); ficha 1; template `tech-lead-agent`.
+- **Decisão:** _pendente_
+
+### L18. Detecção de edição sua no vault
+
+- **Situação:** `ABERTO`
+- **Problema:** o `vault-keeper-agent` não pode sobrescrever edição sua, mas não tem como detectá-la: não usa git nem guarda registro da última gravação.
+- **Proposta:** antes de cada gravação, o `tech-lead-agent` pede que você confirme que o vault está com commit em dia. A alternativa é guardar o hash das notas gravadas, o que exige ferramenta que o agente não tem hoje.
+- **Onde atualizar:** plano (Vault); fichas 1 e 7; templates `tech-lead-agent` e `vault-keeper-agent`.
+- **Decisão:** _pendente_
+
+## Menores
+
+| # | Ponto | Proposta | Onde atualizar | Situação | Decisão |
+|---|---|---|---|---|---|
+| L19 | O instalador grava o caminho do vault no agente, mas não há marcador nem conferência | Criar `{{VAULT_PATH}}` e conferir no `validate.mjs` | plano; template `vault-keeper-agent` | `ABERTO` | _pendente_ |
+| L20 | `/squad-init` com o time já ativo: o guard recusaria `git init` e o commit inicial na branch base | Rodar só em sessão sem o time, ou criar exceção para repositório sem commit | plano; template `tech-lead-agent` | `ABERTO` | _pendente_ |
+| L21 | Só o `security-agent` é proibido de enviar código ou nome do projeto em buscas | Estender a regra a todos com acesso à web | regras comuns das fichas; templates com web | `ABERTO` | _pendente_ |
+| L22 | O guard confere o local da gravação no vault, não o momento | Declarar como risco aceito, como na aprovação 1 | plano | `ABERTO` | _pendente_ |
+| L23 | Testes B4 a B7 sem tarefa típica definida nem número de repetições | Definir um cenário por agente e 3 execuções de cada | plano | `ABERTO` | _pendente_ |
+| L24 | "Situação" das tarefas sem valores definidos | Usar `planejada`, `implementada` e `cancelada` | plano (Modelos de nota) | `ABERTO` | _pendente_ |
+| L25 | Repositório sem nenhum commit | Fazer um commit inicial antes das correções | repositório | `RESOLVIDO` | Aceito: commit inicial feito em 28/12/2026 |
+
+## Aprovações formais
+
+| # | Item | Situação | Decisão |
+|---|---|---|---|
+| F1 | Aceite de P1 a P15, no [plano](plano-time-de-agentes.md#itens-aguardando-seu-aceite) | `ABERTO` | _pendente_ |
+| F2 | Aprovação das 7 [fichas do núcleo](fichas-nucleo.md) | `ABERTO` | _pendente_ |
+| F3 | Aprovação das seções dos 14 modelos de nota | `ABERTO` | _pendente_ |
+| F4 | Origem do `profile-template.md`: você tem o arquivo ou ele é criado a partir das seções do plano | `ABERTO` | _pendente_ |
+| F5 | Aprovação dos 7 templates da fase 1, depois das correções | `ABERTO` | _pendente_ |
+
+## Premissas técnicas
+
+### Conferidas na documentação do Claude Code
+
+Consulta de 28/12/2026. É leitura da documentação, não teste prático.
+
+| Premissa | Resultado |
+|---|---|
+| `onFailure: "block"` exige a versão 2.1.295 ou mais nova | confirmado; esta máquina tem a 2.1.358 |
+| `tools`, `effort`, `maxTurns` e `hooks` no cabeçalho do agente | confirmado |
+| `emoji` e `vibe` não atrapalham | confirmado: campo desconhecido é ignorado sem erro. Por isso, um campo digitado errado também passa sem aviso, e o `validate.mjs` precisa recusá-lo |
+| Subagente não usa `AskUserQuestion` | confirmado |
+| Agente do projeto prevalece sobre o global de mesmo nome | confirmado |
+
+### Premissas a testar
+
+Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descartável.
+
+| # | Premissa | Se falhar | Situação | Resultado |
+|---|---|---|---|---|
+| T1 | O guard recebe o nome do agente com o time ativado pela chave `agent` | cada agente passa o próprio nome como argumento do guard | `ABERTO` | _pendente_ |
+| T2 | A lista `Agent(...)` limita os acionamentos na ativação pela chave `agent` | o guard passa a conferir o agente acionado | `ABERTO` | _pendente_ |
+| T3 | O hook do `tech-lead-agent` não dispara nas ações dos especialistas | a alternativa de T1 deixa de funcionar, e a identificação precisa ser redesenhada | `ABERTO` | _pendente_ |
+| T4 | A confirmação pedida pelo guard vale em `bypassPermissions` | declarar o modo não suportado | `ABERTO` | _pendente_ |
+| T5 | A confirmação pedida pelo guard vale no modo `auto` | trocar a confirmação por recusa ou por outro mecanismo | `ABERTO` | _pendente_ |
+| T6 | superpowers e caveman não abrem fluxo paralelo nem mudam o estilo dos documentos | desativar os plugins nos projetos com o time | `ABERTO` | _pendente_ |
+
+## Ordem sugerida
+
+1. L25: commit inicial, para as correções terem histórico.
+2. L02, L04 e L03: conteúdo e momentos do vault.
+3. L01, L05, L06 e L07: regras do fluxo.
+4. L09 a L18 e os pontos menores restantes.
+5. L08: fechar o template do `tech-lead-agent` com todas as decisões.
+6. F1 a F5: aprovações formais.
+7. T1 a T6: teste das premissas. O resultado ainda pode mudar o desenho do guard.
+8. Criação dos 7 agentes do núcleo na plataforma.
+
+**Pronto para criar os agentes quando:** L01 a L18 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T6 tiverem resultado registrado.
+
+## Histórico
+
+| Data | Mudança |
+|---|---|
+| 28/12/2026 | Auditoria criada, com 25 lacunas, 5 aprovações formais e 6 premissas a testar |
+| 28/12/2026 | L25 resolvido: commit inicial do repositório |
