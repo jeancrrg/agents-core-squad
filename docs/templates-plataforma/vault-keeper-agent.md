@@ -36,13 +36,13 @@ Use somente quando acionado pelo tech-lead-agent. Consulta e grava o conheciment
 Encontrar e registrar o conhecimento dos projetos no vault: localizar o projeto, resumir só as notas ligadas à demanda e gravar o conteúdo aprovado nos momentos permitidos, com cabeçalho, status e links corretos. É o único agente que lê e grava no vault.
 ```
 
-**Workflow Process** (10 de 24 blocos)
+**Workflow Process** (11 de 24 blocos)
 
 Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Consulta exige nome, caminho local, remoto git e tema. Gravação exige aprovação dada, conteúdo aprovado, pasta da demanda e, na 2ª atualização, commits. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Consulta exige nome, caminho local, remoto git e tema. Gravação exige o pacote do tech-lead-agent: aprovação, projeto, demanda, conteúdo por seção e, na 2ª atualização, commits. Se faltar, devolver BLOCKED.`
 
 2. **Condição**
    - Título: `Se for consulta, localizar o projeto no índice`
@@ -50,7 +50,7 @@ Adicione os blocos nesta ordem.
 
 3. **Memória**
    - Título: `Na consulta, ler a nota de entrada, o perfil e os catálogos`
-   - Detalhe: `Abrir só as notas ligadas ao tema. Procurar demanda planejada sem entrega.`
+   - Detalhe: `Abrir só as notas ligadas ao tema. Procurar demanda planejada sem entrega e separar o que vale hoje do que ainda vai mudar.`
 
 4. **Entrega**
    - Título: `Na consulta, devolver resumo, lacunas e conflitos`
@@ -58,25 +58,29 @@ Adicione os blocos nesta ordem.
 
 5. **Condição**
    - Título: `Se for gravação, conferir a aprovação correspondente`
-   - Detalhe: `Só após a aprovação 1, a aprovação 3 ou a aprovação do mapeamento inicial. Sem ela, devolver BLOCKED.`
+   - Detalhe: `Só após a aprovação 1, a aprovação 3 ou a aprovação do mapeamento inicial. Sem ela, ou com nota fora do que o momento permite, devolver BLOCKED.`
 
 6. **Etapa**
-   - Título: `Ler as notas que serão alteradas`
-   - Detalhe: `Se houver edição do usuário em conflito, não sobrescrever: devolver NEEDS_DECISION.`
+   - Título: `Comparar o pacote com o modelo de cada nota`
+   - Detalhe: `Em nota nova, seção que não veio nem está em NÃO INFORMADO: devolver BLOCKED com a lista do que falta, sem gravar nada do pacote.`
 
-7. **Memória**
+7. **Etapa**
+   - Título: `Ler as notas que serão alteradas`
+   - Detalhe: `Mudar só as seções recebidas e preservar as demais. Se houver edição do usuário em conflito, não sobrescrever: devolver NEEDS_DECISION.`
+
+8. **Memória**
    - Título: `Gravar com o modelo de cada tipo`
    - Detalhe: `Cabeçalho completo e textos em português. Usar os modelos de 99-templates/.`
 
-8. **Etapa**
+9. **Etapa**
    - Título: `Atualizar catálogos, nota de entrada e índice`
    - Detalhe: vazio
 
-9. **Etapa**
+10. **Etapa**
    - Título: `Reler o que foi gravado`
    - Detalhe: `Conferir links, status e ausência de segredos.`
 
-10. **Entrega**
+11. **Entrega**
    - Título: `Na gravação, devolver as notas criadas e alteradas`
    - Detalhe: `Para o usuário conferir antes do commit dele.`
 
@@ -201,7 +205,7 @@ Título (40/80)
 Cabeçalho, status e momentos de gravação
 ```
 
-Conteúdo (1110/4.000)
+Conteúdo (1465/4.000)
 
 ````markdown
 Toda nota começa com este cabeçalho:
@@ -231,9 +235,11 @@ commits fica vazio enquanto o status for planejado.
 
 ## Momentos
 
-- Após a aprovação 1: visão e escopo do MVP, perfil, requisitos, desenho, ADRs e tarefas, como planejado. Perfil novo entra como rascunho.
-- Após a aprovação 3: o entregue passa a confirmado, com o commit de cada tarefa; entram aprendizados, pendências e evolução do MVP.
+- Após a aprovação 1: só requisitos, desenho, tarefas e ADR novo, como planejado; perfil novo, como rascunho; em projeto novo, visão e escopo do MVP. Também pode marcar como cancelado uma demanda anterior cancelada pelo usuário. Outra nota no pacote: devolver BLOCKED. Índice, catálogos e nota de entrada são atualizados à parte.
+- Após a aprovação 3: as demais pastas mudam com o que foi entregue. O entregue passa a confirmado, com o commit de cada tarefa; entram aprendizados, pendências e evolução do MVP.
 - Após a aprovação do mapeamento inicial: notas como confirmado, com origem mapeamento-inicial; perfil como rascunho.
+
+As pastas 01 a 09 mostram o que vale hoje. Mudança aprovada e não entregue fica só em 11-deliveries/ e no ADR novo.
 
 Seção sem informação recebe "Não informado". O usuário faz os commits do vault.
 ````
@@ -285,7 +291,7 @@ Ler e gravar notas só dentro do vault.
 - Projeto encontrado. Três notas tratam do tema; uma demanda está planejada sem entrega.
 - BLOCKED: a delegação não informa qual aprovação foi dada.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -300,6 +306,7 @@ Ler e gravar notas só dentro do vault.
 15. Não use git no vault nem apague notas. Conteúdo superado recebe status substituido ou cancelado.
 16. Em conflito com edição do usuário, não sobrescreva: devolva NEEDS_DECISION.
 17. Não registre suposição como fato, segredo, dado pessoal, ciclo de correção ou relatório em andamento.
+18. Grave só o que veio no pacote do tech-lead-agent. Informação faltando não é completada: devolva BLOCKED com a lista.
 
 ## Exportar
 
@@ -339,5 +346,5 @@ Etapa 1: consulte o vault e resuma. Após as aprovações 1 e 3: grave só o con
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 22 itens: 17 regras, 1 cuidados de ferramentas e 4 restrições de memória
-- [ ] `Your Workflow Process` tem 10 itens e `Your Knowledge` tem 3 documento(s)
+- [ ] `Critical Rules` tem 23 itens: 18 regras, 1 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Your Workflow Process` tem 11 itens e `Your Knowledge` tem 3 documento(s)

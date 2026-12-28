@@ -8,7 +8,7 @@ Criação e configuração do vault Obsidian usado pelo Agent Core Squad. Faz pa
 | [Skills](plano-skills.md) | `squad-init` e skills de padrões |
 | Este arquivo | estrutura, modelos de nota, configuração e regras de gravação do vault |
 
-As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault são L02, L03, L04, L07, L16, L18, L19, L22 e L24.
+As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault são L07, L16, L18, L19, L22 e L24.
 
 ## Decisões
 
@@ -25,6 +25,7 @@ As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault 
 | Commits do vault | Feitos por você, para validar o que foi gravado; o time só grava as notas | sua escolha |
 | Specs e ADRs | Só no vault; o projeto não tem `docs/squad/` nem `docs/adr/` | sua escolha |
 | Acesso ao vault | Pasta incluída em `permissions.additionalDirectories` do `~/.claude/settings.json`; só o `vault-keeper-agent` lê e grava | sua escolha |
+| Conteúdo gravado | O `tech-lead-agent` envia todo o contexto necessário em um pacote, e o `vault-keeper-agent` confere e grava | sua escolha, em 28/12/2026 |
 | Modelo do perfil | `profile-template.md`, 14º modelo do vault | sua escolha |
 | Idioma do vault | Textos das notas e `status` em português; nomes de pastas e arquivos em inglês, como na estrutura aprovada | sua escolha |
 
@@ -40,10 +41,14 @@ Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em 
 
 | Momento | O que entra | `status` |
 |---|---|---|
-| Após a aprovação 1 | Visão e escopo do MVP, perfil, requisitos, desenho, ADRs, lista de tarefas | `planejado`; perfil novo, `rascunho` |
-| Após a aprovação 3 | O que foi entregue, tarefas marcadas como implementadas, evolução do MVP, aprendizados, pendências | `confirmado` |
+| Após a aprovação 1 | Só o que é da demanda: requisitos, desenho, lista de tarefas e ADRs novos. Perfil, se o projeto ainda não tiver. Em projeto novo, visão e escopo do MVP | `planejado`; perfil novo, `rascunho` |
+| Após a aprovação 3 | Todas as demais pastas, com o que foi entregue; tarefas marcadas como implementadas, evolução do MVP, aprendizados, pendências | `confirmado` |
+
+**O que vale hoje e o que vai mudar:** as pastas `01-product/` a `09-infra/` mostram o estado atual do projeto. Uma mudança aprovada e ainda não entregue aparece só em `11-deliveries/` e no ADR novo. A nota da regra, do endpoint ou da entidade muda depois da aprovação 3. Se a demanda for cancelada, o estado atual continua certo. Em projeto novo, visão e escopo do MVP entram antes, como `planejado`, porque ainda não há estado atual.
 
 Fora desses momentos, o vault é só leitura. A única exceção é o [mapeamento inicial](#mapeamento-inicial-de-projeto-existente), que você solicita e aprova.
+
+**De onde vem o conteúdo:** do [pacote de gravação](#pacote-de-gravação), montado pelo `tech-lead-agent`. O `vault-keeper-agent` é o único que lê e escreve no vault.
 
 **O que não entra:** progresso de tarefa durante a implementação, contador de ciclos, relatórios de revisão e QA, suposição como fato, segredo, credencial ou dado pessoal.
 
@@ -201,10 +206,10 @@ tags: []
 | `status` | Uso |
 |---|---|
 | `rascunho` | só no perfil: há comandos ainda não executados |
-| `planejado` | aprovado na aprovação 1, ainda não entregue |
+| `planejado` | aprovado na aprovação 1, ainda não entregue; só em `11-deliveries/`, ADR novo e, em projeto novo, visão e escopo do MVP |
 | `confirmado` | entregue e aprovado, ou mapeado e aprovado por você |
 | `cancelado` | demanda cancelada; gravado na próxima atualização permitida |
-| `substituido` | decisão ou regra trocada por outra, com link para a nova |
+| `substituido` | decisão ou regra trocada por outra, com link para a nova; gravado só na 2ª atualização |
 
 | Modelo | Seções |
 |---|---|
@@ -292,15 +297,65 @@ tags: []
 - Seção sem informação recebe "Não informado".
 - A lacuna L07 (ambiente de teste) da [auditoria](auditoria.md) ainda pode acrescentar campos. A mudança é feita aqui, antes da criação do vault.
 
+## Pacote de gravação
+
+O `vault-keeper-agent` não lê o projeto, então depende do que recebe. O `tech-lead-agent`, que acompanha a demanda inteira, reúne o contexto e envia um pacote completo em cada gravação. Nenhum outro agente entrega conteúdo direto ao `vault-keeper-agent`.
+
+```
+MOMENTO: 1ª atualização, 2ª atualização ou mapeamento inicial
+APROVAÇÃO: qual foi dada pelo usuário
+PROJETO: nome, caminho local e remoto git
+DEMANDA: nome da pasta em 11-deliveries/
+NOTAS: para cada uma, tipo, assunto, ação (criar, atualizar ou substituir), status, conteúdo por seção e fonte
+COMMITS: commit de cada tarefa (só na 2ª atualização)
+NÃO INFORMADO: seções sem informação, já perguntadas ao usuário quando importantes
+```
+
+**De onde o `tech-lead-agent` tira cada conteúdo**
+
+| Destino | Conteúdo | Fonte | Atualização |
+|---|---|---|---|
+| 01-product/ | visão, escopo do MVP e roadmap | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
+| 02-business-rules/ | regras, exceções, exemplos e termos | requisitos aprovados, conferidos com o entregue | 2ª |
+| 03-architecture/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelos devs | 1ª, se for novo; mudanças na 2ª |
+| 03-architecture/, demais | visão geral, módulos e fluxos | desenho aprovado e diff | 2ª |
+| 04-technical-rules/ | código, segurança, erros e testes | desenho aprovado e diff | 2ª |
+| 05-endpoints/ | rota, acesso, request, response, erros, regras e eventos | contratos do desenho e diff | 2ª |
+| 06-events/ | quando ocorre, quem publica e consome, payload e falhas | contratos do desenho e diff | 2ª |
+| 07-data/ | entidades, campos, relações e índices | desenho, migrations e diff | 2ª |
+| 08-integrations/ | finalidade, operações, limites e falhas | desenho e diff | 2ª |
+| 09-infra/ | ambientes, CI/CD, observabilidade e nomes de variáveis | saída do `devops-agent` e diff | 2ª |
+| 10-decisions/ | contexto, decisão, alternativas e consequências | ADRs do `architect-agent` | novo na 1ª; confirmado, e o antigo substituído, na 2ª |
+| 11-deliveries/ | requisitos, desenho e telas, tarefas | saídas aprovadas na aprovação 1 | 1ª; situação e commits na 2ª |
+| 12-learnings/ e 02-shared/ | problema, causa, solução e quando se aplica | campo APRENDIZADOS das saídas, conferido | 2ª |
+
+O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
+
+**Regras do `tech-lead-agent`**
+1. Monta o pacote a partir das saídas aprovadas, do diff e dos commits, não de memória.
+2. Na 2ª atualização, descreve o que foi entregue. Se o desenho e o código divergirem, vale o código aprovado, e a diferença é informada a você.
+3. Se faltar informação, procura nos arquivos do projeto ou retoma o agente que a produziu. Se ninguém souber, pergunta a você ou lista em `NÃO INFORMADO`. Nunca supõe.
+4. Inclui só as notas que a demanda criou ou mudou.
+5. Pacote grande é dividido por pasta, um acionamento por vez. Cada acionamento conta no teto da demanda.
+
+**Regras do `vault-keeper-agent`**
+1. Compara o pacote com o modelo de cada nota antes de gravar.
+2. Em nota nova, seção que não está no conteúdo nem em `NÃO INFORMADO`: devolve `BLOCKED`, com a lista do que falta, e não grava nada desse pacote.
+3. Em nota existente, muda só as seções recebidas e preserva as demais.
+4. Escolhe nome, pasta e links pelas convenções do vault e atualiza catálogos, nota de entrada e índice.
+5. Na 1ª atualização, nota fora do que esse momento permite: devolve `BLOCKED` e não grava nada desse pacote. Exceções: marcar como `cancelado` uma demanda anterior que você cancelou e atualizar índice, catálogos e nota de entrada.
+6. Na consulta, separa o que vale hoje do que está `planejado` em demanda ainda não entregue.
+7. Contradição entre o pacote e uma nota existente que não esteja marcada para atualizar ou substituir: devolve `NEEDS_DECISION`.
+
 ## Mapeamento inicial de projeto existente
 
 Só acontece quando você pedir. O time nunca inicia nem recomeça um mapeamento por conta própria.
 
 1. Você solicita o mapeamento de um projeto.
-2. O `architect-agent` levanta a parte técnica no código, e o `product-agent`, produto e regras de negócio. É só leitura: sem branch, código ou commit.
+2. O `architect-agent` levanta a parte técnica no código, e o `product-agent`, produto e regras de negócio. É só leitura: sem branch, código ou commit. Os dois devolvem o levantamento ao `tech-lead-agent`, por nota e seção, com o arquivo que comprova cada informação.
 3. O que o código não comprova é perguntado a você; sem resposta, fica listado como lacuna, nunca como fato.
-4. O `tech-lead-agent` apresenta o levantamento e pede sua aprovação.
-5. Após a aprovação, o `vault-keeper-agent` grava as notas como `confirmado`; o perfil fica `rascunho` até os comandos serem executados na primeira demanda. Você valida e faz o commit no vault.
+4. O `tech-lead-agent` confere as fontes e as contradições entre os dois, apresenta o levantamento e pede sua aprovação.
+5. Após a aprovação, o `tech-lead-agent` envia o [pacote de gravação](#pacote-de-gravação) e o `vault-keeper-agent` grava as notas como `confirmado`; o perfil fica `rascunho` até os comandos serem executados na primeira demanda. Você valida e faz o commit no vault.
 
 Sem mapeamento, o projeto existente segue o fluxo normal: a etapa 1 avisa que ele não está no vault, levanta só o perfil, e cada demanda registra apenas o que tocar.
 
@@ -329,7 +384,8 @@ A numeração é única nos três planos. Os testes usam um vault de teste, nunc
 
 16. Isolamento: após o fluxo completo, busca pelo nome e pelo caminho do vault nos arquivos, commits e configuração do projeto não encontra nada, e `docs/squad/` e `docs/adr/` não existem.
 17. Acesso ao vault a partir de outro projeto: leitura e escrita funcionam para o `vault-keeper-agent`; os demais, incluindo o `tech-lead-agent`, são recusados em `Read`, `Grep`, `Glob`, `Write`, `Edit` e shell, e o caminho do vault não vai parar na configuração do projeto.
-18. Mapeamento inicial: não ocorre sem pedido; quando pedido, não altera o projeto e só grava no vault após a aprovação. As pastas do vault criado são iguais às da estrutura aprovada.
+18. Mapeamento inicial: não ocorre sem pedido; quando pedido, não altera o projeto, traz a fonte de cada informação, lista perguntas e lacunas e só grava no vault após a aprovação. As pastas do vault criado são iguais às da estrutura aprovada.
+20. Pacote de gravação: um pacote incompleto gera `BLOCKED` com a lista do que falta e nada é gravado; o pacote corrigido é gravado por inteiro, com as notas conferindo com o código entregue. Em uma demanda que muda uma regra já registrada, a nota da regra fica igual após a aprovação 1 e só muda após a 3.
 
 As verificações 6, 9 e 10 do [plano do time](plano-time-de-agentes.md#verificação) também conferem o vault durante o fluxo.
 
@@ -341,3 +397,4 @@ Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](p
 - [ ] C4. Só o `vault-keeper-agent` acessa o vault. *Verificação 17.*
 - [ ] C5. O vault muda só nos dois momentos do fluxo e no mapeamento aprovado. *Verificação 9 e 18.*
 - [ ] C6. O projeto não contém menção ao vault. *Verificação 16.*
+- [ ] C16. As notas da 2ª atualização correspondem ao código entregue, sem seção inventada. *Verificação 20.*

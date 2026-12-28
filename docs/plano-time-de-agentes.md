@@ -134,7 +134,7 @@ Os itens P1 a P15 foram aceitos por você em 28/12/2026. Aceite com ressalva lib
 
 **Regra de conferência de interface:** o `ux-agent` confere a interface apenas pelos arquivos do projeto. Não usa navegador nem captura de tela. O que depende de ver a tela (aparência final, contraste renderizado, animação) é declarado `NÃO VALIDADO` e entra na aprovação 2 para você conferir.
 
-O `tech-lead-agent` recebe os artefatos no contexto e os entrega ao `vault-keeper-agent` nos dois momentos de gravação. Nenhum artefato intermediário vira arquivo no projeto.
+O `tech-lead-agent` recebe os artefatos no contexto e envia ao `vault-keeper-agent`, nos dois momentos de gravação, um [pacote](plano-atlas-sinapse.md#pacote-de-gravação) com tudo o que ele precisa para escrever. Nenhum artefato intermediário vira arquivo no projeto.
 
 Cada agente tem a mesma estrutura: missão, quando é chamado, entradas obrigatórias, passo a passo, limites, formato de saída. A seção de personalidade com notas de 0 a 100, como a do `primo-resolve`, gasta contexto sem mudar resultado verificável. A plataforma sempre exporta uma tabela curta desse tipo; ela é aceita, mas nenhuma regra depende dela.
 
@@ -293,7 +293,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | 3 Desenho | `ux-agent` se há interface; `security-agent` se há dado sensível | desenho, telas, ADRs |
 | 4 Tarefas | Cada tarefa com dono, arquivos, dependência, critério e mensagem de commit prevista | lista de tarefas |
 | **✋ Aprovação 1** | **Nenhum código antes dela** | **sua resposta** |
-| **📚 Vault: 1ª atualização** | **Só após a aprovação 1.** Requisitos, desenho, ADRs e a lista de tarefas aprovada entram como `planejado`, uma única vez; o perfil novo entra como `rascunho`. A etapa 5 só começa depois da gravação | notas no vault |
+| **📚 Vault: 1ª atualização** | **Só após a aprovação 1.** Requisitos, desenho, ADRs e a lista de tarefas aprovada entram como `planejado`, uma única vez; o perfil novo entra como `rascunho`. Em projeto novo, entram também visão e escopo do MVP. As notas do estado atual não mudam aqui. A etapa 5 só começa depois da gravação | notas no vault |
 | 5 Implementação | Paralelo só com arquivos sem interseção (ver [Paralelismo](#paralelismo)). Sem testes novos; build, lint e testes já existentes precisam passar. Toda infra é tarefa desta etapa, do `devops-agent`, para passar por revisão e QA | código, sem commit |
 | 6 Revisão do código | `reviewer-agent` sempre | relatório |
 | **✋ Aprovação 2** | **Você avalia o que foi desenvolvido: arquivos alterados, resultado da revisão e como experimentar. Testes novos ainda não existem, e isso é informado** | **sua resposta** |
@@ -303,7 +303,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | 9 Fechamento | Só documentação, se necessária, conferida pelo `reviewer-agent`. Se faltar infra, a demanda volta à etapa 5 | resumo da entrega |
 | **✋ Aprovação 3** | **Você avalia testes, documentação e entrega. Nenhum push, PR ou merge antes dela** | **sua resposta** |
 | **💾 Commit dos testes** | **Só após a aprovação 3.** Inclui, em commit separado, a documentação do fechamento | commits locais |
-| **📚 Vault: 2ª atualização** | **Só após a aprovação 3.** O que foi entregue passa de `planejado` a `confirmado` e as tarefas são marcadas como implementadas, com o commit de cada uma; entram aprendizados, pendências e evolução do MVP | notas no vault |
+| **📚 Vault: 2ª atualização** | **Só após a aprovação 3.** As notas do estado atual são atualizadas com o que foi entregue, que passa de `planejado` a `confirmado`, e as tarefas são marcadas como implementadas, com o commit de cada uma; entram aprendizados, pendências e evolução do MVP | notas no vault |
 | 10 Publicação | Só o que foi aprovado | push/PR |
 
 **Correção rápida:** branch `hotfix/` → consulta ao vault → dono da área reproduz o defeito e corrige → `reviewer-agent` → aprovação 2 → commit → teste de regressão → `qa-agent` → aprovação 3 → commit. Só dispensa a aprovação 1. Depois da aprovação 3, o vault é atualizado se a correção mudou algo registrado ou gerou aprendizado. Regra de negócio, contrato ou arquitetura nova obriga o fluxo completo.
@@ -500,7 +500,7 @@ O grupo só indica em que time da plataforma o agente entra e onde fica a ficha 
 
 ## Verificação
 
-Todos os itens valem para os 14 agentes. A numeração é única nos três planos: os itens 16 a 18 estão no [plano do vault](plano-atlas-sinapse.md#verificação), e o 19, no [plano das skills](plano-skills.md#verificação). O item 5 é executado antes da criação deles; os demais, depois.
+Todos os itens valem para os 14 agentes. A numeração é única nos três planos: os itens 16 a 18 e 20 estão no [plano do vault](plano-atlas-sinapse.md#verificação), e o 19, no [plano das skills](plano-skills.md#verificação). O item 5 é executado antes da criação deles; os demais, depois.
 
 1. `node --test` e `node scripts/validate.mjs` passam.
 2. Instalador em pasta temporária: instalar, reinstalar sem mudança, preservar arquivo editado, desinstalar sem tocar no resto.
@@ -520,7 +520,7 @@ Todos os itens valem para os 14 agentes. A numeração é única nos três plano
 
 ## Critérios de pronto
 
-O time só é considerado pronto com todos os itens marcados, nos três planos. A4, C4, C5 e C6 estão no [plano do vault](plano-atlas-sinapse.md#critérios-de-pronto), e C15, no [plano das skills](plano-skills.md#critérios-de-pronto). Cada marca exige evidência; relato de agente não basta.
+O time só é considerado pronto com todos os itens marcados, nos três planos. A4, C4, C5, C6 e C16 estão no [plano do vault](plano-atlas-sinapse.md#critérios-de-pronto), e C15, no [plano das skills](plano-skills.md#critérios-de-pronto). Cada marca exige evidência; relato de agente não basta.
 
 **Como as marcas são feitas**
 - Todos os blocos são usados. A, B e C acompanham a criação do time; D acompanha cada demanda.

@@ -4,14 +4,14 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** ainda não criar os agentes. Há 8 lacunas bloqueantes.
+- **Veredito:** ainda não criar os agentes. Há 5 lacunas bloqueantes em aberto.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
 
 ## Painel
 
 | Grupo | Total | Resolvidos |
 |---|---|---|
-| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 0 |
+| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 3 |
 | [Importantes](#importantes) (L09 a L18 e L26) | 11 | 3 |
 | [Menores](#menores) (L19 a L25) | 7 | 1 |
 | [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 3 |
@@ -65,28 +65,27 @@ Precisam de decisão antes de criar qualquer agente.
 
 ### L02. Boa parte do conteúdo do vault não tem autor
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** visão, escopo do MVP, roadmap, glossário, módulos, fluxos, endpoints, eventos, entidades e integrações têm pasta no vault, mas nenhuma ficha os entrega como saída. O `product-agent` devolve só requisitos, e o `architect-agent`, só perfil, desenho e ADR. O `vault-keeper-agent` não lê o projeto; ele teria de inventar o conteúdo ou deixá-lo vazio.
-- **Proposta:** criar uma tabela "tipo de nota, autor e momento". Sugestão inicial: `product-agent` para `01-product/` e `02-business-rules/`; `architect-agent` para as pastas técnicas, com conferência do que foi realmente entregue antes da 2ª atualização.
-- **Onde atualizar:** plano do vault; plano do time (Fluxo); fichas 2, 3 e 7; templates `product-agent`, `architect-agent`, `vault-keeper-agent` e `tech-lead-agent`.
-- **Decisão:** _pendente_
+- **Proposta original (recusada):** criar uma tabela "tipo de nota, autor e momento". Sugestão inicial: `product-agent` para `01-product/` e `02-business-rules/`; `architect-agent` para as pastas técnicas, com conferência do que foi realmente entregue antes da 2ª atualização.
+- **Onde atualizar:** plano do vault; plano do time (Fluxo); fichas 1 e 7; templates `tech-lead-agent` e `vault-keeper-agent`.
+- **Decisão:** em 28/12/2026, você definiu que o `vault-keeper-agent` é o único que lê e escreve no vault, e que o `tech-lead-agent` passa a ele todo o contexto necessário. Detalhes no plano do vault, em [Pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
 
 ### L03. Mapeamento inicial ausente dos templates
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** as fichas dizem que `product-agent` e `architect-agent` atuam no mapeamento inicial, mas os templates dos dois não têm passo, entrada nem saída para isso.
-- **Proposta:** acrescentar o modo "mapeamento" aos dois templates, com a saída definida em L02 e lista de lacunas para o que o código não comprova.
-- **Onde atualizar:** fichas 2 e 3; templates `product-agent` e `architect-agent`.
-- **Depende de:** L02
-- **Decisão:** _pendente_
+- **Proposta:** acrescentar o modo "mapeamento" aos dois templates, com a saída no formato do [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação) e lista de lacunas para o que o código não comprova.
+- **Onde atualizar:** fichas 2 e 3; templates `product-agent`, `architect-agent` e `tech-lead-agent`; plano do vault.
+- **Decisão:** proposta aceita em 28/12/2026. Os dois agentes só leem o projeto e devolvem o levantamento ao `tech-lead-agent`; só o `vault-keeper-agent` grava. Detalhes no plano do vault, em [Mapeamento inicial](plano-atlas-sinapse.md#mapeamento-inicial-de-projeto-existente).
 
 ### L04. Uma nota não representa "vale hoje" e "vai mudar"
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** cada nota tem um único `status`. Se uma regra `confirmado` for alterada na aprovação 1, ela vira `planejado` e o vault perde o estado atual. Se a demanda for cancelada, a informação fica errada.
 - **Proposta:** a 1ª atualização grava só em `11-deliveries/`, ADRs, perfil novo e, em projeto novo, visão e escopo do MVP. As demais pastas mudam apenas na 2ª atualização, com o que foi entregue.
-- **Onde atualizar:** plano do vault (Vault e Modelos de nota); plano do time (Fluxo); ficha 7; template `vault-keeper-agent`.
-- **Decisão:** _pendente_
+- **Onde atualizar:** plano do vault (Vault e Modelos de nota); plano do time (Fluxo); ficha 7; templates `vault-keeper-agent` e `tech-lead-agent`.
+- **Decisão:** proposta aceita em 28/12/2026. O ADR antigo também só passa a `substituido` na 2ª atualização. Detalhes no [plano do vault](plano-atlas-sinapse.md#vault).
 
 ### L05. Pausar ou cancelar deixa código sem destino
 
@@ -123,7 +122,7 @@ Precisam de decisão antes de criar qualquer agente.
   - arquivo compartilhado com um único dono por rodada;
   - verificação completa só depois que os agentes em paralelo terminam;
   - dependência nova que surge na implementação.
-- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 6 dos 12 permitidos.
+- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 7 dos 12 permitidos.
 - **Onde atualizar:** template `tech-lead-agent`; ficha 1.
 - **Depende de:** é melhor fechar por último, porque várias outras decisões entram neste template.
 - **Decisão:** _pendente_
@@ -296,7 +295,7 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 ## Ordem sugerida
 
 1. L25: commit inicial, para as correções terem histórico.
-2. L02, L04 e L03: conteúdo e momentos do vault.
+2. L02, L04 e L03: conteúdo e momentos do vault. Concluídos.
 3. L01, L05, L06 e L07: regras do fluxo.
 4. L09 a L18 e os pontos menores restantes. Definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
 5. L08: fechar o template do `tech-lead-agent` com todas as decisões.
@@ -320,3 +319,6 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L26 e T7 abertos: padrões por linguagem em skill, a pedido seu |
 | 28/12/2026 | L26 resolvido: padrões por linguagem em skill, só em código novo nos projetos existentes; plano, fichas e templates ajustados |
 | 28/12/2026 | Registradas 8 skills de padrões por tema, além da de Java; plano separado em três arquivos: time, skills e vault |
+| 28/12/2026 | L02 resolvido: o `tech-lead-agent` envia um pacote de gravação completo, e só o `vault-keeper-agent` lê e escreve no vault |
+| 28/12/2026 | L04 resolvido: na aprovação 1 o vault recebe só o que é da demanda; o estado atual muda só após a aprovação 3 |
+| 28/12/2026 | L03 resolvido: `product-agent` e `architect-agent` ganham o modo de mapeamento inicial, só com leitura |

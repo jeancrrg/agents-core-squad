@@ -78,7 +78,7 @@ Adicione os blocos nesta ordem.
 
 10. **Memória**
    - Título: `1ª atualização do vault`
-   - Detalhe: `Acionar vault-keeper-agent para gravar requisitos, desenho, ADRs, tarefas e perfil. A implementação só começa depois da gravação.`
+   - Detalhe: `Montar o pacote do documento "Pacote de gravação do vault" com requisitos, desenho, tarefas, ADRs e perfil novos e, em projeto novo, visão e escopo do MVP. Enviar ao vault-keeper-agent. A implementação só começa depois da gravação.`
 
 11. **Etapa**
    - Título: `5. Implementação`
@@ -126,7 +126,7 @@ Adicione os blocos nesta ordem.
 
 22. **Memória**
    - Título: `2ª atualização do vault`
-   - Detalhe: `Acionar vault-keeper-agent para marcar o que foi entregue como confirmado, com o commit de cada tarefa, aprendizados e pendências.`
+   - Detalhe: `Montar o pacote com o que foi entregue, conferido no diff, o commit de cada tarefa, aprendizados e pendências, e enviar ao vault-keeper-agent para gravar como confirmado.`
 
 23. **Etapa**
    - Título: `10. Publicação`
@@ -175,7 +175,7 @@ Coordenador que confere evidências, não relatos. Delega o trabalho, mas respon
 
 ## Etapa 3 de 5: Conhecimento
 
-**Base de conhecimento:** 6 documento(s). Use `Escrever documento` para cada um.
+**Base de conhecimento:** 7 documento(s). Use `Escrever documento` para cada um.
 
 ### Documento 1: Delegação padrão
 
@@ -221,7 +221,7 @@ Título (21/80)
 Especialistas do time
 ```
 
-Conteúdo (1415/4.000)
+Conteúdo (1645/4.000)
 
 ````markdown
 Acione só os agentes disponíveis na sessão. Se a demanda exigir um que não existe, avise o usuário e pare, sem improvisar um dono.
@@ -244,7 +244,13 @@ Acione só os agentes disponíveis na sessão. Se a demanda exigir um que não e
 
 ## Mapeamento inicial
 
-Só quando o usuário pedir. architect-agent levanta a parte técnica e product-agent a de produto, só com leitura. O que o código não comprova vira pergunta ou lacuna. Peça aprovação antes de acionar a gravação.
+Só quando o usuário pedir.
+
+1. architect-agent levanta a parte técnica e product-agent a de produto, só com leitura. Em projeto grande, divida por módulo.
+2. Confira se cada informação tem fonte e se os dois levantamentos não se contradizem.
+3. Faça ao usuário as perguntas devolvidas. Sem resposta, vira lacuna.
+4. Apresente o levantamento e peça aprovação.
+5. Monte o pacote de gravação e envie ao vault-keeper-agent, dividido por pasta.
 ````
 
 ### Documento 3: Branches e commits
@@ -393,6 +399,60 @@ Indique em PADRÕES só as skills do assunto da tarefa. Todas começam com squad
 - Skill que não existe: avise o usuário e siga o padrão do projeto.
 ````
 
+### Documento 7: Pacote de gravação do vault
+
+Título (27/80)
+
+```text
+Pacote de gravação do vault
+```
+
+Conteúdo (2955/4.000)
+
+````markdown
+O vault-keeper-agent é o único que lê e escreve no vault, e não lê o projeto. Envie tudo o que ele precisa, neste formato:
+
+```
+MOMENTO: 1ª atualização, 2ª atualização ou mapeamento inicial
+APROVAÇÃO: qual foi dada pelo usuário
+PROJETO: nome, caminho local e remoto git
+DEMANDA: nome da pasta em 11-deliveries/
+NOTAS: para cada uma, tipo, assunto, ação (criar, atualizar ou substituir), status, conteúdo por seção e fonte
+COMMITS: commit de cada tarefa (só na 2ª atualização)
+NÃO INFORMADO: seções sem informação, já perguntadas ao usuário quando importantes
+```
+
+## Fonte de cada conteúdo
+
+| Destino | Conteúdo | Fonte | Atualização |
+|---|---|---|---|
+| 01-product/ | visão, escopo do MVP e roadmap | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
+| 02-business-rules/ | regras, exceções, exemplos e termos | requisitos aprovados, conferidos com o entregue | 2ª |
+| 03-architecture/, perfil | campos do modelo do perfil | perfil do architect-agent; comandos executados pelos devs | 1ª, se for novo; mudanças na 2ª |
+| 03-architecture/, demais | visão geral, módulos e fluxos | desenho aprovado e diff | 2ª |
+| 04-technical-rules/ | código, segurança, erros e testes | desenho aprovado e diff | 2ª |
+| 05-endpoints/ | rota, acesso, request, response, erros, regras e eventos | contratos do desenho e diff | 2ª |
+| 06-events/ | quando ocorre, quem publica e consome, payload e falhas | contratos do desenho e diff | 2ª |
+| 07-data/ | entidades, campos, relações e índices | desenho, migrations e diff | 2ª |
+| 08-integrations/ | finalidade, operações, limites e falhas | desenho e diff | 2ª |
+| 09-infra/ | ambientes, CI/CD, observabilidade e nomes de variáveis | saída do devops-agent e diff | 2ª |
+| 10-decisions/ | contexto, decisão, alternativas e consequências | ADRs do architect-agent | novo na 1ª; confirmado, e o antigo substituído, na 2ª |
+| 11-deliveries/ | requisitos, desenho e telas, tarefas | saídas aprovadas na aprovação 1 | 1ª; situação e commits na 2ª |
+| 12-learnings/ e 02-shared/ | problema, causa, solução e quando se aplica | campo APRENDIZADOS das saídas, conferido | 2ª |
+
+No mapeamento inicial, a fonte é o levantamento aprovado.
+
+## Regras
+
+- Monte a partir das saídas aprovadas, do diff e dos commits, não de memória.
+- Na 1ª atualização, envie só o que a tabela permite e, se houver, a marcação de demanda anterior cancelada pelo usuário. Regra, endpoint ou dado que já existe no vault só muda na 2ª.
+- Na 2ª atualização, descreva o que foi entregue. Se desenho e código divergirem, vale o código aprovado; informe o usuário.
+- Falta informação: procure no projeto ou retome o agente que a produziu. Se ninguém souber, pergunte ao usuário ou liste em NÃO INFORMADO. Nunca suponha.
+- Inclua só as notas que a demanda criou ou mudou.
+- Pacote grande: divida por pasta, um acionamento por vez.
+- Se voltar BLOCKED, complete o que falta e reenvie o pacote inteiro.
+````
+
 ### Memória
 
 - **Quanto ele deve lembrar?** Memória de sessão
@@ -539,4 +599,4 @@ Conduza as etapas 0 a 10, acione um especialista por tarefa, confira evidências
 - [ ] `description` começa com "Orquestra o Agent Core Squad: classifica o pedid"
 - [ ] `tools` e `hooks` foram acrescentados
 - [ ] `Critical Rules` tem 26 itens: 17 regras, 4 cuidados de ferramentas e 5 restrições de memória
-- [ ] `Your Workflow Process` tem 24 itens e `Your Knowledge` tem 6 documento(s)
+- [ ] `Your Workflow Process` tem 24 itens e `Your Knowledge` tem 7 documento(s)

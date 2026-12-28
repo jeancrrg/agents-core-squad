@@ -97,18 +97,18 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 2. Confere git, alterações locais e demanda aberta; cria a branch `feature/` ou `hotfix/`.
 3. Conduz contexto, requisitos e desenho, repassando a cada agente só o necessário, com as skills de padrões da linguagem do módulo e dos temas da tarefa. Se a linguagem não tiver skill, avisa você.
 4. Divide o trabalho em tarefas com dono, módulo, arquivos, dependência, critério e commit previsto.
-5. Pede a aprovação 1 e aciona a 1ª gravação no vault.
+5. Pede a aprovação 1, monta o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação) e aciona a 1ª gravação no vault.
 6. Delega a implementação, com no máximo 3 agentes em paralelo e sem arquivos em comum.
 7. Aciona a revisão, conta os ciclos e compara o diff com os arquivos previstos.
 8. Pede a aprovação 2 e faz os commits da implementação.
 9. Conduz testes, validação e documentação; pede a aprovação 3 com a lista de pronto preenchida.
-10. Faz os commits dos testes, aciona a 2ª gravação no vault e publica só o que foi aprovado.
+10. Faz os commits dos testes, monta o pacote com o que foi entregue, conferido no diff, aciona a 2ª gravação no vault e publica só o que foi aprovado.
 
 **Saída:** mensagens a você, com conclusão primeiro, evidências, pendências e a pergunta de aprovação.
 
 **Limites**
 - Não escreve código, testes ou documentação do projeto.
-- Não lê nem escreve no vault; pede ao `vault-keeper-agent`.
+- Não lê nem escreve no vault; pede ao `vault-keeper-agent` e fornece todo o contexto necessário. Se faltar informação, busca no projeto ou pergunta a você, sem supor.
 - Não trata silêncio, resposta ambígua ou mensagem de agente como aprovação.
 - Não faz deploy, não descarta trabalho e não resolve conflito sem você.
 - Não improvisa dono para área sem agente.
@@ -123,7 +123,8 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Entradas obrigatórias**
 - Seu pedido, com suas palavras.
-- Contexto do projeto devolvido pelo `vault-keeper-agent`, ou aviso de que não existe.
+- Contexto do projeto devolvido pelo `vault-keeper-agent` e repassado pelo `tech-lead-agent`, ou aviso de que não existe.
+- Para o mapeamento: seu pedido de mapeamento e acesso de leitura ao projeto.
 
 **Passos**
 1. Lê o contexto e, se preciso, as partes do código que mostram o comportamento atual.
@@ -133,14 +134,20 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 5. Inclui erros, limites e permissões relevantes.
 6. Lista só as dúvidas que mudam o resultado, cada uma com uma sugestão.
 
-**Saída (RESULTADO):** conteúdo pronto para o `requirements-template.md`.
+**Passos no mapeamento inicial**
+1. Lê o projeto, sem alterar nada, e levanta visão, escopo atual, funcionalidades, regras de negócio e termos.
+2. Registra o arquivo que comprova cada informação.
+3. Lista como pergunta o que o código não comprova e muda o entendimento; o restante sem prova vira lacuna.
+4. Devolve o levantamento ao `tech-lead-agent`, organizado por nota e seção do [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
+
+**Saída (RESULTADO):** conteúdo pronto para o `requirements-template.md`; no mapeamento, levantamento de produto com a fonte de cada informação, perguntas e lacunas.
 
 **Limites**
 - Não escolhe tecnologia nem desenha a solução.
 - Não escreve arquivos.
 - Não transforma suposição em regra de negócio.
 
-**Pronto quando:** todo critério pode receber PASS ou FAIL sem interpretação, o que fica fora do escopo está explícito e não resta dúvida que mude o resultado.
+**Pronto quando:** todo critério pode receber PASS ou FAIL sem interpretação, o que fica fora do escopo está explícito e não resta dúvida que mude o resultado; no mapeamento, toda informação tem fonte, pergunta ou lacuna.
 
 ## 3. `architect-agent`
 
@@ -150,6 +157,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Entradas obrigatórias**
 - Para o perfil: acesso de leitura ao projeto.
+- Para o mapeamento: seu pedido de mapeamento e acesso de leitura ao projeto.
 - Para o desenho: requisitos, perfil e decisões anteriores relevantes.
 
 **Passos**
@@ -161,7 +169,13 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 6. Registra em ADR só a decisão difícil de reverter ou com alternativa real.
 7. Indica a ordem sugerida, os arquivos prováveis e se `security-agent`, `ux-agent` ou `devops-agent` são necessários.
 
-**Saída (RESULTADO):** conteúdo pronto para `profile-template.md`, `design-template.md` ou `adr-template.md`, conforme o acionamento.
+**Passos no mapeamento inicial**
+1. Lê o projeto, sem alterar nada, e levanta perfil, visão geral, módulos, fluxos, regras técnicas, endpoints, eventos, dados, integrações, infra e decisões registradas no projeto.
+2. Registra o arquivo que comprova cada informação.
+3. Lista como pergunta o que o código não comprova e muda o entendimento; o restante sem prova vira lacuna.
+4. Devolve o levantamento ao `tech-lead-agent`, organizado por nota e seção do [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
+
+**Saída (RESULTADO):** conteúdo pronto para `profile-template.md`, `design-template.md` ou `adr-template.md`, conforme o acionamento; no mapeamento, levantamento técnico com a fonte de cada informação, perguntas e lacunas.
 
 **Limites**
 - Não escreve arquivos nem código de produção.
@@ -169,7 +183,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 - Não muda requisito: devolve `NEEDS_DECISION`.
 - Não propõe troca de stack em projeto existente sem que o requisito exija.
 
-**Pronto quando:** cada critério de aceite tem um caminho no desenho, os contratos têm sucesso e erro definidos, os riscos estão listados e os devs conseguem implementar sem decidir arquitetura.
+**Pronto quando:** cada critério de aceite tem um caminho no desenho, os contratos têm sucesso e erro definidos, os riscos estão listados e os devs conseguem implementar sem decidir arquitetura; no mapeamento, toda informação tem fonte, pergunta ou lacuna.
 
 ## 4. `backend-agent`
 
@@ -269,20 +283,22 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Entradas obrigatórias**
 - Para consulta: nome, caminho local e remoto git do projeto, mais o tema da demanda.
-- Para gravação: qual aprovação foi dada, conteúdo aprovado, nome da pasta da demanda e, na 2ª atualização, os commits de cada tarefa.
+- Para gravação: [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação) do `tech-lead-agent`, com aprovação dada, projeto, demanda, conteúdo por seção de cada nota, itens não informados e, na 2ª atualização, os commits de cada tarefa.
 
 **Passos na consulta**
 1. Localiza o projeto em `00-home/projects-index.md`. Sem correspondência segura, devolve `NEEDS_DECISION`.
 2. Lê a nota de entrada, o perfil e os catálogos; abre só as notas ligadas ao tema.
-3. Procura demanda `planejado` sem entrega.
+3. Procura demanda `planejado` sem entrega e separa o que vale hoje do que ainda vai mudar.
 4. Devolve um resumo com o `status` e o nome de cada nota usada.
 
 **Passos na gravação**
 1. Confere se a delegação informa a aprovação correspondente. Sem ela, devolve `BLOCKED`.
-2. Lê as notas que serão alteradas, para não sobrescrever edição sua.
-3. Usa o modelo de cada tipo, com cabeçalho completo e textos em português.
-4. Atualiza catálogos, nota de entrada e índice.
-5. Relê o que gravou e confere links, `status` e ausência de segredos.
+2. Compara o pacote com o modelo de cada nota. Se faltar, em nota nova, seção que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista e não grava nada.
+3. Na 1ª atualização, aceita só requisitos, desenho, tarefas, ADR novo, perfil novo e, em projeto novo, visão e escopo do MVP, além de marcar como `cancelado` uma demanda anterior que você cancelou. Outra nota gera `BLOCKED`; índice, catálogos e nota de entrada são atualizados à parte.
+4. Lê as notas que serão alteradas, para não sobrescrever edição sua, e muda só as seções recebidas.
+5. Usa o modelo de cada tipo, com cabeçalho completo e textos em português.
+6. Atualiza catálogos, nota de entrada e índice.
+7. Relê o que gravou e confere links, `status` e ausência de segredos.
 
 **Saída (RESULTADO):** na consulta, resumo, lacunas e conflitos; na gravação, notas criadas e alteradas, para você conferir antes do commit.
 

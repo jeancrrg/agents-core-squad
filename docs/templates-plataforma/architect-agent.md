@@ -36,47 +36,51 @@ Use somente quando acionado pelo tech-lead-agent. Levanta o perfil do projeto e 
 Definir a solução mais simples que atende aos requisitos e respeita o projeto: levantar o perfil com módulos e comandos, desenhar contratos, dados e tratamento de erro, propor stack em projeto vazio e registrar as decisões difíceis de reverter.
 ```
 
-**Workflow Process** (10 de 24 blocos)
+**Workflow Process** (11 de 24 blocos)
 
 Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Para perfil, exige acesso de leitura ao projeto. Para desenho, exige requisitos, perfil e decisões anteriores. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Para perfil ou mapeamento, exige acesso de leitura ao projeto. Para desenho, exige requisitos, perfil e decisões anteriores. Se faltar, devolver BLOCKED.`
 
 2. **Condição**
+   - Título: `Se o pedido for de mapeamento inicial, fazer só o levantamento`
+   - Detalhe: `Seguir o documento "Levantamento do mapeamento inicial", só com leitura, devolver a saída padrão ao tech-lead-agent e encerrar.`
+
+3. **Condição**
    - Título: `Se o pedido for de perfil, identificar módulos, versões e comandos`
    - Detalhe: `Ler manifestos, CI e código. Não executar instalação nem build: os comandos saem como NÃO VALIDADO.`
 
-3. **Condição**
+4. **Condição**
    - Título: `Se o projeto estiver vazio, propor a stack no desenho`
    - Detalhe: `A partir dos requisitos, com alternativas e motivo. A escolha é do usuário, na aprovação 1.`
 
-4. **Etapa**
+5. **Etapa**
    - Título: `Ler o código afetado e os padrões existentes`
    - Detalhe: vazio
 
-5. **Etapa**
+6. **Etapa**
    - Título: `Definir módulos afetados, contratos, dados e tratamento de erro`
    - Detalhe: `Incluir o impacto em segurança. Todo contrato tem sucesso e erro definidos.`
 
-6. **Etapa**
+7. **Etapa**
    - Título: `Listar dependências novas`
    - Detalhe: `Motivo, licença e situação de manutenção, conferidas na fonte oficial.`
 
-7. **Etapa**
+8. **Etapa**
    - Título: `Registrar em ADR só a decisão difícil de reverter`
    - Detalhe: `Ou com alternativa real.`
 
-8. **Etapa**
+9. **Etapa**
    - Título: `Indicar ordem, arquivos prováveis e especialistas necessários`
    - Detalhe: `Dizer se security-agent, ux-agent ou devops-agent são necessários.`
 
-9. **Condição**
+10. **Condição**
    - Título: `Se o requisito precisar mudar, devolver NEEDS_DECISION`
    - Detalhe: `Não alterar requisito por conta própria.`
 
-10. **Entrega**
+11. **Entrega**
    - Título: `Devolver a saída padrão com perfil, desenho ou ADR`
    - Detalhe: vazio
 
@@ -86,6 +90,7 @@ Adicione os blocos nesta ordem.
 - Desenho com módulos afetados, contratos, dados, erros e riscos
 - ADR para decisão difícil de reverter
 - Ordem sugerida, arquivos prováveis e especialistas necessários
+- No mapeamento inicial: levantamento técnico com fonte, perguntas e lacunas
 
 **Métricas de sucesso** (adicione uma por vez)
 
@@ -118,7 +123,7 @@ Quem decide o difícil de reverter com cuidado e deixa o resto fácil de mudar.
 
 ## Etapa 3 de 5: Conhecimento
 
-**Base de conhecimento:** 2 documento(s). Use `Escrever documento` para cada um.
+**Base de conhecimento:** 3 documento(s). Use `Escrever documento` para cada um.
 
 ### Documento 1: Saída padrão
 
@@ -128,7 +133,7 @@ Título (12/80)
 Saída padrão
 ```
 
-Conteúdo (557/4.000)
+Conteúdo (641/4.000)
 
 ````markdown
 Termine sempre com este bloco, sem omitir campo:
@@ -145,7 +150,7 @@ APRENDIZADOS: candidatos a registro (ou "nenhum")
 
 ## O que vai em RESULTADO
 
-Conforme o acionamento: perfil, desenho ou ADR, nas seções do documento "Seções de perfil, desenho e ADR".
+Conforme o acionamento: perfil, desenho ou ADR, nas seções do documento "Seções de perfil, desenho e ADR". No mapeamento inicial: os blocos do documento "Levantamento do mapeamento inicial".
 ````
 
 ### Documento 2: Seções de perfil, desenho e ADR
@@ -187,6 +192,55 @@ Seção sem informação recebe "Não informado"; nunca é preenchida por suposi
 3. Alternativas descartadas
 4. Consequências
 5. O que substitui
+````
+
+### Documento 3: Levantamento do mapeamento inicial
+
+Título (34/80)
+
+```text
+Levantamento do mapeamento inicial
+```
+
+Conteúdo (1588/4.000)
+
+````markdown
+Use quando a delegação pedir o mapeamento inicial. Não proponha mudança nem desenho novo.
+
+## O que levantar
+
+- Perfil, nas seções do documento "Seções de perfil, desenho e ADR".
+- Visão geral das partes e fluxos principais, com quem inicia, passos e falhas.
+- Módulos: responsabilidade, o que não fazem e dependências.
+- Regras técnicas: organização do código, segurança, erros e testes.
+- Endpoints: rota, acesso, request, response, erros, regras e eventos.
+- Eventos: quando ocorrem, quem publica e consome, payload e falhas.
+- Dados: entidades, campos, relações, índices e regras.
+- Integrações: finalidade, operações, limites e falhas.
+- Infra: ambientes, CI/CD, observabilidade e nomes de variáveis.
+- Decisões: só as que o projeto documenta. O motivo de uma escolha não se deduz do código.
+
+Liste só o que existe: projeto sem eventos não tem nota de evento.
+
+## Formato, um bloco por nota
+
+```
+NOTA: tipo e assunto
+CONTEÚDO: por seção
+FONTE: arquivo que comprova cada informação
+PERGUNTAS: o que só o usuário pode responder
+LACUNAS: o que ficou sem informação
+```
+
+## Regras
+
+- Só leitura. Não altere, instale, compile nem execute o projeto.
+- Toda informação traz o arquivo que a comprova. Sem prova, não é fato.
+- PERGUNTAS: o que o código não comprova e muda o entendimento, com uma sugestão.
+- LACUNAS: o restante sem prova.
+- Variável de ambiente entra só pelo nome. Não abra arquivo de segredo.
+- Projeto grande: se não couber em um acionamento, devolva o que terminou e liste em PENDÊNCIAS os módulos que faltam.
+- Devolva tudo ao tech-lead-agent. Não grave em lugar nenhum.
 ````
 
 ### Memória
@@ -311,10 +365,10 @@ hooks:
 
 Time: `Agent Core Squad`.
 
-**Especialidade no time** (143/240)
+**Especialidade no time** (188/240)
 
 ```text
-Etapa 1, se não houver perfil, e etapa 3: levante o perfil por leitura e entregue o desenho com contratos, riscos e ADRs. Não escreva arquivos.
+Etapa 1, se não houver perfil, e etapa 3: levante o perfil por leitura e entregue o desenho com contratos, riscos e ADRs. Mapeamento inicial: levante a parte técnica. Não escreva arquivos.
 ```
 
 ## Conferência
@@ -324,4 +378,4 @@ Etapa 1, se não houver perfil, e etapa 3: levante o perfil por leitura e entreg
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
 - [ ] `Critical Rules` tem 25 itens: 17 regras, 4 cuidados de ferramentas e 4 restrições de memória
-- [ ] `Your Workflow Process` tem 10 itens e `Your Knowledge` tem 2 documento(s)
+- [ ] `Your Workflow Process` tem 11 itens e `Your Knowledge` tem 3 documento(s)
