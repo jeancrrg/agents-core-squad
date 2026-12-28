@@ -205,7 +205,7 @@ Título (40/80)
 Cabeçalho, status e momentos de gravação
 ```
 
-Conteúdo (1465/4.000)
+Conteúdo (1661/4.000)
 
 ````markdown
 Toda nota começa com este cabeçalho:
@@ -217,7 +217,7 @@ projeto: nome-do-projeto
 status: planejado
 criado: AAAA-MM-DD
 atualizado: AAAA-MM-DD
-origem: pasta-da-demanda ou mapeamento-inicial
+origem: pasta-da-demanda, branch-da-correcao ou mapeamento-inicial
 commits: []
 tags: []
 ---
@@ -237,6 +237,7 @@ commits fica vazio enquanto o status for planejado.
 
 - Após a aprovação 1: só requisitos, desenho, tarefas e ADR novo, como planejado; perfil novo, como rascunho; em projeto novo, visão e escopo do MVP. Também pode marcar como cancelado uma demanda anterior cancelada pelo usuário. Outra nota no pacote: devolver BLOCKED. Índice, catálogos e nota de entrada são atualizados à parte.
 - Após a aprovação 3: as demais pastas mudam com o que foi entregue. O entregue passa a confirmado, com o commit de cada tarefa; entram aprendizados, pendências e evolução do MVP.
+- Na correção rápida, só após a aprovação 3 e sem pasta em 11-deliveries/. Perfil novo entra como confirmado se os comandos rodaram com sucesso; caso contrário, como rascunho.
 - Após a aprovação do mapeamento inicial: notas como confirmado, com origem mapeamento-inicial; perfil como rascunho.
 
 As pastas 01 a 09 mostram o que vale hoje. Mudança aprovada e não entregue fica só em 11-deliveries/ e no ADR novo.

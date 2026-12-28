@@ -46,6 +46,8 @@ Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em 
 
 **O que vale hoje e o que vai mudar:** as pastas `01-product/` a `09-infra/` mostram o estado atual do projeto. Uma mudança aprovada e ainda não entregue aparece só em `11-deliveries/` e no ADR novo. A nota da regra, do endpoint ou da entidade muda depois da aprovação 3. Se a demanda for cancelada, o estado atual continua certo. Em projeto novo, visão e escopo do MVP entram antes, como `planejado`, porque ainda não há estado atual.
 
+**Correção rápida:** não tem aprovação 1, então só há gravação após a aprovação 3, e apenas se mudou algo registrado, gerou aprendizado ou o perfil é novo. Ver [Fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-rápida).
+
 Fora desses momentos, o vault é só leitura. A única exceção é o [mapeamento inicial](#mapeamento-inicial-de-projeto-existente), que você solicita e aprova.
 
 **De onde vem o conteúdo:** do [pacote de gravação](#pacote-de-gravação), montado pelo `tech-lead-agent`. O `vault-keeper-agent` é o único que lê e escreve no vault.
@@ -201,7 +203,7 @@ tags: []
 ---
 ```
 
-`origem` é a pasta da demanda em `11-deliveries/` ou `mapeamento-inicial`. `commits` lista os que comprovam o conteúdo e fica vazio enquanto for `planejado`.
+`origem` é a pasta da demanda em `11-deliveries/`, a descrição da branch de correção rápida ou `mapeamento-inicial`. `commits` lista os que comprovam o conteúdo e fica vazio enquanto for `planejado`.
 
 | `status` | Uso |
 |---|---|
@@ -305,7 +307,7 @@ O `vault-keeper-agent` não lê o projeto, então depende do que recebe. O `tech
 MOMENTO: 1ª atualização, 2ª atualização ou mapeamento inicial
 APROVAÇÃO: qual foi dada pelo usuário
 PROJETO: nome, caminho local e remoto git
-DEMANDA: nome da pasta em 11-deliveries/
+DEMANDA: nome da pasta em 11-deliveries/ (na correção rápida, descrição da branch, sem pasta)
 NOTAS: para cada uma, tipo, assunto, ação (criar, atualizar ou substituir), status, conteúdo por seção e fonte
 COMMITS: commit de cada tarefa (só na 2ª atualização)
 NÃO INFORMADO: seções sem informação, já perguntadas ao usuário quando importantes

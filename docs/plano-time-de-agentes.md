@@ -29,7 +29,7 @@ Nenhum agente é criado enquanto uma destas perguntas estiver sem resposta. As p
 **1. Qual problema o time resolve e como medimos o sucesso?**
 Evitar refazer um time a cada projeto. Metas (aceitas, P1):
 - O mesmo time atende dois projetos de stacks diferentes sem editar nenhum agente.
-- Zero código antes da aprovação 1, zero commit sem aprovação do conteúdo e zero push, PR ou merge antes da aprovação 3.
+- Zero código antes da aprovação 1, no fluxo completo; na correção rápida, zero código antes de a ficha de correção ser mostrada. Nos dois, zero commit sem aprovação do conteúdo e zero push, PR ou merge antes da aprovação 3.
 - 100% dos critérios de aceite com PASS e saída real de comando, ou declarados `NÃO VALIDADO`.
 - Sessão nova parte da definição aprovada que está no vault, sem você reexplicar o projeto.
 - Nenhum projeto contém menção ao vault.
@@ -41,7 +41,7 @@ São 14 agentes, criados de uma só vez, cada um com responsabilidade e local de
 Só o `tech-lead-agent` aciona agentes. Os demais devolvem a saída padrão a ele e param. Não conversam entre si. Ver [Orquestração](#orquestração).
 
 **4. Onde o humano decide?**
-Na aprovação 1 (escopo, desenho e tarefas), na aprovação 2 (implementação), na aprovação 3 (testes e entrega) e nos bloqueios após 3 ciclos. Além disso, o guard pede sua confirmação em cada commit, push, PR e merge. Dúvidas de requisito podem gerar pergunta a qualquer momento. Ver [Fluxo](#fluxo).
+No fluxo completo, na aprovação 1 (escopo, desenho e tarefas), na aprovação 2 (implementação), na aprovação 3 (testes e entrega) e nos bloqueios após 3 ciclos. Além disso, o guard pede sua confirmação em cada commit, push, PR e merge. Dúvidas de requisito podem gerar pergunta a qualquer momento. Ver [Fluxo](#fluxo). A correção rápida não tem a aprovação 1.
 
 **5. Que ferramentas e permissões cada agente tem, e o que as impõe?**
 Cada agente declara uma lista fechada em `tools`. O `guard.mjs` recusa ou pede confirmação antes de ações sensíveis e bloqueia se ele próprio falhar. Ver [Ferramentas e permissões](#ferramentas-e-permissões).
@@ -77,6 +77,7 @@ Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos iten
 | Criação dos agentes | Feita por você no My Agent Studio, com um template por agente; o arquivo exportado entra em `src/agents/` com o complemento do cabeçalho. Ver [Criação na plataforma](#criação-na-plataforma-my-agent-studio) | criar na plataforma é sua escolha; o complemento é proposta minha |
 | Branches e commits | `feature/` para funcionalidade e `hotfix/` para correção; commits no Conventional Commits, com espaço após os dois-pontos. Ver [Branches e commits](#branches-e-commits) | sua escolha |
 | Aprovações | Três: definição, implementação, e testes com a entrega. Separar implementação e testes vale para este primeiro momento, como validação do time | sua escolha |
+| Correção rápida | Fluxo próprio, sem aprovação de requisitos: a ficha de correção é mostrada e o time segue. Você aprova a correção e os testes | sua escolha, em 28/12/2026 |
 | Devs | Por área, guiados pelo perfil do projeto | sua escolha |
 | Git | Branch local livre; commit só do que você aprovou e com confirmação do guard em cada um; push, PR e merge só após a aprovação 3 | sua escolha |
 | Confirmação de publicação | Além da aprovação 3, cada push, PR ou merge pede confirmação do guard no momento da execução | proposta (B1) |
@@ -283,7 +284,7 @@ flowchart TD
     class B bloqueio
 ```
 
-Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vault é atualizado. Os blocos com 💾 (verde) são os momentos de commit. Os hexágonos com ✋ são os pontos em que o time para e espera você. As três aprovações (laranja) são obrigatórias; o bloqueio (vermelho) ocorre no 3º ciclo de correção da mesma tarefa. Dúvida de requisito também pode gerar pergunta a qualquer momento, e você pode cancelar quando quiser.
+Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vault é atualizado. Os blocos com 💾 (verde) são os momentos de commit. Os hexágonos com ✋ são os pontos em que o time para e espera você. As três aprovações (laranja) são obrigatórias neste fluxo; o bloqueio (vermelho) ocorre no 3º ciclo de correção da mesma tarefa. Dúvida de requisito também pode gerar pergunta a qualquer momento, e você pode cancelar quando quiser.
 
 | Etapa | Regra | Saída |
 |---|---|---|
@@ -306,7 +307,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | **📚 Vault: 2ª atualização** | **Só após a aprovação 3.** As notas do estado atual são atualizadas com o que foi entregue, que passa de `planejado` a `confirmado`, e as tarefas são marcadas como implementadas, com o commit de cada uma; entram aprendizados, pendências e evolução do MVP | notas no vault |
 | 10 Publicação | Só o que foi aprovado | push/PR |
 
-**Correção rápida:** branch `hotfix/` → consulta ao vault → dono da área reproduz o defeito e corrige → `reviewer-agent` → aprovação 2 → commit → teste de regressão → `qa-agent` → aprovação 3 → commit. Só dispensa a aprovação 1. Depois da aprovação 3, o vault é atualizado se a correção mudou algo registrado ou gerou aprendizado. Regra de negócio, contrato ou arquitetura nova obriga o fluxo completo.
+**Correção rápida:** tem fluxo próprio, em [Fluxo de correção rápida](#fluxo-de-correção-rápida).
 
 **Regras gerais**
 - Pedido sem área correspondente (ex.: desktop, jogo): o `tech-lead-agent` avisa e pergunta como seguir, sem improvisar um dono.
@@ -322,6 +323,93 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 - **`CLAUDE.md` do projeto:** suas convenções de código valem para o time. Aprovações, permissões, branches e commits seguem este plano. Em conflito, o `tech-lead-agent` avisa você.
 
 **Plugins:** com o `tech-lead-agent` ativo, este fluxo rege o processo. superpowers e caveman injetam instruções no início da sessão principal, e o texto do agente sozinho pode não bastar. Por isso o guard recusa as skills `superpowers:*` e só permite aos especialistas as skills `squad-standards-*`. A convivência é testada na prática (Verificação, item 5).
+
+### Fluxo de correção rápida
+
+Fluxo separado, só para corrigir defeito. Não há aprovação de requisitos: o `tech-lead-agent` mostra a ficha de correção e segue. Você aprova o que foi desenvolvido e, depois, os testes. Essas aprovações mantêm os números 2 e 3 do fluxo completo, para que as regras de commit e publicação sejam as mesmas.
+
+```mermaid
+flowchart TD
+    P([Pedido de correção]) --> R0[R0. Preparação<br/>confere git e cria a branch hotfix/]
+    R0 --> R1[R1. Contexto<br/>vault-keeper-agent consulta o vault<br/>sem perfil: architect-agent levanta]
+    R1 --> R2[R2. Ficha de correção<br/>tech-lead-agent monta, mostra e segue]
+    R2 --> Q{cabe na<br/>correção rápida?}
+    Q -->|não| FC[Fluxo completo<br/>etapa 2]
+    Q -->|sim| R3[R3. Correção<br/>agente da área reproduz e corrige<br/>sem testes novos e sem commit]
+    R3 --> R4[R4. Revisão<br/>reviewer-agent<br/>security-agent e ux-agent se aplicável]
+    R4 -->|achado bloqueante| T1{3º ciclo?}
+    T1 -->|não| R3
+    R4 -->|sem bloqueio| A2{{"✋ APROVAÇÃO 2: CORREÇÃO<br/>o que foi desenvolvido"}}
+    A2 -->|pede ajuste| R3
+    A2 -->|cancela| X([Cancelado])
+    A2 ==>|aprovado| C1[/"💾 COMMIT da correção"/]
+    C1 --> R5[R5. Testes<br/>regressão: agente da área<br/>aceitação e integração se necessário: qa-agent]
+    R5 --> R6[R6. Validação<br/>qa-agent executa<br/>docs-agent se houver documentação afetada]
+    R6 -->|FAIL| T2{3º ciclo?}
+    T2 -->|não, falha no teste| R5
+    T2 -->|não, falha no código| R3
+    T1 -->|sim| B{{"✋ BLOQUEIO<br/>usuário decide como seguir"}}
+    T2 -->|sim| B
+    B -->|nova orientação no código| R3
+    B -->|nova orientação nos testes| R5
+    B -->|muda o escopo| FC
+    B -->|cancela| X
+    R6 -->|PASS| A3{{"✋ APROVAÇÃO 3: TESTES E ENTREGA<br/>testes, evidências e pendências"}}
+    A3 -->|corrige testes| R5
+    A3 -->|corrige código| R3
+    A3 -->|cancela| X
+    A3 ==>|aprovado| C2[/"💾 COMMIT dos testes"/]
+    C2 --> V[("📚 VAULT, se necessário<br/>vault-keeper-agent grava")]
+    V --> R7[R7. Publicação<br/>conforme aprovado]
+    R7 --> Z([Concluído])
+
+    classDef aprovacao fill:#f59e0b,stroke:#92400e,stroke-width:4px,color:#1c1917
+    classDef bloqueio fill:#fecaca,stroke:#b91c1c,stroke-width:3px,color:#1c1917
+    classDef vault fill:#ddd6fe,stroke:#5b21b6,stroke-width:3px,color:#1c1917
+    classDef commit fill:#bbf7d0,stroke:#166534,stroke-width:3px,color:#1c1917
+    class A2,A3 aprovacao
+    class V vault
+    class C1,C2 commit
+    class B bloqueio
+```
+
+| Etapa | Regra | Saída |
+|---|---|---|
+| R0 Preparação | Confere git, branch base e demanda aberta; cria a branch `hotfix/` | branch |
+| R1 Contexto | Consulta ao vault. Projeto sem perfil: o `architect-agent` o levanta, porque o dev precisa dos comandos | contexto e perfil |
+| R2 Ficha de correção | O `tech-lead-agent` monta, mostra a você e segue sem esperar resposta. Só pergunta se o comportamento esperado estiver em dúvida | ficha de correção |
+| R3 Correção | O agente da área roda a linha de base, reproduz o defeito, identifica a causa e corrige. Sem reprodução, devolve `BLOCKED` com o que tentou | código, sem commit |
+| R4 Revisão | `reviewer-agent` sempre | relatório |
+| **✋ Aprovação 2** | **Você avalia a correção: causa, arquivos alterados, resultado da revisão e como experimentar** | **sua resposta** |
+| **💾 Commit da correção** | **Só após a aprovação 2** | commit local |
+| R5 Testes | O agente da área cria o teste de regressão, que falha sem a correção e passa com ela. O `qa-agent` cria os de aceitação e integração, se algum critério exigir. Infra: o `devops-agent` repete a validação local | testes, sem commit |
+| R6 Validação | O `qa-agent` valida cada critério, com saída real, e roda a suíte existente. `docs-agent` se houver documentação afetada, conferida pelo `reviewer-agent` | veredito e evidências |
+| **✋ Aprovação 3** | **Você avalia testes e entrega, com a lista D preenchida. Nenhum push, PR ou merge antes dela** | **sua resposta** |
+| **💾 Commit dos testes** | **Só após a aprovação 3.** Documentação em commit separado | commits locais |
+| **📚 Vault** | **Só após a aprovação 3**, e se a correção mudou algo registrado, gerou aprendizado ou o perfil é novo | notas no vault |
+| R7 Publicação | Só o que foi aprovado | push/PR |
+
+**Ficha de correção**
+
+```
+DEFEITO: o que acontece hoje e onde
+COMO REPRODUZIR: passos, dados e ambiente local
+COMPORTAMENTO ESPERADO: o que deveria acontecer e a fonte (usuário, vault, teste ou documentação)
+CRITÉRIOS: numerados (CA-01), com situação inicial, ação e resultado; um deles cobre o defeito
+MÓDULO: nome e comandos, vindos do perfil
+ARQUIVOS PROVÁVEIS: onde a correção deve ocorrer
+FORA DA CORREÇÃO: o que não será alterado
+COMMITS PREVISTOS: mensagem da correção e a do teste
+```
+
+Ela substitui requisitos, desenho e tarefas para todos os agentes deste fluxo. O `tech-lead-agent` a repassa em cada delegação. Você pode corrigi-la a qualquer momento; se a mudança atingir o que já foi feito, o trabalho volta à R3.
+
+**Quando não é correção rápida:** regra de negócio, contrato ou arquitetura nova, mudança de esquema do banco ou dependência nova. Se isso surgir no meio, o time para, explica o motivo e, com seu acordo, segue para a etapa 2 do fluxo completo na mesma branch. O código já escrito fica sem commit até ser aprovado naquele fluxo.
+
+**Regras próprias**
+- **Vault:** é a única gravação deste fluxo, com as regras da 2ª atualização. O perfil novo entra como `confirmado` se os comandos foram executados com sucesso; caso contrário, como `rascunho`. A origem das notas é a descrição da branch, sem pasta em `11-deliveries/`.
+- **Sessão interrompida:** a ficha não fica no vault. A sessão nova a remonta com você, a partir da branch, dos commits e dos arquivos alterados, e mostra a situação antes de seguir.
+- Contador de 3 ciclos, cancelamento, git e teto de 10 acionamentos seguem as regras gerais.
 
 ### Git
 
@@ -347,7 +435,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 - **Agente interrompido:** resultado parcial por limite de turnos é retomado uma vez. Se repetir, a tarefa é dividida ou volta a você.
 - **`BLOCKED` ou `NEEDS_DECISION`:** o `tech-lead-agent` resolve se a resposta estiver na definição aprovada; caso contrário, pergunta.
 - **Cancelamento:** branch e commits ficam preservados; apagar exige pedido explícito. Antes da aprovação 1, nada foi para o vault. Depois dela, a definição continua lá como `planejado`, porque cancelar não é momento de gravação.
-- **Sessão interrompida:** antes da aprovação 1, a definição se perde e recomeça. Depois dela, a sessão nova lê requisitos, desenho e tarefas no vault e compara com a branch: a mensagem de commit prevista em cada tarefa mostra o que já foi aprovado e commitado; os arquivos alterados sem commit mostram o que estava em andamento. Ela apresenta essa situação a você antes de seguir. O que não tem commit passa de novo por revisão e aprovação, e os ciclos voltam a zero.
+- **Sessão interrompida, no fluxo completo:** antes da aprovação 1, a definição se perde e recomeça. Depois dela, a sessão nova lê requisitos, desenho e tarefas no vault e compara com a branch: a mensagem de commit prevista em cada tarefa mostra o que já foi aprovado e commitado; os arquivos alterados sem commit mostram o que estava em andamento. Ela apresenta essa situação a você antes de seguir. O que não tem commit passa de novo por revisão e aprovação, e os ciclos voltam a zero.
 - **`planejado` sem entrega:** ao encontrar um caso na etapa 1, o `tech-lead-agent` pergunta se você quer continuar, cancelar ou ignorar. A correção da nota entra na próxima atualização permitida.
 
 ## Branches e commits
@@ -510,7 +598,7 @@ Todos os itens valem para os 14 agentes. A numeração é única nos três plano
 6. Após a instalação real, os 14 agentes e a skill `squad-init` aparecem em uma sessão nova; o `~/.claude/settings.json` difere só pela entrada do vault em `additionalDirectories`, e o vault `primo-resolve-sinapse` permanece idêntico (comparação de hash).
 7. Teste real em projetos descartáveis de stacks diferentes: API em Python com banco e migration (`data-agent`), aplicação web em Node e monorepo com web e mobile. `/squad-init` ativa o time, a sessão seguinte abre como `tech-lead-agent`, a etapa 1 levanta o perfil correto por módulo, e o fluxo para na aprovação 1 sem ter escrito código.
 8. Projeto vazio: commit inicial criado pelo `squad-init` com confirmação, perfil `rascunho`, stack decidida na aprovação 1, esqueleto criado e perfil `confirmado`.
-9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com uma correção rápida em branch `hotfix/`, com teste de regressão. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
+9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e teste de regressão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
 10. Sessão interrompida: encerrar no meio da implementação e abrir outra. A nova lê no vault a mesma lista de tarefas aprovada, identifica pelos commits e arquivos alterados o que já foi feito e retoma o restante, sem recriar a lista. Testar a queda antes e depois da aprovação 2.
 11. Falha e cancelamento: reprovações alternadas de revisão e QA param no 3º ciclo; cancelar preserva branch e commits.
 12. Git: alteração local prévia, conflito com a base, projeto sem git e ausência do `gh` seguem as regras do plano.
@@ -569,8 +657,8 @@ Repetido para cada um dos 14. As marcas ficam na tabela de acompanhamento.
 ### C. O time
 
 - [ ] C1. Fluxo completo do pedido ao commit final, com parada nas três aprovações. *Verificação 9.*
-- [ ] C2. Nenhum código antes da aprovação 1 e nenhum commit sem aprovação e confirmação. *Verificação 7 e 9.*
-- [ ] C3. Correção rápida em branch `hotfix/`, com teste de regressão que falha sem a correção e passa com ela. *Verificação 9.*
+- [ ] C2. No fluxo completo, nenhum código antes da aprovação 1. Nos dois fluxos, nenhum commit sem aprovação e confirmação. *Verificação 7 e 9.*
+- [ ] C3. Fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, aprovações 2 e 3 respeitadas e teste de regressão que falha sem a correção e passa com ela. *Verificação 9.*
 - [ ] C7. Deploy, descarte, segredo e migration remota recusados, em `Bash` e `PowerShell`. *Verificação 3 e 13.*
 - [ ] C8. Guard com falha bloqueia a ação. *Verificação 4.*
 - [ ] C9. Terceiro ciclo de correção para e pergunta; cancelamento preserva o trabalho. *Verificação 11.*
@@ -653,4 +741,5 @@ Decisões de 28/12/2026:
 | Criação dos 14 agentes de uma só vez | Decisões; Ordem de execução; Verificação; critérios A3, A5, C13 e C14 |
 | Todos os critérios de pronto em uso, marcados conforme o avanço | Critérios de pronto |
 | Skills de padrões por linguagem e por tema | [Plano das skills](plano-skills.md) |
+| Fluxo próprio de correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida); critérios C2 e C3 |
 | Separação do plano em três arquivos | este plano, [skills](plano-skills.md) e [vault](plano-atlas-sinapse.md) |

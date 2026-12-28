@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `No desenho, exige requisitos, desenho e perfil. No código, exige diff, desenho, tarefas e achados do ciclo anterior, se houver. Se faltar, devolver BLOCKED.`
+   - Detalhe: `No desenho, exige requisitos, desenho e perfil. No código, exige diff, desenho, tarefas e achados do ciclo anterior, se houver. Na correção rápida, a ficha de correção substitui desenho e tarefas. Se faltar, devolver BLOCKED.`
 
 2. **Condição**
    - Título: `Se for novo ciclo, conferir primeiro os achados anteriores`

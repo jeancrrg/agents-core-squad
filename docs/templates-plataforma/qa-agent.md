@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Exige critérios numerados, implementação aprovada e com commit, comandos do módulo e linha de base. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Exige critérios numerados, implementação aprovada e com commit, comandos do módulo e linha de base. Na correção rápida, os critérios vêm da ficha de correção. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Associar cada critério a uma forma de verificação`

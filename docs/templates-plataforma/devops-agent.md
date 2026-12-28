@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Tarefa nova ou correção da infra. Exige tarefa com arquivos e critérios, trecho do desenho e comandos do módulo. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Tarefa nova ou correção da infra. Exige tarefa com arquivos e critérios, trecho do desenho e comandos do módulo. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Ler a infra e o pipeline existentes`

@@ -4,14 +4,14 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** ainda não criar os agentes. Há 5 lacunas bloqueantes em aberto.
+- **Veredito:** ainda não criar os agentes. Há 4 lacunas bloqueantes em aberto.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
 
 ## Painel
 
 | Grupo | Total | Resolvidos |
 |---|---|---|
-| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 3 |
+| [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 4 |
 | [Importantes](#importantes) (L09 a L18 e L26) | 11 | 3 |
 | [Menores](#menores) (L19 a L25) | 7 | 1 |
 | [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 3 |
@@ -43,7 +43,7 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 | [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; aceitas em P12, com validação na implementação |
 | [Fichas](fichas-nucleo.md) dos 7 agentes complementares | escritas e aprovadas em 28/12/2026 (F2) |
 | [Templates da plataforma](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
-| 14 modelos de nota do vault | só as seções, no plano; nenhum arquivo |
+| 14 modelos de nota do vault | seções no plano do vault, com o conteúdo completo só do `profile-template.md`; nenhum arquivo criado |
 | `guard.mjs`, `install.mjs`, `validate.mjs`, testes e skill `squad-init` | não existem; previstos na ordem de execução |
 | Vault `atlas-sinapse` | não existe; previsto na ordem de execução |
 | Agentes em `src/agents/` | não existem |
@@ -57,11 +57,11 @@ Precisam de decisão antes de criar qualquer agente.
 
 ### L01. Correção rápida trava pelas próprias regras
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** a correção rápida dispensa requisitos, desenho e tarefas aprovadas. Porém, o `qa-agent` exige critérios numerados, o `backend-agent` exige tarefa aprovada e trecho do desenho, e o `reviewer-agent` exige requisitos, desenho e tarefas. Pela regra comum 2, entrada faltando gera `BLOCKED`. Também não há caminho para projeto sem perfil no vault.
 - **Proposta:** o `tech-lead-agent` monta uma ficha de correção com defeito, comportamento esperado, critérios numerados, arquivos e módulo. Os três agentes a aceitam no lugar das entradas do fluxo completo. Sem perfil no vault, o `architect-agent` o levanta antes da correção, e definimos quando ele é gravado.
-- **Onde atualizar:** plano (Fluxo); fichas 1, 4, 5, 6 e 8 a 10; templates `tech-lead-agent`, `backend-agent`, `reviewer-agent`, `qa-agent` e dos demais devs.
-- **Decisão:** _pendente_
+- **Onde atualizar:** plano (Fluxo); regras comuns das fichas e fichas 1, 3, 5, 6 e 7; plano do vault; todos os templates, menos `product-agent` e `architect-agent`.
+- **Decisão:** proposta aceita em 28/12/2026, com fluxo próprio. A meta "zero código antes da aprovação 1", aceita em P1, passa a valer só no fluxo completo. A ficha de correção é mostrada e o time segue, sem aprovação de requisitos; você aprova a correção (aprovação 2) e os testes (aprovação 3). O perfil novo é gravado após a aprovação 3. Detalhes no plano, em [Fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-rápida).
 
 ### L02. Boa parte do conteúdo do vault não tem autor
 
@@ -122,7 +122,7 @@ Precisam de decisão antes de criar qualquer agente.
   - arquivo compartilhado com um único dono por rodada;
   - verificação completa só depois que os agentes em paralelo terminam;
   - dependência nova que surge na implementação.
-- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 7 dos 12 permitidos.
+- **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 8 dos 12 permitidos.
 - **Onde atualizar:** template `tech-lead-agent`; ficha 1.
 - **Depende de:** é melhor fechar por último, porque várias outras decisões entram neste template.
 - **Decisão:** _pendente_
@@ -264,6 +264,31 @@ Precisam de decisão antes de iniciar a criação.
 
 **Decisão junto com F1:** não separar a criação em duas fases. Os 14 agentes são criados de uma só vez.
 
+### Fichas alteradas depois da aprovação
+
+Mudanças feitas por decisões posteriores a F2, apresentadas a você em cada ponto. Você pode pedir ajuste em qualquer uma.
+
+| Ficha | O que mudou | Origem |
+|---|---|---|
+| Regras comuns | uso das skills de padrões; ficha de correção no lugar de requisitos, desenho e tarefas | L26 e L01 |
+| 1. `tech-lead-agent` | indicação das skills, pacote de gravação e passos da correção rápida | L26, L02 e L01 |
+| 2. `product-agent` e 3. `architect-agent` | passos do mapeamento inicial; na 3, também o perfil na correção rápida | L03 e L01 |
+| 5. `reviewer-agent` | comparação com as skills de padrões; atuação na correção rápida | L26 e L01 |
+| 6. `qa-agent` | atuação na correção rápida | L01 |
+| 7. `vault-keeper-agent` | conferência do pacote e limite da 1ª atualização; consulta na correção rápida | L02, L04 e L01 |
+
+### Detalhes sem confirmação expressa
+
+Regras acrescentadas ao aplicar suas decisões e já apresentadas a você. Valem como estão escritas até você pedir mudança.
+
+| Detalhe | Origem |
+|---|---|
+| Em projeto existente, "código novo" é arquivo novo; alteração em arquivo que já existe segue o padrão dele | L26 |
+| Desvio de skill de padrões é achado `IMPORTANTE`, que não bloqueia sozinho | L26 |
+| A skill de tema define a regra; a de linguagem diz como aplicá-la | L26 |
+| A correção rápida mantém duas aprovações separadas: correção (2) e testes (3) | L01 |
+| Mudança de esquema do banco ou dependência nova tira o caso da correção rápida | L01 |
+
 ## Premissas técnicas
 
 ### Conferidas na documentação do Claude Code
@@ -296,7 +321,7 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 
 1. L25: commit inicial, para as correções terem histórico.
 2. L02, L04 e L03: conteúdo e momentos do vault. Concluídos.
-3. L01, L05, L06 e L07: regras do fluxo.
+3. L05, L06 e L07: regras do fluxo. L01 concluído.
 4. L09 a L18 e os pontos menores restantes. Definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
 5. L08: fechar o template do `tech-lead-agent` com todas as decisões.
 6. Concluir F3 e F5, com as decisões anteriores já aplicadas às fichas, modelos e templates.
@@ -322,3 +347,5 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L02 resolvido: o `tech-lead-agent` envia um pacote de gravação completo, e só o `vault-keeper-agent` lê e escreve no vault |
 | 28/12/2026 | L04 resolvido: na aprovação 1 o vault recebe só o que é da demanda; o estado atual muda só após a aprovação 3 |
 | 28/12/2026 | L03 resolvido: `product-agent` e `architect-agent` ganham o modo de mapeamento inicial, só com leitura |
+| 28/12/2026 | L01 resolvido: fluxo próprio de correção rápida, com ficha de correção e sem aprovação de requisitos |
+| 28/12/2026 | Conferência dos registros: decisões, situações e painel corretos; incluídas as fichas alteradas depois da aprovação e os detalhes sem confirmação expressa |

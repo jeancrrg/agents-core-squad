@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Para definição, exige requisitos e perfil. Para conferência, exige telas aprovadas, arquivos alterados e achados do ciclo anterior, se houver. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Para definição, exige requisitos e perfil. Para conferência, exige telas aprovadas, arquivos alterados e achados do ciclo anterior, se houver. Na correção rápida, a ficha de correção substitui as telas. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Ler telas, componentes e textos existentes`

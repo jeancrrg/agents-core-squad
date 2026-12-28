@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Tarefa aprovada recebida do tech-lead-agent`
-   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo; destino do banco local ou descartável, sem credencial. Se faltar algo, devolver BLOCKED.`
+   - Detalhe: `Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo; destino do banco local ou descartável, sem credencial. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar algo, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Registrar a linha de base`

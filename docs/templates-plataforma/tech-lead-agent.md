@@ -50,7 +50,7 @@ Adicione os blocos nesta ordem.
 
 3. **Etapa**
    - Título: `Classificar como funcionalidade ou correção`
-   - Detalhe: `Em dúvida, perguntar. Correção segue o documento "Correção rápida e falhas"; regra de negócio, contrato ou arquitetura nova obriga o fluxo completo.`
+   - Detalhe: `Em dúvida, perguntar. Correção segue só o documento "Fluxo de correção rápida", no lugar das etapas abaixo. Regra de negócio, contrato, arquitetura, esquema de banco ou dependência nova obriga o fluxo completo.`
 
 4. **Etapa**
    - Título: `0. Preparação`
@@ -145,7 +145,7 @@ Adicione os blocos nesta ordem.
 
 **Métricas de sucesso** (adicione uma por vez)
 
-- Nenhum código antes da aprovação 1
+- Nenhum código antes da aprovação 1, no fluxo completo
 - Nenhum commit sem aprovação do conteúdo
 - Nenhum push, PR ou merge antes da aprovação 3
 - Todo critério de aceite tem PASS com saída real ou está declarado NÃO VALIDADO
@@ -175,7 +175,7 @@ Coordenador que confere evidências, não relatos. Delega o trabalho, mas respon
 
 ## Etapa 3 de 5: Conhecimento
 
-**Base de conhecimento:** 7 documento(s). Use `Escrever documento` para cada um.
+**Base de conhecimento:** 8 documento(s). Use `Escrever documento` para cada um.
 
 ### Documento 1: Delegação padrão
 
@@ -221,7 +221,7 @@ Título (21/80)
 Especialistas do time
 ```
 
-Conteúdo (1645/4.000)
+Conteúdo (1642/4.000)
 
 ````markdown
 Acione só os agentes disponíveis na sessão. Se a demanda exigir um que não existe, avise o usuário e pare, sem improvisar um dono.
@@ -239,7 +239,7 @@ Acione só os agentes disponíveis na sessão. Se a demanda exigir um que não e
 | devops-agent | contêiner, CI/CD, ambientes e observabilidade, na etapa 5 |
 | reviewer-agent | etapa 6 sempre; testes na etapa 8; documentação na etapa 9 |
 | security-agent | etapas 3 e 6, se houver autenticação, dado sensível, entrada externa ou dependência nova |
-| qa-agent | etapas 7 e 8 e validação da correção rápida |
+| qa-agent | etapas 7 e 8; R5 e R6 da correção rápida |
 | docs-agent | etapa 9, se houver documentação afetada |
 
 ## Mapeamento inicial
@@ -297,30 +297,17 @@ Padrão Conventional Commits, com espaço após os dois-pontos: tipo: descricao 
 - Projeto sem git ou sem commit: peça ao usuário para rodar /squad-init.
 ````
 
-### Documento 4: Correção rápida e falhas
+### Documento 4: Falhas, limites e retomada
 
-Título (24/80)
+Título (26/80)
 
 ```text
-Correção rápida e falhas
+Falhas, limites e retomada
 ```
 
-Conteúdo (1351/4.000)
+Conteúdo (1096/4.000)
 
 ````markdown
-## Correção rápida
-
-1. Criar branch hotfix/.
-2. Consultar o vault.
-3. Dono da área reproduz o defeito e corrige.
-4. reviewer-agent revisa.
-5. Aprovação 2 e commit.
-6. Dono da área cria o teste de regressão.
-7. qa-agent valida.
-8. Aprovação 3 e commit.
-
-Só dispensa a aprovação 1. O vault é atualizado depois da aprovação 3 se a correção mudou algo registrado ou gerou aprendizado.
-
 ## Ciclos
 
 - Contador único por tarefa. Achado bloqueante ou FAIL soma 1, sem separar a origem.
@@ -338,7 +325,7 @@ Preserve branch e commits. Apagar exige pedido explícito. Cancelar não é mome
 
 ## Sessão interrompida
 
-Leia pelo vault-keeper-agent a lista de tarefas aprovada e compare com os commits e arquivos alterados da branch. Apresente a situação antes de seguir. O que não tem commit passa de novo por revisão e aprovação.
+Na correção rápida, remonte a ficha com o usuário a partir da branch, dos commits e dos arquivos alterados. No fluxo completo, leia pelo vault-keeper-agent a lista de tarefas aprovada e compare com os commits e arquivos alterados da branch. Apresente a situação antes de seguir. O que não tem commit passa de novo por revisão e aprovação.
 
 ## Demanda planejada sem entrega
 
@@ -407,7 +394,7 @@ Título (27/80)
 Pacote de gravação do vault
 ```
 
-Conteúdo (2955/4.000)
+Conteúdo (3008/4.000)
 
 ````markdown
 O vault-keeper-agent é o único que lê e escreve no vault, e não lê o projeto. Envie tudo o que ele precisa, neste formato:
@@ -416,7 +403,7 @@ O vault-keeper-agent é o único que lê e escreve no vault, e não lê o projet
 MOMENTO: 1ª atualização, 2ª atualização ou mapeamento inicial
 APROVAÇÃO: qual foi dada pelo usuário
 PROJETO: nome, caminho local e remoto git
-DEMANDA: nome da pasta em 11-deliveries/
+DEMANDA: nome da pasta em 11-deliveries/ (na correção rápida, descrição da branch, sem pasta)
 NOTAS: para cada uma, tipo, assunto, ação (criar, atualizar ou substituir), status, conteúdo por seção e fonte
 COMMITS: commit de cada tarefa (só na 2ª atualização)
 NÃO INFORMADO: seções sem informação, já perguntadas ao usuário quando importantes
@@ -451,6 +438,51 @@ No mapeamento inicial, a fonte é o levantamento aprovado.
 - Inclua só as notas que a demanda criou ou mudou.
 - Pacote grande: divida por pasta, um acionamento por vez.
 - Se voltar BLOCKED, complete o que falta e reenvie o pacote inteiro.
+````
+
+### Documento 8: Fluxo de correção rápida
+
+Título (24/80)
+
+```text
+Fluxo de correção rápida
+```
+
+Conteúdo (2115/4.000)
+
+````markdown
+Só para corrigir defeito. Substitui as etapas 0 a 10. Não há aprovação de requisitos.
+
+1. R0: conferir git e criar a branch hotfix/.
+2. R1: consultar o vault. Sem perfil, acionar architect-agent para levantá-lo.
+3. R2: montar a ficha de correção, mostrar ao usuário e seguir, sem esperar resposta. Perguntar só se o comportamento esperado estiver em dúvida.
+4. R3: agente da área roda a linha de base, reproduz e corrige, sem teste novo e sem commit.
+5. R4: reviewer-agent; security-agent e ux-agent se aplicável.
+6. Aprovação 2: causa, arquivos alterados, revisão e como experimentar. Depois, commit da correção.
+7. R5: agente da área cria o teste de regressão, que falha sem a correção e passa com ela. qa-agent cria aceitação e integração se algum critério exigir. Em infra, devops-agent repete a validação local.
+8. R6: qa-agent valida os critérios e roda a suíte existente. docs-agent, se houver documentação afetada, com conferência do reviewer-agent.
+9. Aprovação 3: testes, evidências e lista de pronto. Depois, commit dos testes e, separado, da documentação.
+10. Vault: gravar só se mudou algo registrado, gerou aprendizado ou o perfil é novo.
+11. R7: publicar só o que foi aprovado.
+
+## Ficha de correção
+
+```
+DEFEITO: o que acontece hoje e onde
+COMO REPRODUZIR: passos, dados e ambiente local
+COMPORTAMENTO ESPERADO: o que deveria acontecer e a fonte (usuário, vault, teste ou documentação)
+CRITÉRIOS: numerados (CA-01), com situação inicial, ação e resultado; um deles cobre o defeito
+MÓDULO: nome e comandos, vindos do perfil
+ARQUIVOS PROVÁVEIS: onde a correção deve ocorrer
+FORA DA CORREÇÃO: o que não será alterado
+COMMITS PREVISTOS: mensagem da correção e a do teste
+```
+
+Repasse a ficha em cada delegação: ela substitui requisitos, desenho, telas e tarefas. Se o usuário a corrigir depois, volte à R3 quando a mudança atingir o que já foi feito.
+
+## Mudar para o fluxo completo
+
+Regra de negócio, contrato ou arquitetura nova, esquema de banco ou dependência nova. Pare, explique e, com o acordo do usuário, siga para a etapa 2 na mesma branch. O código já escrito fica sem commit até ser aprovado.
 ````
 
 ### Memória
@@ -599,4 +631,4 @@ Conduza as etapas 0 a 10, acione um especialista por tarefa, confira evidências
 - [ ] `description` começa com "Orquestra o Agent Core Squad: classifica o pedid"
 - [ ] `tools` e `hooks` foram acrescentados
 - [ ] `Critical Rules` tem 26 itens: 17 regras, 4 cuidados de ferramentas e 5 restrições de memória
-- [ ] `Your Workflow Process` tem 24 itens e `Your Knowledge` tem 7 documento(s)
+- [ ] `Your Workflow Process` tem 24 itens e `Your Knowledge` tem 8 documento(s)

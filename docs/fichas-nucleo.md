@@ -81,6 +81,10 @@ HISTÓRICO: ciclo atual e achados anteriores, se houver
 
 O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
+**Ficha de correção**
+
+No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-rápida), a ficha de correção montada pelo `tech-lead-agent` substitui requisitos, desenho, telas e tarefas nas entradas obrigatórias de todos os especialistas. A falta desses documentos não gera `BLOCKED`; a falta da ficha, sim.
+
 ## 1. `tech-lead-agent`
 
 **Missão:** levar cada pedido do início à entrega, acionando o agente certo e parando onde a decisão é sua.
@@ -104,6 +108,15 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 9. Conduz testes, validação e documentação; pede a aprovação 3 com a lista de pronto preenchida.
 10. Faz os commits dos testes, monta o pacote com o que foi entregue, conferido no diff, aciona a 2ª gravação no vault e publica só o que foi aprovado.
 
+**Passos na correção rápida**
+1. Cria a branch `hotfix/` e aciona a consulta ao vault. Sem perfil, aciona o `architect-agent` para levantá-lo.
+2. Monta a ficha de correção, mostra a você e segue. Só pergunta se o comportamento esperado estiver em dúvida.
+3. Delega a correção ao agente da área e aciona a revisão.
+4. Pede a aprovação 2 e faz o commit da correção.
+5. Aciona o teste de regressão e a validação do `qa-agent`; pede a aprovação 3 com a lista de pronto preenchida.
+6. Faz o commit dos testes, aciona a gravação no vault se necessária e publica só o que foi aprovado.
+7. Se o caso exigir o fluxo completo, para, explica e pede seu acordo.
+
 **Saída:** mensagens a você, com conclusão primeiro, evidências, pendências e a pergunta de aprovação.
 
 **Limites**
@@ -113,7 +126,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 - Não faz deploy, não descarta trabalho e não resolve conflito sem você.
 - Não improvisa dono para área sem agente.
 
-**Pronto quando:** as três aprovações foram dadas, a lista D do plano está preenchida com evidência, os commits estão na branch e o vault foi atualizado.
+**Pronto quando:** as três aprovações foram dadas (na correção rápida, a 2 e a 3), a lista D do plano está preenchida com evidência, os commits estão na branch e o vault foi atualizado, quando necessário.
 
 ## 2. `product-agent`
 
@@ -153,7 +166,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Missão:** definir a solução mais simples que atende aos requisitos e respeita o projeto.
 
-**Quando é acionado:** etapa 1, se o projeto não tem perfil; etapa 3; mudança de contrato ou arquitetura; mapeamento inicial, na parte técnica.
+**Quando é acionado:** etapa 1 ou R1, se o projeto não tem perfil; etapa 3; mudança de contrato ou arquitetura; mapeamento inicial, na parte técnica.
 
 **Entradas obrigatórias**
 - Para o perfil: acesso de leitura ao projeto.
@@ -221,7 +234,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Missão:** encontrar defeitos antes de você avaliar a entrega.
 
-**Quando é acionado:** etapa 6, sempre; etapa 8, para revisar os testes; etapa 9, para conferir a documentação.
+**Quando é acionado:** etapa 6 e R4, sempre; etapa 8, para revisar os testes; etapa 9, para conferir a documentação.
 
 **Entradas obrigatórias**
 - Diff ou lista de arquivos alterados.
@@ -250,7 +263,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Missão:** provar, com execução real, se cada critério de aceite passa.
 
-**Quando é acionado:** etapas 7 e 8 e validação da correção rápida.
+**Quando é acionado:** etapas 7 e 8; R5 e R6 da correção rápida.
 
 **Entradas obrigatórias**
 - Critérios de aceite numerados.
@@ -279,7 +292,7 @@ O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
 
 **Missão:** encontrar e registrar o conhecimento dos projetos. É o único agente que lê e grava no vault.
 
-**Quando é acionado:** consulta na etapa 1; gravação após a aprovação 1, após a aprovação 3 e após a aprovação do mapeamento inicial.
+**Quando é acionado:** consulta na etapa 1 ou R1; gravação após a aprovação 1, após a aprovação 3 e após a aprovação do mapeamento inicial.
 
 **Entradas obrigatórias**
 - Para consulta: nome, caminho local e remoto git do projeto, mais o tema da demanda.

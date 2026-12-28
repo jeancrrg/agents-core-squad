@@ -42,7 +42,7 @@ Adicione os blocos nesta ordem.
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Exige requisitos, resumo do que foi entregue e arquivos alterados. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Exige requisitos, resumo do que foi entregue e arquivos alterados. Na correção rápida, a ficha de correção substitui os requisitos. Se faltar, devolver BLOCKED.`
 
 2. **Etapa**
    - Título: `Localizar a documentação afetada`
