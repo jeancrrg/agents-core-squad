@@ -49,6 +49,13 @@ describe('validateSkill', () => {
     test('accepts technology in a standards skill', () => assert.deepEqual(validateSkill('squad-standards-java', skill('squad-standards-java')), []));
     test('refuses a vault mention', () => assert.notDeepEqual(validateSkill('squad-standards-java', skill('squad-standards-java', ' Veja o vault.')), []));
     test('refuses a different name', () => assert.notDeepEqual(validateSkill('squad-standards-java', skill('squad-standards-api')), []));
+    const starter = (extra) => `---\nname: squad-init\ndescription: Liga o time.\n${extra}---\n\nPassos.\n`;
+    test('accepts squad-init started only by the user', () => assert.deepEqual(validateSkill('squad-init', starter('disable-model-invocation: true\n')), []));
+    test('refuses squad-init that the model could start', () => assert.notDeepEqual(validateSkill('squad-init', starter('')), []));
+    test('refuses a standards skill that the agents cannot open', () => {
+        const blocked = skill('squad-standards-java').replace('---\n\n', 'disable-model-invocation: true\n---\n\n');
+        assert.notDeepEqual(validateSkill('squad-standards-java', blocked), []);
+    });
     test('refuses a skill outside the plan pattern', () => assert.notDeepEqual(validateSkill('other', skill('other')), []));
 });
 

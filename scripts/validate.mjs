@@ -65,6 +65,9 @@ export function validateSkill(folder, source) {
     if (folder !== 'squad-init' && !/^squad-standards-[a-z0-9-]+$/.test(folder)) errors.push(`${folder}: nome de skill fora do padrão.`);
     if (!description) errors.push(`${folder}: description ausente.`);
     if (folder !== 'squad-init' && !description.startsWith('Use somente quando indicada na delegação do tech-lead-agent')) errors.push(`${folder}: description fora do padrão.`);
+    const startsOnlyByUser = header.fields['disable-model-invocation'] === 'true';
+    if (folder === 'squad-init' && !startsOnlyByUser) errors.push(`${folder}: falta disable-model-invocation: true.`);
+    if (folder !== 'squad-init' && startsOnlyByUser) errors.push(`${folder}: disable-model-invocation impede os agentes de abrir a skill.`);
     if (/\bvault\b|sinapse/i.test(source)) errors.push(`${folder}: skill não pode citar o vault.`);
     return errors;
 }
