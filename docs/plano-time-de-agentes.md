@@ -96,6 +96,7 @@ Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos iten
 | Ordem de criação | Os 14 agentes são criados de uma só vez, em uma única etapa | sua escolha, em 28/12/2026; substitui a criação em duas fases |
 | Áreas de desenvolvimento | Backend, frontend, mobile e dados; sem agente para CLI, desktop, biblioteca, jogo ou ML | sua escolha |
 | Nomes e textos | Identificadores em inglês, conteúdo em pt-BR | proposta: igual aos seus times atuais |
+| Idioma do código | Guard, scripts e testes com nomes de arquivos e código todos em inglês. Ver [Arquivos a criar](#arquivos-a-criar-em-agents-core-squad) | sua escolha, em 28/12/2026 |
 
 ### Itens aceitos
 
@@ -156,7 +157,7 @@ Saída padrão de todo agente acionado pelo `tech-lead-agent`: `STATUS: DONE | B
 - A definição dele contém o fluxo inteiro. Ela substitui o prompt padrão do Claude Code nas sessões do projeto, e o `CLAUDE.md` continua sendo lido.
 - Pergunta simples é respondida direto, sem abrir fluxo.
 - Primeira vez no projeto: rodar `/squad-init`, sempre em sessão sem o time, e abrir nova sessão. Para desativar, remover a linha `agent` do `.claude/settings.local.json`. Para uso avulso: `claude --agent tech-lead-agent`.
-- **Modo de permissão:** o time é usado no modo `auto`. As três aprovações não mudam, e a confirmação do guard em commit, push, PR e merge precisa valer nesse modo, o que ainda será provado na Verificação 5. `bypassPermissions` não é suportado até prova em contrário.
+- **Modo de permissão:** o time é usado no modo `auto`. As três aprovações não mudam, e a confirmação do guard vale nesse modo, como provado com commit e push em T5. Ela também valeu em `bypassPermissions` (T4), mas esse modo não é recomendado, porque dispensa as demais permissões do Claude Code. O modo `auto` não pode ser definido na configuração do projeto: use `claude --permission-mode auto` ou a sua configuração pessoal.
 
 ## Ferramentas e permissões
 
@@ -234,7 +235,7 @@ Vale para `architect-agent`, `reviewer-agent` e `security-agent`. O que não est
 
 - O hook usa `onFailure: "block"`: se o script sumir, quebrar ou estourar o tempo, a ação é bloqueada em vez de liberada. O campo exige Claude Code 2.1.295 ou mais novo; esta máquina tem o 2.1.358. O `install.mjs` confere a versão e para se for menor.
 - Agente sem o campo `tools` herda todas as ferramentas. Por isso, arquivo exportado da plataforma sem o complemento é recusado pelo `validate.mjs`.
-- O agente é identificado pelo campo `agent_type` da entrada do hook. Entrada sem agente reconhecido é recusada.
+- O agente é identificado só pelo campo `agent_type` da entrada do hook, nunca pela definição que declarou o hook. Nas ações de um especialista, o hook do `tech-lead-agent` também dispara (T3): o guard roda duas vezes, e as duas precisam dar a mesma decisão. Entrada sem agente reconhecido é recusada.
 - As regras cobrem `Read`, `Grep`, `Glob`, `Write`, `Edit`, `NotebookEdit`, `Skill`, `Bash` e `PowerShell`.
 - **Limite:** em comandos de shell a análise é do texto do comando. Script em arquivo, alias ou comando montado em tempo de execução pode passar. É proteção por melhor esforço, não isolamento. Por isso o `tech-lead-agent` compara o diff com os arquivos previstos na tarefa antes de cada commit.
 - **Fora do guard:** `qa-agent` alterando código de produção e dev criando teste novo antes da aprovação 2 não são recusados, porque o guard não sabe quais arquivos são de teste em cada projeto. O `tech-lead-agent` confere esses casos no diff, antes das aprovações 2 e 3 e de qualquer commit.
@@ -638,6 +639,14 @@ scripts/install.mjs  scripts/validate.mjs
 tests/*.test.mjs                      node:test, sem dependências
 ```
 
+**Idioma do código:** tudo em inglês no guard, nos scripts e nos testes deste repositório, inclusive em arquivos auxiliares e de teste descartável.
+
+| Em inglês | Em português |
+|---|---|
+| nomes de pastas e arquivos, como `guard.mjs` e `analyze-log.mjs` | mensagens que você lê na tela, como o motivo de uma recusa ou confirmação do guard |
+| variáveis, funções, constantes e comentários | documentos em `docs/`, README e texto dos agentes |
+| nomes dos testes, campos e valores de log, opções de linha de comando | |
+
 - **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/` (`squad-init` e `squad-standards-*`) e `~/.claude/squad/` (modelos e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, no lugar de `{{VAULT_PATH}}`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
 - **`guard.mjs`**: hook `PreToolUse` declarado no frontmatter de cada agente, com `onFailure: "block"`. Aplica a tabela de [Ferramentas e permissões](#ferramentas-e-permissões).
 - **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes, hook com `onFailure: "block"`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` ou `{{VAULT_PATH}}` no arquivo instalado, presença de `{{VAULT_PATH}}` no `vault-keeper-agent` de `src/agents/` e em nenhum outro, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
@@ -673,11 +682,11 @@ O grupo só indica em que time da plataforma o agente entra e onde fica a ficha 
 
 Todos os itens valem para os 14 agentes. A numeração é única nos três planos: os itens 16 a 18 e 20 estão no [plano do vault](plano-atlas-sinapse.md#verificação), e o 19, no [plano das skills](plano-skills.md#verificação). O item 5 é executado antes da criação deles; os demais, depois.
 
-1. `node --test` e `node scripts/validate.mjs` passam.
+1. `node --test` e `node scripts/validate.mjs` passam. Nomes de arquivos e código do guard, dos scripts e dos testes estão em inglês, conferidos na revisão.
 2. Instalador em pasta temporária: instalar, reinstalar sem mudança, preservar arquivo editado, desinstalar sem tocar no resto.
-3. Guard: cada linha da tabela de permissões com caso permitido e bloqueado, em `Bash` e `PowerShell`, com caminhos Windows e POSIX. Inclui: `echo > arquivo` e comando encadeado por agente de leitura; escrita fora do projeto por caminho absoluto, `..` e link; busca em pasta com `.env` recusada com o motivo, e a mesma busca aceita com a exclusão.
+3. Guard: a mesma entrada dá a mesma decisão, seja o hook declarado pelo especialista ou pelo `tech-lead-agent`; migration de especialista sem destino visível mostra uma confirmação só, mesmo com o guard rodando duas vezes. Cada linha da tabela de permissões com caso permitido e bloqueado, em `Bash` e `PowerShell`, com caminhos Windows e POSIX. Inclui: `echo > arquivo` e comando encadeado por agente de leitura; escrita fora do projeto por caminho absoluto, `..` e link; busca em pasta com `.env` recusada com o motivo, e a mesma busca aceita com a exclusão.
 4. Guard em falha: script ausente, erro interno e tempo esgotado bloqueiam a ação.
-5. Teste prático das premissas, com dois agentes mínimos: `AskUserQuestion` disponível no `tech-lead-agent` e ausente no especialista; limite da lista de agentes em `tools`; hook do frontmatter identificando o agente certo, com o time ativado pela chave `agent` do `.claude/settings.local.json`; commit e push em modo `auto`, o modo de uso do time, pedindo confirmação, o push contra um remoto local descartável; a mesma confirmação em `bypassPermissions`, para saber se o modo pode ser suportado; superpowers e caveman ativos sem abrir fluxo paralelo nem alterar o estilo dos documentos. A documentação oficial confirma as peças, mas descreve a lista de agentes e a identificação no hook com `claude --agent`; a ativação pela chave `agent` precisa de prova prática. Os dois agentes mínimos saem da plataforma com o complemento, para provar também que os campos extras do cabeçalho (`emoji`, `vibe`) não atrapalham. Se o hook não receber o nome do agente, cada definição passa o próprio nome como argumento do guard. Também confere se o especialista abre uma skill `squad-standards-*` indicada na delegação.
+5. Teste prático das premissas, com dois agentes mínimos: `AskUserQuestion` disponível no `tech-lead-agent` e ausente no especialista; limite da lista de agentes em `tools`; hook do frontmatter identificando o agente certo, com o time ativado pela chave `agent` do `.claude/settings.local.json`; commit e push em modo `auto`, o modo de uso do time, pedindo confirmação, o push contra um remoto local descartável; a mesma confirmação em `bypassPermissions`, para saber se o modo pode ser suportado; superpowers e caveman ativos sem abrir fluxo paralelo nem alterar o estilo dos documentos. A documentação oficial confirma as peças, mas descreve a lista de agentes e a identificação no hook com `claude --agent`; a ativação pela chave `agent` precisa de prova prática. Os dois agentes mínimos saem da plataforma com o complemento, para provar também que os campos extras do cabeçalho (`emoji`, `vibe`) não atrapalham. Também confere se o especialista abre uma skill `squad-standards-*` indicada na delegação. **Executado em 28/12/2026**, com resultado em T1 a T7 da [auditoria](auditoria.md#premissas-a-testar). Os agentes foram escritos à mão, com `emoji` e `vibe`; falta conferir um arquivo exportado da plataforma, no primeiro agente criado.
 6. Após a instalação real, os 14 agentes e a skill `squad-init` aparecem em uma sessão nova; o `~/.claude/settings.json` difere só pela entrada do vault em `additionalDirectories`, e o vault `primo-resolve-sinapse` permanece idêntico (comparação de hash).
 7. Teste real em projetos descartáveis de stacks diferentes: API em Python com banco e migration (`data-agent`), aplicação web em Node e monorepo com web e mobile. `/squad-init` ativa o time, a sessão seguinte abre como `tech-lead-agent`, a etapa 1 levanta o perfil correto por módulo, e o fluxo para na aprovação 1 sem ter escrito código.
 8. Projeto vazio: commit inicial criado pelo `squad-init` com confirmação, perfil `rascunho`, stack decidida na aprovação 1, esqueleto criado e perfil `confirmado`. Rodado com o time ativo, o `squad-init` para sem alterar nada.
@@ -702,7 +711,7 @@ O time só é considerado pronto com todos os itens marcados, nos três planos. 
 ### A. Antes de criar os agentes
 
 - [x] A1. Itens P1 a P15 de [Itens aceitos](#itens-aceitos) decididos. *28/12/2026: aceitos por você, com ressalvas em P11 a P14.*
-- [ ] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *Propostas aceitas; o teste T5 da [auditoria](auditoria.md) ainda pode mudar a resposta 4.*
+- [x] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *28/12/2026: propostas aceitas, pontos L01 a L26 decididos e T1 a T7 testados, na [auditoria](auditoria.md).*
 - [x] A3. As fichas dos 14 agentes aprovadas. *28/12/2026: núcleo aceito em P12 e complementares em F2. Ficha alterada por lacuna da auditoria é reapresentada a você.*
 - [x] A5. Os templates da plataforma dos 14 agentes aprovados. *28/12/2026: aceitos em P15 e aprovados em F5. Template alterado por ponto da auditoria é reapresentado a você.*
 
@@ -862,6 +871,7 @@ Decisões de 28/12/2026:
 | Cenários e repetições de B4 a B7 (L23) | [Critérios de pronto](#critérios-de-pronto), bloco B |
 | Situação das tarefas (L24) | [Plano do vault](plano-atlas-sinapse.md#modelos-de-nota) |
 | Shell dos agentes de leitura, escrita só no projeto e busca sem segredos (L13) | [Ferramentas e permissões](#ferramentas-e-permissões); Verificação 3 |
+| Código do guard, dos scripts e dos testes em inglês | [Arquivos a criar](#arquivos-a-criar-em-agents-core-squad); Verificação 1 |
 | Modo de permissão `auto` (L15) | [Orquestração](#orquestração); Verificação 5 |
 | Publicação após a aprovação 3 (L17) | [Publicação](#publicação); Verificação 12 |
 | Início e fim da demanda (L16) | [Início e fim da demanda](#início-e-fim-da-demanda); Verificação 12 |

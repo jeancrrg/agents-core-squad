@@ -4,7 +4,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** ainda não criar os agentes. Todos os pontos L01 a L26 têm decisão; faltam os testes T1 a T7.
+- **Veredito:** os 14 agentes podem ser criados. Todos os pontos L01 a L26 têm decisão, F1 a F5 estão aprovados e T1 a T7 têm resultado registrado.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
 
 ## Painel
@@ -15,7 +15,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 | [Importantes](#importantes) (L09 a L18 e L26) | 11 | 11 |
 | [Menores](#menores) (L19 a L25) | 7 | 7 |
 | [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 5 |
-| [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 0 |
+| [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 7 |
 
 ## Como usar este arquivo
 
@@ -300,7 +300,7 @@ Regras acrescentadas ao aplicar suas decisões e já apresentadas a você. Valem
 | Lista de comandos permitidos aos agentes de leitura | L13 |
 | `Glob` continua permitido em pasta com segredo, porque mostra só nomes | L13 |
 | Busca com exclusão explícita dos arquivos de segredo é aceita | L13 |
-| `bypassPermissions` não é suportado até T4 provar o contrário | L15 |
+| T4 passou, mas o modo de uso do time continua `auto`; `bypassPermissions` não é recomendado, porque dispensa as demais permissões do Claude Code | L15 e T4 |
 | O PR vai para a branch base do perfil quando ela não se chama `master` | L17 |
 | Correção em demanda com PR ainda aberto atualiza o mesmo PR, sem abrir outro | L17 |
 | A publicação com push e PR para a `master` vale também na correção rápida (R7) | L17 |
@@ -323,17 +323,19 @@ Consulta de 28/12/2026. É leitura da documentação, não teste prático.
 
 ### Premissas a testar
 
+Testadas em 28/12/2026, em projeto descartável, com agentes mínimos e o Claude Code 2.1.358. O resultado vem do log do guard, do estado do git e do que você conferiu na tela.
+
 Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descartável.
 
 | # | Premissa | Se falhar | Situação | Resultado |
 |---|---|---|---|---|
-| T1 | O guard recebe o nome do agente com o time ativado pela chave `agent` | cada agente passa o próprio nome como argumento do guard | `ABERTO` | _pendente_ |
-| T2 | A lista `Agent(...)` limita os acionamentos na ativação pela chave `agent` | o guard passa a conferir o agente acionado | `ABERTO` | _pendente_ |
-| T3 | O hook do `tech-lead-agent` não dispara nas ações dos especialistas | a alternativa de T1 deixa de funcionar, e a identificação precisa ser redesenhada | `ABERTO` | _pendente_ |
-| T4 | A confirmação pedida pelo guard vale em `bypassPermissions` | declarar o modo não suportado | `ABERTO` | _pendente_ |
-| T5 | A confirmação pedida pelo guard vale no modo `auto` | trocar a confirmação por recusa ou por outro mecanismo | `ABERTO` | _pendente_ |
-| T6 | superpowers e caveman não abrem fluxo paralelo nem mudam o estilo dos documentos | desativar os plugins nos projetos com o time | `ABERTO` | _pendente_ |
-| T7 | Um especialista consegue abrir uma skill `squad-standards-*` indicada na delegação, e o guard recusa as demais | o especialista lê o arquivo da skill com `Read`, em caminho liberado | `ABERTO` | _pendente_ |
+| T1 | O guard recebe o nome do agente com o time ativado pela chave `agent` | cada agente passa o próprio nome como argumento do guard | `RESOLVIDO` | Passou. O guard recebeu o nome certo na sessão principal e nos especialistas |
+| T2 | A lista `Agent(...)` limita os acionamentos na ativação pela chave `agent` | o guard passa a conferir o agente acionado | `RESOLVIDO` | Passou. O acionamento foi barrado, e o mesmo agente funcionou no teste de controle |
+| T3 | O hook do `tech-lead-agent` não dispara nas ações dos especialistas | a alternativa de T1 deixa de funcionar, e a identificação precisa ser redesenhada | `RESOLVIDO` | **Falhou, sem mudar o desenho.** O hook do `tech-lead-agent` disparou nas 8 ações do especialista, sempre com o nome do especialista. A alternativa de T1 fica descartada, e não é necessária, porque T1 passou. O guard decide só pelo `agent_type` |
+| T4 | A confirmação pedida pelo guard vale em `bypassPermissions` | declarar o modo não suportado | `RESOLVIDO` | Passou. O guard pediu confirmação no commit e no push, e o push recusado não chegou ao remoto |
+| T5 | A confirmação pedida pelo guard vale no modo `auto` | trocar a confirmação por recusa ou por outro mecanismo | `RESOLVIDO` | Passou. O guard pediu confirmação no commit e no push, e o push recusado não chegou ao remoto |
+| T6 | superpowers e caveman não abrem fluxo paralelo nem mudam o estilo dos documentos | desativar os plugins nos projetos com o time | `RESOLVIDO` | Passou. Nenhuma tentativa de abrir skill do superpowers, e o documento saiu em português normal |
+| T7 | Um especialista consegue abrir uma skill `squad-standards-*` indicada na delegação, e o guard recusa as demais | o especialista lê o arquivo da skill com `Read`, em caminho liberado | `RESOLVIDO` | Passou. A skill de padrões abriu, e a outra foi recusada |
 
 ## Ordem sugerida
 
@@ -343,7 +345,7 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 4. L09 a L24: concluídos. Falta definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
 5. L08: regras da implementação no template do `tech-lead-agent`. Concluído; os pontos restantes o atualizam quando forem decididos.
 6. F3 e F5: aprovação dos modelos de nota e dos templates. Concluídos; se um ponto restante os alterar, só a mudança é reapresentada.
-7. T1 a T7: teste das premissas. O resultado ainda pode mudar o desenho do guard.
+7. T1 a T7: teste das premissas. Concluído; só T3 falhou, sem mudar o desenho do guard.
 8. Criação dos 14 agentes na plataforma, de uma só vez.
 
 **Pronto para criar os agentes quando:** L01 a L18 e L26 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T7 tiverem resultado registrado.
@@ -381,3 +383,5 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L15 resolvido: o time é usado no modo `auto`; `bypassPermissions` não suportado até prova em contrário |
 | 28/12/2026 | L13 resolvido: lista de comandos para agentes de leitura, escrita só dentro do projeto e recusa de busca que alcance segredo; todos os pontos importantes com decisão |
 | 28/12/2026 | L19 a L21, L23 e L24 resolvidos e L22 com risco aceito; todos os pontos L01 a L26 com decisão. Templates alterados depois de F5: `vault-keeper-agent` (L19), `tech-lead-agent` (L20) e os 6 agentes com web além do `security-agent` (L21) |
+| 28/12/2026 | T1 a T7 testados: seis passaram; T3 falhou, e o guard passa a decidir só pelo `agent_type`. Critério A2 marcado no plano; os 14 agentes podem ser criados |
+| 28/12/2026 | Reforçado no plano, a pedido seu: nomes de arquivos e código do guard, dos scripts e dos testes todos em inglês |
