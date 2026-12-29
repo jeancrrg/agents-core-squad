@@ -1,0 +1,900 @@
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const LEAD = 'tech-lead-agent';
+const KEEPER = 'vault-keeper-agent';
+const DOCS = 'docs-agent';
+const NON_WRITERS = new Set(['product-agent', 'architect-agent', 'ux-agent', 'reviewer-agent', 'security-agent']);
+const READ_ONLY_SHELL = new Set(['architect-agent', 'reviewer-agent', 'security-agent']);
+const WITHOUT_SKILLS = new Set(['product-agent', KEEPER]);
+const AGENTS = new Set([LEAD, KEEPER, DOCS, ...NON_WRITERS, 'backend-agent', 'frontend-agent', 'mobile-agent',
+    'data-agent', 'devops-agent', 'qa-agent']);
+const SEARCH_BUDGET_MS = 8000;
+const IS_WINDOWS = process.platform === 'win32';
+
+class Verdict extends Error {
+    constructor(decision, reason) { super(reason); this.decision = decision; }
+}
+const deny = (reason) => { throw new Verdict('deny', reason); };
+
+const fold = (path) => (IS_WINDOWS ? path.toLowerCase() : path);
+const unify = (text) => text.replace(/\\/g, '/').toLowerCase();
+
+function expandVariables(text) {
+    const lookup = (name, original) => {
+        if (/^(home|userprofile)$/i.test(name)) return homedir();
+        const key = Object.keys(process.env).find((item) => item.toLowerCase() === name.toLowerCase());
+        return key ? process.env[key] : original;
+    };
+    return text
+        .replace(/^~(?=$|[\\/])/, () => homedir())
+        .replace(/\$env:(\w+)|\$\{env:(\w+)\}/gi, (all, a, b) => lookup(a ?? b, all))
+        .replace(/\$\{(\w+)\}|\$(\w+)/g, (all, a, b) => lookup(a ?? b, all))
+        .replace(/%(\w+)%/g, (all, name) => lookup(name, all));
+}
+
+function realPath(path, cwd) {
+    let text = expandVariables(String(path)).replace(/^\\\\\?\\/, '');
+    if (IS_WINDOWS) text = text.replace(/^\/([A-Za-z])(?=\/|$)/, (_, drive) => `${drive}:/`);
+    let current = resolve(cwd, text);
+    const missing = [];
+    for (;;) {
+        try { return join(realpathSync.native(current), ...missing); } catch { }
+        const parent = dirname(current);
+        if (parent === current) return join(current, ...missing);
+        missing.unshift(basename(current));
+        current = parent;
+    }
+}
+function isInside(path, root) {
+    const rel = relative(fold(root), fold(path));
+    return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
+function isSecret(path) {
+    const name = basename(path.replace(/\\/g, '/')).toLowerCase();
+    if (name === '.env.example') return false;
+    return name.startsWith('.env')
+        || /^id_(rsa|dsa|ecdsa|ed25519)$/.test(name)
+        || /\.(pem|key|p12|pfx|ppk|jks|keystore)$/.test(name)
+        || /^(\.?credentials(\.json)?|\.git-credentials|[._]netrc|\.pgpass|\.pypirc)$/.test(name)
+        || /^service-account.*\.json$/.test(name);
+}
+
+function globToRegex(glob) {
+    let out = '';
+    for (let i = 0; i < glob.length; i += 1) {
+        const char = glob[i];
+        if (glob.startsWith('**/', i)) { out += '(?:.*/)?'; i += 2; }
+        else if (glob.startsWith('**', i)) { out += '.*'; i += 1; }
+        else if (char === '*') out += '[^/]*';
+        else if (char === '?') out += '[^/]';
+        else if (char === '[' && glob.indexOf(']', i + 2) !== -1) {
+            const end = glob.indexOf(']', i + 2);
+            out += `[${glob.slice(i + 1, end).replace(/^!/, '^').replace(/\\/g, '\\\\')}]`;
+            i = end;
+        } else if (char === '{') out += '(?:';
+        else if (char === '}') out += ')';
+        else if (char === ',' && out.lastIndexOf('(?:') > out.lastIndexOf(')')) out += '|';
+        else out += char.replace(/[.+^$()|[\]\\]/g, '\\$&');
+    }
+    return new RegExp(`^${out}$`, 'i');
+}
+function splitGlobs(text) {
+    const parts = [];
+    let depth = 0;
+    let current = '';
+    for (const char of text ?? '') {
+        if (char === '{') depth += 1;
+        if (char === '}') depth -= 1;
+        if (depth === 0 && /[\s,]/.test(char)) { parts.push(current); current = ''; } else current += char;
+    }
+    return [...parts, current].filter(Boolean);
+}
+function makeFilter(globs) {
+    const rules = globs.map((glob) => {
+        const negative = glob.startsWith('!');
+        let body = glob.slice(negative ? 1 : 0).replace(/^\.?\//, '');
+        if (!body.includes('/')) body = `**/${body}`;
+        return { negative, regex: globToRegex(body), directory: globToRegex(body.replace(/\/\*\*$/, '').replace(/\/$/, '')) };
+    });
+    const hasPositive = rules.some((rule) => !rule.negative);
+    return {
+        file(rel) {
+            const last = rules.filter((rule) => rule.regex.test(rel)).pop();
+            return last ? !last.negative : !hasPositive;
+        },
+        skipDirectory: (rel) => !hasPositive && rules.some((rule) => rule.negative && rule.directory.test(rel)),
+    };
+}
+
+function findSecret(root, filter, acceptName = () => true) {
+    const deadline = Date.now() + SEARCH_BUDGET_MS;
+    const pending = [''];
+    while (pending.length) {
+        if (Date.now() > deadline) deny('A pasta é grande demais para conferir se há segredo. Refaça a busca em uma pasta menor ou exclua pastas de dependências.');
+        const rel = pending.pop();
+        let entries;
+        try { entries = readdirSync(join(root, rel), { withFileTypes: true }); } catch { continue; }
+        for (const entry of entries) {
+            const child = rel ? `${rel}/${entry.name}` : entry.name;
+            if (entry.isDirectory()) {
+                if (entry.name !== '.git' && !filter.skipDirectory(child)) pending.push(child);
+            } else if (isSecret(entry.name) && acceptName(entry.name) && filter.file(child)) return child;
+        }
+    }
+    return null;
+}
+
+const SAFE_TYPES = new Set(['js', 'ts', 'py', 'java', 'kotlin', 'swift', 'go', 'rust', 'ruby', 'php', 'cs', 'c', 'cpp', 'css', 'html', 'md', 'markdown', 'sql', 'yaml', 'toml', 'xml', 'dart', 'vue', 'svelte']);
+
+function createContext(input, config, projectDir) {
+    if (!config?.vaultPath) throw new Error('guard config without vaultPath');
+    const cwd = input.cwd || projectDir;
+    const vault = realPath(config.vaultPath, cwd);
+    return {
+        agent: input.agent_type,
+        project: realPath(projectDir, cwd),
+        cwd,
+        vault,
+        vaultTexts: [unify(basename(vault)), unify(vault), unify(config.vaultPath)],
+        asks: [],
+    };
+}
+
+const mentionsVault = (ctx, text) => {
+    const plain = unify(String(text ?? ''));
+    return ctx.vaultTexts.some((item) => plain.includes(item)) || plain.includes(ctx.vaultTexts[1].replace(/^([a-z]):/, '/$1'));
+};
+const refuseVault = () => deny('Só o vault-keeper-agent acessa o vault. Peça a consulta ou a gravação pelo tech-lead-agent.');
+
+function checkVaultReach(ctx, path, recursive) {
+    if (isInside(path, ctx.vault) || (recursive && isInside(ctx.vault, path))) refuseVault();
+}
+function checkSearch(ctx, root, globs, type, acceptName) {
+    checkVaultReach(ctx, root, true);
+    if (isSecret(root)) deny('Este arquivo pode conter segredo e não pode ser lido.');
+    if (type && SAFE_TYPES.has(type)) return;
+    const found = findSecret(root, makeFilter(globs), acceptName);
+    if (found) deny(`A busca alcança um arquivo que pode conter segredo (${found}). Refaça em outra pasta ou tipo de arquivo, ou com exclusão explícita, como glob "!**/.env*".`);
+}
+
+function isDocumentation(rel) {
+    return /\.(mdx?|markdown|rst|adoc|asciidoc)$/i.test(rel)
+        || /(^|\/)(readme|changelog|contributing|license)[^/]*$/i.test(rel)
+        || /(^|\/)(openapi|swagger)[^/]*\.(json|ya?ml)$/i.test(rel)
+        || /(^|\/)docs?\/.*\.(json|ya?ml|txt|html|css|csv|puml|mmd|svg|png|jpe?g)$/i.test(rel);
+}
+
+function checkWrite(ctx, rawPath, text = '') {
+    const path = realPath(rawPath, ctx.cwd);
+    if (isSecret(path) || isSecret(String(rawPath))) deny('Arquivo de segredo não pode ser criado nem alterado pelo time. Use o .env.example.');
+    if (ctx.agent === KEEPER) {
+        if (!isInside(path, ctx.vault)) deny('O vault-keeper-agent só escreve dentro do vault.');
+        if (/(^|[\\/])\.git([\\/]|$)/i.test(relative(ctx.vault, path))) deny('O time não usa git no vault.');
+        return;
+    }
+    if (isInside(path, ctx.vault)) refuseVault();
+    if (NON_WRITERS.has(ctx.agent)) deny(`O ${ctx.agent} não escreve arquivos. Devolva o conteúdo na saída padrão.`);
+    if (!isInside(path, ctx.project)) deny('Escrita fora da pasta do projeto não é permitida.');
+    const rel = relative(ctx.project, path).replace(/\\/g, '/');
+    if (/(^|\/)\.git(\/|$)/i.test(rel)) deny('A pasta .git não pode ser alterada diretamente.');
+    if (/^docs\/(squad|adr)(\/|$)/i.test(rel)) deny('docs/squad/ e docs/adr/ não são criados no projeto.');
+    if (mentionsVault(ctx, text) || mentionsVault(ctx, rel)) deny('Nenhum arquivo do projeto pode citar o vault.');
+    if (ctx.agent === LEAD) {
+        if (!/^(\.claude\/settings\.local\.json|(.*\/)?\.gitignore)$/i.test(rel)) deny('O tech-lead-agent não escreve arquivos do projeto. Delegue ao dono da área.');
+        ctx.asks.push(`Confirma a alteração de ${rel}?`);
+        return;
+    }
+    if (/(^|\/)\.claude(\/|$)/i.test(rel)) deny('Especialista não altera a configuração do Claude Code.');
+    if (ctx.agent === DOCS && !isDocumentation(rel)) deny('O docs-agent só altera a documentação do repositório.');
+}
+
+const globBase = (pattern) => {
+    const parts = String(pattern).replace(/\\/g, '/').split('/');
+    const index = parts.findIndex((part) => /[*?[{]/.test(part));
+    return (index === -1 ? parts : parts.slice(0, index)).join('/') || (String(pattern).startsWith('/') ? '/' : '.');
+};
+
+function checkFileTool(ctx, tool, input) {
+    if (tool === 'Write' || tool === 'Edit' || tool === 'NotebookEdit') {
+        const path = input.file_path ?? input.notebook_path;
+        if (!path) deny('Escrita sem caminho de arquivo.');
+        checkWrite(ctx, path, input.content ?? input.new_string ?? input.new_source);
+        return;
+    }
+    if (tool === 'Read') {
+        if (!input.file_path) deny('Leitura sem caminho de arquivo.');
+        const path = realPath(input.file_path, ctx.cwd);
+        if (isSecret(path) || isSecret(input.file_path)) deny('Arquivo de segredo não pode ser lido pelo time.');
+        if (ctx.agent === KEEPER) { if (!isInside(path, ctx.vault)) deny('O vault-keeper-agent só lê dentro do vault.'); return; }
+        checkVaultReach(ctx, path, false);
+        if (ctx.agent === 'ux-agent' && /\.(png|jpe?g|gif|webp|bmp|ico|tiff?|avif|heic|svg)$/i.test(path)) deny('O ux-agent confere a interface só pelos arquivos, sem abrir imagem.');
+        return;
+    }
+    const root = realPath(input.path ?? '.', ctx.cwd);
+    const scope = tool === 'Glob' ? realPath(globBase(input.pattern ?? ''), root) : root;
+    const climbs = tool === 'Glob' && /(^|[\\/{,])\.\.([\\/]|$)/.test(input.pattern ?? '');
+    if (ctx.agent === KEEPER) {
+        if (!isInside(root, ctx.vault) || !isInside(scope, ctx.vault) || climbs) deny('O vault-keeper-agent só busca dentro do vault.');
+        if (tool === 'Glob') return;
+    }
+    if (tool === 'Glob') { checkVaultReach(ctx, root, true); checkVaultReach(ctx, scope, true); return; }
+    if (ctx.agent === KEEPER) {
+        const found = findSecret(root, makeFilter(splitGlobs(input.glob)));
+        if (found) deny(`A busca alcança um arquivo que pode conter segredo (${found}). Refaça com exclusão explícita.`);
+        return;
+    }
+    checkSearch(ctx, root, splitGlobs(input.glob), input.type);
+}
+
+function checkSkill(ctx, skill = '') {
+    if (ctx.agent === LEAD) {
+        if (/^superpowers(:|$)/i.test(skill)) deny('Com o time ativo, o fluxo do tech-lead-agent rege o processo. Skills superpowers não são usadas.');
+        return;
+    }
+    if (WITHOUT_SKILLS.has(ctx.agent) || !/^squad-standards-[a-z0-9-]+$/.test(skill)) deny('Especialista só abre skill squad-standards-* indicada na delegação.');
+}
+
+const REDIRECT = /^(\d|&|\*)?(>>|>\||>|<<<|<<-?|<)(&(\d|-))?/;
+
+function parseShell(source, shell) {
+    const isPowerShell = shell === 'PowerShell';
+    const segments = [];
+    const nested = [];
+    const heredocs = [];
+    let segment;
+    let word = null;
+    let pendingRedirect = null;
+    const open = (piped) => { segment = { words: [], redirects: [], piped, heredoc: '' }; };
+    const endWord = () => {
+        if (word === null) return;
+        if (pendingRedirect) {
+            if (pendingRedirect.startsWith('<<') && pendingRedirect !== '<<<') heredocs.push({ marker: word, segment });
+            else segment.redirects.push({ operator: pendingRedirect, target: word });
+            pendingRedirect = null;
+        } else segment.words.push(word);
+        word = null;
+    };
+    const endSegment = (piped = false) => {
+        endWord();
+        if (segment.words.length || segment.redirects.length) segments.push(segment);
+        else piped = piped || segment.piped;
+        open(piped);
+    };
+    const add = (text) => { word = (word ?? '') + text; };
+    const takeSubstitution = (start) => {
+        let depth = 0;
+        let quote = null;
+        for (let i = start; i < source.length; i += 1) {
+            const char = source[i];
+            if (quote) { if (char === quote) quote = null; continue; }
+            if (char === '"' || char === "'") quote = char;
+            else if (char === '(') depth += 1;
+            else if (char === ')' && (depth -= 1) === 0) { nested.push(source.slice(start + 1, i)); return i; }
+        }
+        return deny('Comando com parênteses sem fechamento.');
+    };
+    open(false);
+    for (let i = 0; i < source.length; i += 1) {
+        const char = source[i];
+        const next = source[i + 1];
+        if (isPowerShell && char === '@' && (next === '"' || next === "'")) {
+            const end = source.indexOf(`\n${next}@`, i);
+            if (end === -1) deny('Texto @"..."@ sem fechamento.');
+            add(source.slice(source.indexOf('\n', i) + 1, end).replace(/\r$/, ''));
+            i = end + 2;
+        } else if (char === "'") {
+            let end = source.indexOf("'", i + 1);
+            if (end === -1) deny('Comando com aspas sem fechamento.');
+            let text = source.slice(i + 1, end);
+            while (isPowerShell && source[end + 1] === "'") {
+                const more = source.indexOf("'", end + 2);
+                if (more === -1) deny('Comando com aspas sem fechamento.');
+                text += `'${source.slice(end + 2, more)}`;
+                end = more;
+            }
+            add(text);
+            i = end;
+        } else if (char === '"') {
+            add('');
+            for (i += 1; source[i] !== '"'; i += 1) {
+                if (i >= source.length) deny('Comando com aspas sem fechamento.');
+                const inner = source[i];
+                if (inner === (isPowerShell ? '`' : '\\') && (isPowerShell || /["\\$`\n]/.test(source[i + 1] ?? ''))) { i += 1; add(source[i] ?? ''); }
+                else if (inner === '$' && source[i + 1] === '(') { const end = takeSubstitution(i + 1); add('$()'); i = end; }
+                else if (inner === '`') { const end = source.indexOf('`', i + 1); if (end === -1) deny('Substituição sem fechamento.'); nested.push(source.slice(i + 1, end)); add('$()'); i = end; }
+                else add(inner);
+            }
+        } else if (char === (isPowerShell ? '`' : '\\')) {
+            i += source[i + 1] === '\r' ? 2 : 1;
+            if (source[i] !== '\n') add(source[i] ?? '');
+        } else if (!isPowerShell && char === '`') {
+            const end = source.indexOf('`', i + 1);
+            if (end === -1) deny('Substituição sem fechamento.');
+            nested.push(source.slice(i + 1, end));
+            add('$()');
+            i = end;
+        } else if ((char === '$' || (char === '<' || char === '>') && !isPowerShell) && next === '(') {
+            const end = takeSubstitution(i + 1);
+            add('$()');
+            i = end;
+        } else if (char === '#' && word === null) {
+            const end = source.indexOf('\n', i);
+            i = end === -1 ? source.length : end - 1;
+        } else if (char === '\n') {
+            endSegment();
+            while (heredocs.length) {
+                const { marker, segment: owner } = heredocs.shift();
+                const lines = source.slice(i + 1).split('\n');
+                const last = lines.findIndex((line) => line.trim() === marker);
+                const body = lines.slice(0, last === -1 ? lines.length : last).join('\n');
+                owner.heredoc += body;
+                i += body.length + (last === -1 ? 0 : lines[last].length + 1) + (last > 0 ? 1 : 0);
+            }
+        } else if (/\s/.test(char)) endWord();
+        else if ((word === null || /^[\d&*]$/.test(word)) && REDIRECT.test((word ?? '') + source.slice(i)) || char === '>' || char === '<') {
+            const prefix = word !== null && /^[\d&*]$/.test(word) ? word : '';
+            if (prefix) word = null; else endWord();
+            const match = REDIRECT.exec(prefix + source.slice(i));
+            i += match[0].length - prefix.length - 1;
+            if (!match[3]) pendingRedirect = match[2];
+        } else if (char === '&' && next === '>') { endWord(); pendingRedirect = '>'; i += source[i + 2] === '>' ? 2 : 1; }
+        else if (char === ';' || char === '&' || char === '|') {
+            const isPipe = char === '|' && next !== '|';
+            if ((char === '&' || char === '|') && next === char) i += 1;
+            else if (isPipe && next === '&') i += 1;
+            endSegment(isPipe);
+        } else if (char === '(' || char === ')' || ((char === '{' || char === '}') && (isPowerShell || word === null && /[\s;]|^$/.test(next ?? '')))) {
+            segment.grouped = true;
+            const grouped = segment;
+            endSegment();
+            if (!segments.includes(grouped)) segment.grouped = true;
+        } else add(char);
+    }
+    if (pendingRedirect && word === null) deny('Redirecionamento sem destino.');
+    endSegment();
+    return { segments, nested };
+}
+
+const commandName = (word = '') => basename(word.replace(/\\/g, '/')).toLowerCase().replace(/\.(exe|cmd|bat|ps1)$/, '');
+const KEYWORDS = new Set(['do', 'then', 'else', 'elif', 'if', 'while', 'until', '!', 'time', 'command', 'builtin', 'exec', 'nohup', 'sudo', 'winpty', 'env', 'nice', 'try', 'catch', 'finally', '.']);
+const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/;
+
+function stripVariable(words) {
+    const match = /^\$[\w:]+(\+?=)?([\s\S]*)$/.exec(words[0] ?? '');
+    if (!match) return words;
+    if (match[1]) return match[2] ? [match[2], ...words.slice(1)] : words.slice(1);
+    return /^\+?=$/.test(words[1] ?? '') ? words.slice(2) : words;
+}
+
+function stripPrefix(words) {
+    let rest = words;
+    for (;;) {
+        if (!rest.length) return rest;
+        if (KEYWORDS.has(rest[0].toLowerCase()) || ASSIGNMENT.test(rest[0])) {
+            const wasEnv = /^(env|sudo|nice|command|exec)$/i.test(rest[0]);
+            rest = rest.slice(1);
+            while (wasEnv && rest[0]?.startsWith('-')) rest = rest.slice(/^-(u|n|C|g)$/.test(rest[0]) ? 2 : 1);
+        } else if (rest[0].toLowerCase() === 'timeout' && rest.length > 2) {
+            rest = rest.slice(1);
+            while (rest[0]?.startsWith('-')) rest = rest.slice(1);
+            rest = rest.slice(1);
+        } else return rest;
+    }
+}
+
+function readOptions(words, valued = []) {
+    const options = [];
+    const operands = [];
+    for (let i = 0; i < words.length; i += 1) {
+        const current = words[i];
+        if (current === '--') { operands.push(...words.slice(i + 1)); break; }
+        if (current.startsWith('-') && current !== '-') {
+            const equals = current.startsWith('--') ? current.indexOf('=') : -1;
+            const name = equals === -1 ? current : current.slice(0, equals);
+            let value = equals === -1 ? undefined : current.slice(equals + 1);
+            if (value === undefined && valued.includes(name)) { i += 1; value = words[i]; }
+            options.push({ name, value });
+        } else operands.push(current);
+    }
+    return { options, operands };
+}
+
+const GIT_READ = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse', 'check-ignore', 'ls-remote', 'merge-base',
+    'describe', 'cat-file', 'grep', 'shortlog', 'rev-list', 'show-ref', 'for-each-ref', 'ls-tree', 'diff-tree', 'version', 'help', 'reflog', 'whatchanged']);
+const GIT_READ_ONLY_AGENTS = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse']);
+const BRANCH_NAME = /^(feature|hotfix)\/[a-z0-9]+(-[a-z0-9]+)*$/;
+const COMMIT_SUBJECT = /^(feat|fix|chore): \S/;
+
+function allowOptions(options, allowed, action) {
+    for (const { name } of options) if (!allowed.includes(name)) deny(`Opção ${name} não é permitida em ${action}.`);
+}
+function runGit(cwd, ...args) {
+    try { return execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
+}
+
+function checkGit(ctx, words, state) {
+    let index = 1;
+    let cwd = ctx.cwd;
+    const readOnly = READ_ONLY_SHELL.has(ctx.agent);
+    for (; words[index]?.startsWith('-'); index += 1) {
+        const option = words[index];
+        if (option === '--no-pager' || option === '--version') continue;
+        if (option === '-C' && !readOnly) { index += 1; cwd = realPath(words[index] ?? '.', cwd); continue; }
+        if (option === '-c' && !readOnly && /^(core\.quotepath|color\.\w+)=/i.test(words[index + 1] ?? '')) { index += 1; continue; }
+        deny(`Opção global ${option} do git não é permitida.`);
+    }
+    const sub = (words[index] ?? 'help').toLowerCase();
+    const args = words.slice(index + 1);
+    if (isInside(realPath('.', cwd), ctx.vault)) deny('O time não usa git no vault.');
+
+    const listing = sub === 'branch' && (readOnly
+        ? args.length > 0 && ['--show-current', '--list'].includes(args[0]) && args.slice(1).every((arg) => !arg.startsWith('-'))
+        : args.length === 0 || args.includes('--list') || args.every((arg) => /^(-a|-r|-v|-vv|--all|--remotes|--show-current|--verbose)$/.test(arg)) || /^--(no-)?(merged|contains)/.test(args[0]));
+    const remoteRead = !readOnly && sub === 'remote' && (args.length === 0 || /^(-v|--verbose|show|get-url)$/.test(args[0]));
+    const configRead = !readOnly && sub === 'config' && /^(--get|--get-all|--list|-l|get|list)$/.test(args[0] ?? '');
+    if ((readOnly ? GIT_READ_ONLY_AGENTS : GIT_READ).has(sub) || listing || remoteRead || configRead) {
+        if (sub === 'reflog' && /^(expire|delete)$/.test(args[0] ?? '')) deny('Comando de git não permitido.');
+        for (const arg of args) {
+            if (/^--(output|ext-diff|textconv|open-files-in-pager)/.test(arg) || (sub === 'grep' && /^-O/.test(arg))) deny(`Opção ${arg} do git grava ou executa outro programa e não é permitida.`);
+        }
+        if (sub !== 'check-ignore') checkPathWords(ctx, args);
+        return;
+    }
+    if (ctx.agent !== LEAD) deny('Só o tech-lead-agent usa git de escrita. Devolva a alteração sem commit.');
+    if (!isInside(realPath('.', cwd), ctx.project)) deny('Git de escrita só na pasta do projeto.');
+
+    if (sub === 'switch' || sub === 'checkout') {
+        state.branchChanged = true;
+        const flag = sub === 'switch' ? '-c' : '-b';
+        const { options, operands } = readOptions(args, [flag, '--create']);
+        if (args.includes('--')) deny('Este comando descarta alterações locais. O time não descarta trabalho.');
+        allowOptions(options, [flag, ...(sub === 'switch' ? ['--create'] : []), '-q', '--quiet', '--track', '-t', '--no-track'], `git ${sub}`);
+        const created = options.find((option) => option.name === flag || option.name === '--create');
+        if (created) {
+            if (!BRANCH_NAME.test(created.value ?? '')) deny('Nome de branch fora do padrão. Use feature/descricao-em-ingles ou hotfix/descricao-em-ingles.');
+            if (operands.length > 1) deny('Comando de git com argumentos demais.');
+            return;
+        }
+        if (operands.length !== 1) deny('Informe só a branch de destino.');
+        if (sub === 'checkout') {
+            const known = runGit(cwd, 'for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes') ?? '';
+            const target = operands[0];
+            if (!known.split(/\r?\n/).some((ref) => ref === `refs/heads/${target}` || /^refs\/remotes\/[^/]+\//.test(ref) && ref.replace(/^refs\/remotes\/[^/]+\//, '') === target)) {
+                deny('git checkout só é permitido para trocar de branch, porque em arquivo ele descarta alterações.');
+            }
+        }
+        return;
+    }
+    if (sub === 'branch') {
+        if (args.some((arg) => arg.startsWith('-')) || args.length > 2) deny('Alterar ou apagar branch não é permitido.');
+        if (!BRANCH_NAME.test(args[0])) deny('Nome de branch fora do padrão. Use feature/descricao-em-ingles ou hotfix/descricao-em-ingles.');
+        return;
+    }
+    if (sub === 'add') {
+        const { options, operands } = readOptions(args);
+        allowOptions(options, ['-v', '--verbose', '-n', '--dry-run', '-N', '--intent-to-add'], 'git add');
+        if (!operands.length) deny('Liste os arquivos da tarefa no git add.');
+        for (const file of operands) {
+            const path = realPath(file, cwd);
+            let isDirectory = false;
+            try { isDirectory = statSync(path).isDirectory(); } catch { }
+            if (isDirectory || /[*?[]|^:/.test(file)) deny('Liste cada arquivo da tarefa no git add, sem pasta nem curinga.');
+            if (isSecret(path)) deny('Arquivo de segredo não entra em commit.');
+        }
+        return;
+    }
+    if (sub === 'fetch' || sub === 'pull') {
+        const { options, operands } = readOptions(args);
+        allowOptions(options, ['--prune', '-p', '--all', '-q', '--quiet', '-v', '--verbose', '--dry-run', ...(sub === 'pull' ? ['--ff-only'] : [])], `git ${sub}`);
+        if (sub === 'pull' && !options.some((option) => option.name === '--ff-only')) deny('Use git pull --ff-only.');
+        if (operands.some((operand) => /[+]|^[^/]*:(?!\/\/)/.test(operand))) deny('Refspec que altera branch local não é permitido.');
+        return;
+    }
+    if (sub === 'commit') { checkCommit(ctx, args, cwd, state); return; }
+    if (sub === 'push') {
+        const { options, operands } = readOptions(args);
+        allowOptions(options, ['-u', '--set-upstream', '-q', '--quiet', '-v', '--verbose', '--porcelain', '--progress', '--dry-run', '-n'], 'git push');
+        if (operands.slice(1).some((ref) => /^[+:]/.test(ref))) deny('Push forçado ou que apaga branch não é permitido.');
+        ctx.asks.push(`Confirma o push (${words.join(' ')})?`);
+        return;
+    }
+    if (sub === 'merge') { ctx.asks.push(`Confirma o merge (${words.join(' ')})?`); return; }
+    deny(`git ${sub} não é permitido ao time.`);
+}
+
+function checkCommit(ctx, args, cwd, state) {
+    const separated = args.flatMap((arg) => (/^-m[^]/.test(arg) ? ['-m', arg.slice(2)] : [arg]));
+    const { options, operands } = readOptions(separated, ['-m', '--message', '--trailer']);
+    allowOptions(options, ['-m', '--message', '-q', '--quiet', '-v', '--verbose', '-o', '--only', '-i', '--include', '-s', '--signoff', '--trailer'], 'git commit');
+    const messages = options.filter((option) => option.name === '-m' || option.name === '--message').map((option) => option.value ?? '');
+    if (!messages.length) deny('Informe a mensagem do commit com -m.');
+    if (messages.some((message) => message.includes('$('))) deny('A mensagem do commit precisa estar escrita no comando, sem substituição.');
+    const subject = messages[0].split(/\r?\n/)[0];
+    if (!COMMIT_SUBJECT.test(subject)) deny('Mensagem fora do padrão. Use "feat: ...", "fix: ..." ou "chore: ...", com espaço após os dois-pontos.');
+    for (const file of operands) {
+        let isDirectory = false;
+        try { isDirectory = statSync(realPath(file, cwd)).isDirectory(); } catch { }
+        if (isDirectory || /[*?[]|^:/.test(file)) deny('Liste cada arquivo da tarefa no commit.');
+    }
+    if (state.branchChanged) deny('Faça a troca de branch e o commit em comandos separados.');
+    const branch = runGit(cwd, 'symbolic-ref', '--short', 'HEAD');
+    if (!branch || !BRANCH_NAME.test(branch)) deny('Commit só em branch feature/ ou hotfix/.');
+    ctx.asks.push(`Confirma o commit "${subject}" na branch ${branch}?`);
+}
+
+function checkGh(ctx, words) {
+    const { operands } = readOptions(words.slice(1), ['-R', '--repo']);
+    const action = operands.slice(0, 2).join(' ').toLowerCase();
+    if (/^(pr (view|list|diff|checks|status)|(auth|run|repo|issue|release|workflow) (status|view|list)|status|version|help)\b/.test(action) || words[1] === '--version') return;
+    if (ctx.agent !== LEAD) deny('Só o tech-lead-agent publica no repositório remoto.');
+    if (action !== 'pr create' && action !== 'pr merge') deny(`gh ${action} não é permitido ao time.`);
+    if (words.some((word) => /^(--body-file|-F)/.test(word) || word.includes('$('))) deny('O texto do PR precisa estar escrito no comando, com --title e --body.');
+    ctx.asks.push(action === 'pr create' ? 'Confirma a abertura do PR?' : `Confirma o merge do PR (${words.join(' ')})?`);
+}
+
+const RUNNERS = new Set(['npx', 'bunx', 'pnpm', 'yarn', 'npm', 'bun', 'poetry', 'uv', 'uvx', 'pipenv', 'bundle', 'python', 'python3', 'py', 'php', 'docker', 'docker-compose', 'podman', 'corepack']);
+const has = (words, ...values) => values.some((value) => words.includes(value));
+
+function isDeploy(words) {
+    const [first, ...rest] = [commandName(words[0]), ...words.slice(1).map((word) => word.toLowerCase())];
+    const verbs = rest.filter((word) => !word.startsWith('-'));
+    switch (first) {
+        case 'terraform': case 'tofu': case 'terragrunt': return has(verbs, 'apply', 'destroy', 'import', 'taint');
+        case 'pulumi': return has(verbs, 'up', 'update', 'destroy', 'import');
+        case 'kubectl': case 'oc': return verbs.length > 0 && !/^(get|describe|logs|version|explain|diff|top|api-resources|api-versions|kustomize|cluster-info)$/.test(verbs[0])
+            && !(verbs[0] === 'config' && /^(view|get-|current)/.test(verbs[1] ?? '')) && !rest.includes('--dry-run=client');
+        case 'helm': return has(verbs, 'install', 'upgrade', 'uninstall', 'delete', 'rollback', 'push');
+        case 'npm': case 'pnpm': case 'yarn': case 'bun': return has(verbs.slice(0, 2), 'publish', 'unpublish') && verbs[0] !== 'run'
+            || /^(deploy|publish|release)(:|$)/.test((verbs[0] === 'run' || verbs[0] === 'run-script' ? verbs[1] : first === 'npm' ? '' : verbs[0]) ?? '');
+        case 'cargo': case 'poetry': case 'uv': return verbs[0] === 'publish';
+        case 'docker': case 'podman': case 'docker-compose': return verbs[0] === 'push' || (/^(compose|image|manifest)$/.test(verbs[0] ?? '') && verbs[1] === 'push')
+            || (first === 'docker-compose' && has(verbs, 'push')) || (has(verbs, 'build', 'bake') && rest.some((word) => word === '--push' || /type=registry|push=true/.test(word)));
+        case 'mvn': case 'mvnw': return verbs.some((word) => /^(deploy|release:perform|.*:deploy)$/.test(word));
+        case 'gradle': case 'gradlew': return verbs.some((word) => /(^|:)publish/.test(word) && !/tomavenlocal$/.test(word)) || rest.includes('--publishimage');
+        case 'twine': return verbs[0] === 'upload';
+        case 'gem': case 'nuget': return verbs[0] === 'push';
+        case 'dotnet': return verbs[0] === 'nuget' && verbs[1] === 'push';
+        case 'vercel': case 'now': return !/^(dev|build|help|whoami|ls|list|inspect|logs)$/.test(verbs[0] ?? '') && !rest.includes('--version');
+        case 'netlify': case 'firebase': case 'fly': case 'flyctl': case 'serverless': case 'wrangler': case 'cdk': case 'sam': case 'eb': case 'railway': case 'surge': case 'gh-pages':
+            return first === 'surge' || first === 'gh-pages' || has(verbs, 'deploy', 'publish', 'up', 'destroy', 'remove');
+        case 'aws': case 'gcloud': case 'az': return verbs.length > 0 && !verbs.some((word) => /^(describe|list|get|show|help|version)/.test(word));
+        case 'eas': case 'fastlane': case 'ansible-playbook': return !rest.includes('--version');
+        default: return false;
+    }
+}
+
+const SQL_CLIENTS = new Set(['psql', 'mysql', 'mariadb', 'sqlcmd', 'sqlite3', 'mongosh', 'mongo', 'redis-cli', 'sqlplus', 'usql', 'cockroach']);
+const LOADERS = new Set(['pg_restore', 'mysqlimport', 'mongoimport', 'mongorestore', 'bcp', 'dropdb', 'createdb', 'dbmate', 'goose', 'sqitch']);
+const DESTRUCTIVE_SQL = /\b(drop|truncate|delete|update|insert|alter|create|copy|merge|grant|revoke|replace|flushall|flushdb|deletemany|deleteone|updatemany|updateone|insertmany|insertone|remove)\b|\\(i|copy)\b|\.(read|import|restore)\b/i;
+
+function changesDatabase(words, segment) {
+    const name = commandName(words[0]);
+    const args = words.slice(1);
+    const text = args.join(' ');
+    if (SQL_CLIENTS.has(name)) {
+        return DESTRUCTIVE_SQL.test(text) || DESTRUCTIVE_SQL.test(segment.heredoc) || segment.piped || segment.redirects.some(({ operator }) => operator.startsWith('<'))
+            || args.some((arg) => /^(-f|--file|-i)$|^--file=/.test(arg));
+    }
+    if (LOADERS.has(name)) return !/\b(status|version|--help|create|new)\b/.test(text) || name === 'createdb';
+    switch (name) {
+        case 'prisma': return /\bmigrate (dev|deploy|reset|resolve)\b|\bdb (push|seed|execute)\b/.test(text);
+        case 'alembic': return /\b(upgrade|downgrade|stamp)\b/.test(text) && !text.includes('--sql');
+        case 'flyway': return /\b(migrate|clean|undo|repair|baseline)\b/i.test(text);
+        case 'liquibase': return /\b(update|rollback|drop-?all|changelog-?sync)/i.test(text) && !/(update|rollback)-?sql/i.test(text);
+        case 'knex': return /\b(migrate:(latest|up|down|rollback|unlock)|seed:run)\b/.test(text);
+        case 'sequelize': case 'sequelize-cli': return /\bdb:(migrate|seed|drop|create)(?!:status)/.test(text);
+        case 'typeorm': return /\b(migration:(run|revert)|schema:(sync|drop))\b/.test(text);
+        case 'drizzle-kit': return /\b(push|migrate|drop)\b/.test(text);
+        case 'rails': case 'rake': return /\bdb:(?!migrate:status|version)/.test(text);
+        case 'artisan': return /\b(migrate(?!:status)|db:(seed|wipe))/.test(text);
+        case 'manage.py': case 'django-admin': return /^(migrate|flush|loaddata|sqlflush)\b/.test(text);
+        case 'dotnet': return /\bef database (update|drop)\b/.test(text);
+        case 'migrate': return /\b(up|down|goto|drop|force)\b/.test(text);
+        case 'mvn': case 'mvnw': return /\b(flyway:(migrate|clean|undo|repair|baseline)|liquibase:(update|rollback|dropAll))\b/i.test(text);
+        case 'gradle': case 'gradlew': return /\b(flyway(Migrate|Clean|Undo|Repair|Baseline)|update|rollback)\b/.test(text);
+        case 'npm': case 'pnpm': case 'yarn': case 'bun':
+            return /^(run |run-script )?\S*(migrat|seed|db[:-](push|reset|drop|setup|create))/i.test(text) && !/(status|generate|create-migration|migration:create)/i.test(text);
+        default: return false;
+    }
+}
+
+const LOCAL_HOST = /^(localhost|127(\.\d+){3}|\[?::1\]?|host\.docker\.internal)$/i;
+function databaseTarget(allWords) {
+    const hosts = [];
+    let hasLocalFile = false;
+    allWords.forEach((word, index) => {
+        for (const match of word.matchAll(/(?:jdbc:)?(?:postgres(?:ql)?|mysql|mariadb|mongodb|rediss?|sqlserver|mssql|cockroachdb|oracle)(?:\+\w+)?:(?:thin:@)?\/\/([^/\s'"?;]*)/gi)) {
+            const authority = match[1].split('@').pop();
+            for (const host of authority.split(',')) if (host) hosts.push(host.replace(/:\d+$/, ''));
+        }
+        if (/^(jdbc:)?sqlite:|(=)sqlite:/i.test(word)) hasLocalFile = true;
+        const named = /^(?:--?host|-S|\$?(?:env:)?(?:PGHOST|MYSQL_HOST|DB_HOST|DATABASE_HOST|POSTGRES_HOST))=(.+)$/i.exec(word);
+        if (named) hosts.push(named[1]);
+        if (/^(-h|--host|-S)$/.test(word) && allWords[index + 1]) hosts.push(allWords[index + 1].replace(/^tcp:/, '').replace(/[,\\].*$/, ''));
+        const attached = /^-h([A-Za-z0-9.-]{2,})$/.exec(word);
+        if (attached) hosts.push(attached[1]);
+        const inline = /(?:^|\s)host=([^\s'"]+)/.exec(word);
+        if (inline && !named) hosts.push(inline[1]);
+        if (commandName(word) === 'sqlite3') hasLocalFile = true;
+    });
+    if (hosts.some((host) => !LOCAL_HOST.test(host) && /[.:]/.test(host))) return 'remote';
+    if (hosts.some((host) => !LOCAL_HOST.test(host))) return 'unknown';
+    return hosts.length || hasLocalFile ? 'local' : 'unknown';
+}
+
+const READERS = {
+    Bash: new Set(['ls', 'pwd', 'cat', 'head', 'tail', 'wc', 'grep', 'rg']),
+    PowerShell: new Set(['get-childitem', 'get-location', 'get-content', 'select-string', 'test-path', 'measure-object']),
+};
+const DEVICES = /^(\/dev\/(null|stdout|stderr|tty)|nul|\$null)$/i;
+const LISTERS = new Set(['get-childitem', 'gci', 'ls', 'dir', 'find', 'fd', 'tree']);
+const SEARCHERS = new Set(['grep', 'egrep', 'fgrep', 'zgrep', 'rg', 'ag', 'ack', 'findstr', 'select-string', 'sls']);
+const INTERPRETERS = new Set(['node', 'python', 'python3', 'py', 'ruby', 'perl', 'php', 'deno', 'bun']);
+
+function pathCandidates(word) {
+    const items = new Set([word, ...word.split(',')]);
+    for (const item of [...items]) {
+        const equals = item.indexOf('=');
+        if (equals !== -1) items.add(item.slice(equals + 1));
+        const colon = item.lastIndexOf(':');
+        if (colon > 1) items.add(item.slice(colon + 1));
+        if (item.startsWith('@')) items.add(item.slice(1));
+    }
+    return [...items].filter((item) => item && !item.includes('\n') && !/^[a-z][\w+.-]*:\/\//i.test(item));
+}
+
+function checkPathWords(ctx, words, recursive = false) {
+    for (const word of words) {
+        for (const item of pathCandidates(word)) {
+            if (isSecret(item)) deny('O comando abre um arquivo que pode conter segredo.');
+            const wildcard = /[*?[{]/.test(item);
+            const base = realPath(wildcard ? globBase(item) : item, ctx.cwd);
+            checkVaultReach(ctx, base, recursive || (wildcard && base !== ctx.project));
+            if (isSecret(base)) deny('O comando abre um arquivo que pode conter segredo.');
+            if (wildcard) checkWildcard(ctx, item, base);
+        }
+    }
+}
+function checkWildcard(ctx, item, base) {
+    const rest = item.replace(/\\/g, '/').split('/').slice(globBase(item) === '.' && !/^\.\//.test(item) ? 0 : globBase(item).split('/').length);
+    const pattern = rest[0] ?? '';
+    let names;
+    try { names = readdirSync(base); } catch { return; }
+    if (rest.length > 1) return;
+    const regex = globToRegex(pattern);
+    if (names.some((name) => isSecret(name) && regex.test(name) && (!name.startsWith('.') || pattern.startsWith('.')))) deny('O curinga alcança um arquivo que pode conter segredo.');
+}
+
+function isRecursiveDelete(name, args, shell) {
+    if (name === 'rimraf') return true;
+    if (/^(rm|ri|del|erase|rd|rmdir|remove-item)$/.test(name)) {
+        return args.some((arg) => /^\/s$/i.test(arg)
+            || (shell === 'PowerShell' && /^-r(e(c(u(r(s(e)?)?)?)?)?)?(:|$)/i.test(arg))
+            || (name === 'rm' && (/^-[a-z]*r/i.test(arg) || /^--r/.test(arg))));
+    }
+    return name === 'robocopy' && args.some((arg) => /^\/(mir|purge)$/i.test(arg));
+}
+
+function writeTargets(name, args) {
+    const { options, operands } = readOptions(args, ['-t', '--target-directory', '-o', '--output', '-O', '-C', '-d', '-Path', '-LiteralPath', '-FilePath', '-Destination', '-Value', '-OutFile', '-ItemType', '-Encoding', '-Name', '-NewName', '-Filter', '-m', '--mode']);
+    const option = (...names) => options.filter((item) => names.some((candidate) => candidate.toLowerCase() === item.name.toLowerCase())).map((item) => item.value).filter(Boolean);
+    switch (name) {
+        case 'tee': case 'touch': case 'mkdir': case 'md': case 'rm': case 'rmdir': case 'rd': case 'del': case 'erase': case 'ri': case 'unlink': case 'truncate': case 'shred':
+        case 'remove-item': case 'clear-content': case 'clc':
+            return [...operands, ...option('-Path', '-LiteralPath')];
+        case 'mv': case 'move': case 'mi': case 'move-item': case 'ren': case 'rni': case 'rename-item':
+            return [...operands, ...option('-t', '--target-directory', '-Path', '-LiteralPath', '-Destination')];
+        case 'cp': case 'copy': case 'cpi': case 'copy-item': case 'install': case 'ln': case 'rsync': case 'scp': case 'xcopy': case 'robocopy': {
+            const named = option('-t', '--target-directory', '-Destination');
+            if (named.length) return named;
+            return name === 'robocopy' ? operands.slice(1, 2) : operands.slice(-1);
+        }
+        case 'chmod': case 'chown': return operands.slice(1);
+        case 'sed': case 'perl': {
+            if (!args.some((arg) => /^-[a-zA-Z]*i|^--in-place/.test(arg))) return [];
+            return args.some((arg) => /^-[a-z]*e$|^--expression/.test(arg)) ? operands.slice(1) : operands.slice(1);
+        }
+        case 'dd': return args.filter((arg) => arg.startsWith('of=')).map((arg) => arg.slice(3));
+        case 'curl': case 'wget': return option('-o', '--output', '-O', '--output-document');
+        case 'tar': return option('-C');
+        case 'unzip': return option('-d');
+        case 'set-content': case 'sc': case 'add-content': case 'ac': case 'out-file': case 'tee-object': case 'new-item': case 'ni': case 'export-csv': case 'export-clixml':
+            { const named = option('-Path', '-LiteralPath', '-FilePath'); return named.length ? named : operands.slice(0, 1); }
+        case 'invoke-webrequest': case 'iwr': case 'invoke-restmethod': case 'irm': return option('-OutFile');
+        default: return [];
+    }
+}
+
+function checkShellSearch(ctx, name, args, segment, source) {
+    const valued = ['-e', '--regexp', '-f', '--file', '-g', '--glob', '--iglob', '-t', '--type', '-A', '-B', '-C', '-m', '--max-count', '--include', '--exclude', '--exclude-dir',
+        '-Pattern', '-Path', '-LiteralPath', '-Include', '-Exclude', '-Context', '-Encoding'];
+    const { options, operands } = readOptions(args, valued);
+    const values = (...names) => options.filter((item) => names.some((candidate) => candidate.toLowerCase() === item.name.toLowerCase())).map((item) => item.value).filter(Boolean);
+    const patternGiven = values('-e', '--regexp', '-f', '--file', '-Pattern').length > 0;
+    let roots = [...(patternGiven ? operands : operands.slice(1)), ...values('-Path', '-LiteralPath')];
+    const isPowerShellSearch = name === 'select-string' || name === 'sls';
+    const isRecursiveByDefault = /^(rg|ag|ack)$/.test(name);
+    const recursive = isRecursiveByDefault || options.some((item) => /^(-[a-zA-Z]*[rR][a-zA-Z]*|--(dereference-)?recursive)$/.test(item.name)) && /grep$/.test(name) || (name === 'findstr' && args.some((arg) => /^\/s$/i.test(arg)));
+    const globs = [
+        ...values('-g', '--glob', '--iglob'), ...values('--include', '-Include').flatMap(splitGlobs),
+        ...values('--exclude', '-Exclude').flatMap(splitGlobs).map((glob) => `!${glob}`), ...values('--exclude-dir').map((glob) => `!${glob}/**`),
+    ];
+    const attached = args.map((arg) => /^-t(\w+)$/.exec(arg)?.[1]).find(Boolean);
+    const type = /^(rg|ag|ack)$/.test(name) ? values('-t', '--type')[0] ?? attached : undefined;
+
+    if (!roots.length && source) {
+        const listed = readOptions(source.args, ['-name', '-iname', '-type', '-maxdepth', '-mindepth', '-path', '-Path', '-Filter', '-Include', '-Exclude', '-Depth', '-LiteralPath']);
+        const from = (...names) => listed.options.filter((item) => names.some((candidate) => candidate.toLowerCase() === item.name.toLowerCase())).map((item) => item.value).filter(Boolean);
+        roots = [...listed.operands.filter((item) => item !== '!'), ...from('-Path', '-LiteralPath')];
+        globs.push(...from('-name', '-iname', '-Filter', '-Include').flatMap(splitGlobs), ...from('-Exclude').flatMap(splitGlobs).map((glob) => `!${glob}`));
+        for (const root of roots.length ? roots : ['.']) checkSearch(ctx, realPath(root, ctx.cwd), globs);
+        return;
+    }
+    if (!roots.length) {
+        if (recursive && !(segment.piped && !segment.fromXargs)) roots = ['.'];
+        else return;
+    }
+    for (const root of roots) {
+        checkPathWords(ctx, [root], recursive);
+        const path = realPath(root, ctx.cwd);
+        let isDirectory = false;
+        try { isDirectory = statSync(path).isDirectory(); } catch { }
+        if (isDirectory && (recursive || isPowerShellSearch)) checkSearch(ctx, path, globs, type);
+    }
+}
+
+function analyzeSegment(ctx, segment, shell, state) {
+    const { redirects } = segment;
+    const words = stripPrefix(shell === 'PowerShell' ? stripVariable(segment.words) : segment.words);
+    const original = segment.words;
+    const name = commandName(words[0]);
+    const args = words.slice(1);
+    const lower = args.map((arg) => arg.toLowerCase());
+    const again = (command, kind = shell) => analyzeShell(ctx, command, kind, state);
+
+    if (READ_ONLY_SHELL.has(ctx.agent)) {
+        const listed = READERS[shell].has(name) || name === 'git';
+        if (words.length !== original.length || segment.grouped || !listed || segment.words[0]?.includes('/')) deny(`Comando fora da lista permitida ao ${ctx.agent}, que usa o shell só para leitura.`);
+        if (redirects.some(({ operator, target }) => operator.startsWith('>') && !DEVICES.test(target))) deny(`O ${ctx.agent} não grava arquivos.`);
+        if (name === 'rg' && args.some((arg) => /^(--pre|--hostname-bin|--search-zip|-[a-zA-Z]*z)/.test(arg))) deny('Esta opção do rg executa outro programa e não é permitida.');
+    }
+
+    for (const { operator, target } of redirects) {
+        if (DEVICES.test(target)) continue;
+        if (operator.startsWith('>')) checkWrite(ctx, target, original.join(' '));
+        else if (operator === '<') checkPathWords(ctx, [target]);
+    }
+    if (!words.length) { checkPathWords(ctx, original); return; }
+
+    if (/^(bash|sh|zsh|dash|ksh)$/.test(name)) {
+        const flag = args.findIndex((arg) => /^-[a-z]*c$/.test(arg));
+        if (flag !== -1) again(args[flag + 1] ?? '', 'Bash');
+        if (segment.heredoc) again(segment.heredoc, 'Bash');
+    } else if (/^(powershell|pwsh)$/.test(name)) {
+        if (lower.some((arg) => /^[-/]e(nc?|ncodedcommand|c)?$/.test(arg))) deny('Comando codificado não pode ser conferido e não é permitido.');
+        const flag = lower.findIndex((arg) => /^[-/]c(ommand)?$/.test(arg));
+        const start = flag !== -1 ? flag + 1 : args.findIndex((arg) => !arg.startsWith('-'));
+        if (start !== -1 && !lower.includes('-file')) again(args.slice(start).join(' '), 'PowerShell');
+    } else if (name === 'cmd') {
+        const flag = lower.findIndex((arg) => /^\/{1,2}[ck]$/.test(arg));
+        if (flag !== -1) again(args.slice(flag + 1).join(' '), 'Bash');
+    } else if (/^(eval|iex|invoke-expression)$/.test(name)) again(args.filter((arg) => !/^-command$/i.test(arg)).join(' '));
+    else if (/^(start-process|saps|start)$/.test(name)) {
+        again(args.filter((arg) => !/^-(filepath|argumentlist|args|wait|nonewwindow|passthru)$/i.test(arg)).flatMap((arg) => arg.split(',')).join(' '));
+    } else if (name === 'xargs') {
+        let index = 0;
+        while (args[index]?.startsWith('-')) index += /^-[nPILdsE]$/.test(args[index]) ? 2 : 1;
+        if (args[index]) analyzeSegment(ctx, { words: args.slice(index), redirects: [], piped: true, fromXargs: true, heredoc: '', source: segment.source }, shell, state);
+        return;
+    } else if (name === 'find') {
+        if (lower.includes('-delete')) deny('Exclusão recursiva não é permitida.');
+        args.forEach((arg, index) => {
+            if (!/^-(exec|execdir|ok|okdir)$/.test(arg)) return;
+            const end = args.findIndex((item, position) => position > index && (item === ';' || item === '+'));
+            const inner = args.slice(index + 1, end === -1 ? undefined : end).filter((item) => item !== '{}');
+            analyzeSegment(ctx, { words: inner, redirects: [], piped: true, fromXargs: true, heredoc: '', source: { name, args: args.slice(0, index) } }, shell, state);
+        });
+    }
+
+    if (/^(cd|chdir|pushd|set-location|sl|push-location)$/.test(name)) {
+        const target = args.find((arg) => !arg.startsWith('-'));
+        checkPathWords(ctx, args);
+        if (target) ctx.cwd = realPath(target, ctx.cwd);
+        return;
+    }
+    if (name === 'git') { checkGit(ctx, words, state); return; }
+    if (name === 'gh') { checkGh(ctx, words); return; }
+
+    const isPipedDelete = segment.source && /^(remove-item|ri|rm|del|erase|rd|rmdir)$/.test(name) && segment.source.args.some((arg) => /^-(r|recurse)/i.test(arg));
+    for (let index = 0; index < words.length; index += 1) {
+        const slice = words.slice(index);
+        if (index > 0 && !RUNNERS.has(name)) break;
+        if (isRecursiveDelete(commandName(slice[0]), slice.slice(1), shell) || isPipedDelete) deny('Exclusão recursiva não é permitida.');
+        if (isDeploy(slice)) deny('Deploy e publicação são feitos por você, fora do time.');
+        if (changesDatabase(slice, segment)) state.changesDatabase = true;
+    }
+
+    for (const target of writeTargets(name, args)) {
+        if (!DEVICES.test(target)) checkWrite(ctx, target);
+    }
+    if (INTERPRETERS.has(name) && args.some((arg) => /(^|[\\/'"\s=(])\.env(?!\.example)(?![a-z])/i.test(arg))) deny('O comando abre um arquivo que pode conter segredo.');
+    if (/^(echo|printf|write-output|write-host)$/.test(name) && state.depth === 1) return;
+    if (SEARCHERS.has(name)) { checkShellSearch(ctx, name, args, segment, segment.source); return; }
+    const recursiveListing = LISTERS.has(name) && (/^(find|fd|tree)$/.test(name) || args.some((arg) => /^-(r|recurse)$|^-[a-z]*R/i.test(arg)));
+    checkPathWords(ctx, original, recursiveListing);
+    if (recursiveListing && !args.some((arg) => !arg.startsWith('-'))) checkVaultReach(ctx, realPath('.', ctx.cwd), true);
+}
+
+function analyzeShell(ctx, source, shell, state) {
+    if (state.depth > 8) deny('Comando aninhado demais para ser conferido.');
+    state.depth += 1;
+    const { segments, nested } = parseShell(source.replace(/\r\n/g, '\n'), shell);
+    if (READ_ONLY_SHELL.has(ctx.agent) && nested.length) deny(`Substituição de comando não é permitida ao ${ctx.agent}.`);
+    segments.forEach((segment, index) => {
+        const previous = segments[index - 1];
+        if (segment.piped && previous) {
+            const words = stripPrefix(previous.words);
+            segment.source = LISTERS.has(commandName(words[0])) ? { name: commandName(words[0]), args: words.slice(1) } : previous.source;
+        }
+        state.words.push(...segment.words);
+        analyzeSegment(ctx, segment, shell, state);
+    });
+    for (const inner of nested) analyzeShell(ctx, inner, shell, state);
+    state.depth -= 1;
+}
+
+function checkShell(ctx, tool, command = '') {
+    if (ctx.agent === KEEPER) deny('O vault-keeper-agent não usa o shell.');
+    if (mentionsVault(ctx, command)) deny('O comando cita o vault. Só o vault-keeper-agent o acessa, e nada do projeto pode citá-lo.');
+    if (/\[(system\.)?io\.(file|directory)(info)?\]::(write|append|delete|copy|move|create|replace|open)/i.test(command)) {
+        deny('Use as ferramentas de arquivo em vez de gravar pelo .NET.');
+    }
+    const state = { depth: 0, words: [], branchChanged: false, changesDatabase: false };
+    analyzeShell(ctx, command, tool, state);
+    if (state.changesDatabase) {
+        const target = databaseTarget(state.words);
+        if (target === 'remote') deny('Migration, carga e SQL destrutivo só em banco local ou descartável.');
+        if (target === 'unknown') ctx.asks.push('O comando altera um banco, e o destino não está visível. Confirma que é local ou descartável?');
+    }
+}
+
+export function decide(input, config, projectDir) {
+    const ctx = createContext(input, config, projectDir);
+    try {
+        if (!AGENTS.has(ctx.agent)) deny('Agente não reconhecido pelo guard do time.');
+        const toolInput = input.tool_input ?? {};
+        switch (input.tool_name) {
+            case 'Read': case 'Grep': case 'Glob': case 'Write': case 'Edit': case 'NotebookEdit': checkFileTool(ctx, input.tool_name, toolInput); break;
+            case 'Skill': checkSkill(ctx, toolInput.skill); break;
+            case 'Bash': case 'PowerShell': checkShell(ctx, input.tool_name, toolInput.command); break;
+            default: deny('Ferramenta não prevista para o time.');
+        }
+    } catch (error) {
+        if (error instanceof Verdict) return { decision: error.decision, reason: error.message };
+        throw error;
+    }
+    return ctx.asks.length ? { decision: 'ask', reason: ctx.asks.join(' ') } : { decision: 'allow', reason: '' };
+}
+
+function main() {
+    const configFile = join(dirname(fileURLToPath(import.meta.url)), '..', 'guard.config.json');
+    const config = JSON.parse(readFileSync(configFile, 'utf8'));
+    const input = JSON.parse(readFileSync(0, 'utf8'));
+    const { decision, reason } = decide(input, config, process.env.CLAUDE_PROJECT_DIR || input.cwd);
+    if (decision === 'allow') return;
+    process.stdout.write(JSON.stringify({
+        hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason },
+    }));
+}
+
+if (basename(process.argv[1] ?? '').toLowerCase() === 'guard.mjs') {
+    try { main(); } catch (error) {
+        process.stderr.write(`Guard do time falhou, e a ação foi bloqueada: ${error.message}\n`);
+        process.exitCode = 2;
+    }
+}
