@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { HOOKS_BLOCK, TEAM } from '../scripts/team.mjs';
+import { validateAgent, validateRepository, validateSkill } from '../scripts/validate.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+const agent = (name = 'backend-agent', change = (text) => text) => {
+    const spec = TEAM[name];
+    const fields = ['model', 'tools', 'effort', 'maxTurns'].filter((key) => spec[key]).map((key) => `${key}: ${spec[key]}`).join('\n');
+    const prefix = name === 'tech-lead-agent' ? 'Orquestra' : 'Use somente quando acionado pelo tech-lead-agent. Faz';
+    const body = name === 'vault-keeper-agent' ? 'Vault em {{VAULT_PATH}}.' : 'Corpo.';
+    return change(`---\nname: ${name}\ndescription: "${prefix} algo."\n${fields}\n${HOOKS_BLOCK}\n---\n\n${body}\n`);
+};
+
+const errors = (name, change) => validateAgent(`${name}.md`, agent(name, change));
+
+describe('validateAgent', () => {
+    for (const name of Object.keys(TEAM)) test(`accepts a correct ${name}`, () => assert.deepEqual(errors(name), []));
+    const broken = {
+        'missing header': (t) => t.replace('---\n', ''),
+        'missing tools': (t) => t.replace(/^tools:.*\n/m, ''),
+        'extra tool': (t) => t.replace(/^tools: /m, 'tools: Agent, '),
+        'missing effort': (t) => t.replace(/^effort:.*\n/m, ''),
+        'wrong maxTurns': (t) => t.replace(/^maxTurns:.*$/m, 'maxTurns: 999'),
+        'wrong model': (t) => t.replace(/^model:.*$/m, 'model: opus'),
+        'unknown field': (t) => t.replace('model:', 'modle: x\nmodel:'),
+        'repeated field': (t) => t.replace('model:', 'model: opus\nmodel:'),
+        'hook that does not block': (t) => t.replace('          onFailure: block\n', ''),
+        'hook without timeout': (t) => t.replace('          timeout: 15\n', ''),
+        'narrow matcher': (t) => t.replace('|Bash|', '|'),
+        'wrong description': (t) => t.replace('Use somente quando', 'Use quando'),
+        'name different from the file': (t) => t.replace('name: backend-agent', 'name: data-agent'),
+        'unknown agent mentioned': (t) => `${t}\nChame o billing-agent.`,
+        'unknown template mentioned': (t) => `${t}\nUse invoice-template.md.`,
+        'technology in the text': (t) => `${t}\nUse PostgreSQL.`,
+        'vault marker in another agent': (t) => `${t}\n{{VAULT_PATH}}`,
+    };
+    for (const [name, change] of Object.entries(broken)) test(`refuses ${name}`, () => assert.notDeepEqual(errors('backend-agent', change), []));
+    test('refuses the lead with a model', () => assert.notDeepEqual(errors('tech-lead-agent', (t) => t.replace('tools:', 'model: opus\ntools:')), []));
+    test('refuses the vault keeper without the marker', () => assert.notDeepEqual(errors('vault-keeper-agent', (t) => t.replace('{{VAULT_PATH}}', 'x')), []));
+    test('refuses a name outside the team', () => assert.notDeepEqual(validateAgent('billing.md', agent()), []));
+});
+
+describe('validateSkill', () => {
+    const skill = (name, extra = '') => `---\nname: ${name}\ndescription: Use somente quando indicada na delegação do tech-lead-agent. Java.\n---\n\nRegras.${extra}\n`;
+    test('accepts technology in a standards skill', () => assert.deepEqual(validateSkill('squad-standards-java', skill('squad-standards-java')), []));
+    test('refuses a vault mention', () => assert.notDeepEqual(validateSkill('squad-standards-java', skill('squad-standards-java', ' Veja o vault.')), []));
+    test('refuses a different name', () => assert.notDeepEqual(validateSkill('squad-standards-java', skill('squad-standards-api')), []));
+    test('refuses a skill outside the plan pattern', () => assert.notDeepEqual(validateSkill('other', skill('other')), []));
+});
+
+describe('repository', () => {
+    test('is valid', () => assert.deepEqual(validateRepository(ROOT), []));
+
+    test('has the header of every template', () => {
+        for (const name of Object.keys(TEAM)) {
+            const template = readFileSync(`${ROOT}docs/templates-plataforma/${name}.md`, 'utf8').replace(/\r\n/g, '\n');
+            const source = readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8').replace(/\r\n/g, '\n');
+            assert.ok(source.startsWith(`---\n${/```yaml\n([\s\S]*?)\n```/.exec(template)[1]}\n---\n`), name);
+        }
+    });
+
+    test('keeps all approved content of every template', () => {
+        const flatten = (text) => text.replace(/^#+ /gm, '').replace(/\s+/g, ' ');
+        for (const name of Object.keys(TEAM)) {
+            const template = readFileSync(`${ROOT}docs/templates-plataforma/${name}.md`, 'utf8').replace(/\r\n/g, '\n');
+            const source = flatten(readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8'));
+            const approved = [
+                ...[...template.matchAll(/^```text\n([\s\S]*?)\n```$/gm)].map((match) => match[1]),
+                ...[...template.matchAll(/^````markdown\n([\s\S]*?)\n````$/gm)].map((match) => match[1]),
+                ...[...template.matchAll(/^ {3}- (?:Título|Detalhe): `(.*)`$/gm)].map((match) => match[1]),
+                ...template.split('**Regras do agente**')[1].split('\n## ')[0].split('\n').filter((line) => /^\d+\. /.test(line)),
+                ...template.split('**Entregáveis**')[1].split('**Princípios**')[0].split('\n').filter((line) => line.startsWith('- ')),
+                ...template.split('**Exemplos de fala**')[1].split('**Regras')[0].split('\n').filter((line) => line.startsWith('- ')),
+            ];
+            assert.ok(approved.length > 40, name);
+            for (const item of approved) assert.ok(source.includes(flatten(item)), `${name}: ${item.slice(0, 120)}`);
+        }
+    });
+    
+    test('has only the 14 agents', () => assert.deepEqual(readdirSync(`${ROOT}src/agents`).sort(), Object.keys(TEAM).map((name) => `${name}.md`).sort()));
+});
