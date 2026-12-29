@@ -44,7 +44,7 @@ Outra linguagem ganha a própria skill quando você pedir, com o mesmo formato.
 **Para que servem:** dois projetos com a mesma linguagem ou o mesmo assunto seguem as mesmas decisões.
 
 - **Onde ficam:** em `src/skills/squad-standards-<assunto>/SKILL.md`, versionadas neste repositório e instaladas pelo `install.mjs` em `~/.claude/skills/`.
-- **Como são escolhidas:** o perfil informa a linguagem do módulo, e a tarefa informa os temas. O `tech-lead-agent` indica na delegação só as skills do assunto da tarefa, porque cada skill aberta consome contexto. Os agentes continuam sem tecnologia fixa.
+- **Como são escolhidas:** o perfil informa a linguagem do módulo, e a tarefa informa os temas. O `tech-lead-agent` indica na delegação só as skills do assunto da tarefa, porque cada skill aberta consome contexto. Ao pedir o perfil, informa ao `architect-agent` quais skills de linguagem existem. Os agentes continuam sem tecnologia fixa.
 - **Linguagem e tema:** a skill de tema define a regra e vale para qualquer linguagem; a de linguagem diz como aplicá-la. Contradição entre as duas é erro: o agente devolve `NEEDS_DECISION`, e a skill é corrigida aqui.
 - **Acionamento:** não usam `disable-model-invocation`, porque o agente precisa abri-las. A `description` começa com "Use somente quando indicada na delegação do tech-lead-agent".
 
@@ -110,7 +110,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 3. Procura agentes próprios em `.claude/agents/`. Se houver, avisa quais têm o mesmo nome e prevalecem, e pergunta se continua.
 4. Mostra a linha `"agent": "tech-lead-agent"` que entrará no `.claude/settings.local.json` e grava só com sua confirmação, preservando o resto do arquivo.
 5. Confere se esse arquivo está fora do git. Se não estiver, propõe a linha no `.gitignore`.
-6. Verifica se o `gh` está instalado e autenticado, e avisa se não estiver.
+6. Verifica se o projeto tem remoto e se o `gh` está instalado e autenticado, e avisa o que faltar. Sem remoto, as entregas ficam em commits locais. Não cria remoto.
 7. Pede que você abra uma nova sessão, porque a troca de agente só vale nela.
 
 **O que não faz:** não analisa código, não define stack, não cria branch de demanda, não acessa nem cita o vault. O levantamento do perfil é da etapa 1, na primeira demanda.

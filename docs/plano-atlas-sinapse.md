@@ -37,7 +37,7 @@ Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em 
 
 **Isolamento:** o time conhece o vault; o projeto, não. O caminho fica só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`. README, CLAUDE.md, código, configuração, commits e PRs do projeto nunca citam o vault.
 
-**Como o projeto é encontrado:** o `vault-keeper-agent` compara o caminho local, o remoto git e o nome do projeto aberto com `00-home/projects-index.md`. Sem correspondência segura, pergunta a você pelo `tech-lead-agent`.
+**Como o projeto é encontrado:** o `vault-keeper-agent` compara o caminho local, o remoto git (ou "sem remoto") e o nome do projeto aberto com `00-home/projects-index.md`. Sem correspondência segura, pergunta a você pelo `tech-lead-agent`.
 
 **Quando é atualizado:**
 
@@ -352,8 +352,9 @@ O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
 1. Monta o pacote a partir das saídas aprovadas, do diff e dos commits, não de memória.
 2. Na 2ª atualização, descreve o que foi entregue. Se o desenho e o código divergirem, vale o código aprovado, e a diferença é informada a você.
 3. Se faltar informação, procura nos arquivos do projeto ou retoma o agente que a produziu. Se ninguém souber, pergunta a você ou lista em `NÃO INFORMADO`. Nunca supõe.
-4. Inclui só as notas que a demanda criou ou mudou.
-5. Pacote grande é dividido por pasta, um acionamento por vez. Cada acionamento conta no teto da demanda.
+4. Em nota nova, envia todas as seções da tabela de [Modelos de nota](#modelos-de-nota) ou lista a que falta em `NÃO INFORMADO`. Como não lê o vault, ele tem essa tabela no documento "Seções das notas do vault" do seu [template](templates-plataforma/tech-lead-agent.md): mudança em um modelo é repetida lá.
+5. Inclui só as notas que a demanda criou ou mudou.
+6. Pacote grande é dividido por pasta, um acionamento por vez. Cada acionamento conta no teto da demanda.
 
 **Regras do `vault-keeper-agent`**
 1. Compara o pacote com o modelo de cada nota antes de gravar.

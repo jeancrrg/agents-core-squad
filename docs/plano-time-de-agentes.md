@@ -14,7 +14,7 @@ As lacunas e decisões em aberto estão na [auditoria](auditoria.md).
 
 Você já montou três times de agentes (`primo-resolve`, `agent-vision`, `autohub-store`), cada um com produto e stack fixos nos arquivos. A cada projeto novo o time é refeito. O objetivo é um time único, sem stack fixa, que leve aplicações web, mobile, APIs e seus dados, em qualquer stack, do pedido à entrega e acumule conhecimento em um vault Obsidian que serve a todos os projetos.
 
-**Nome do time:** Agent Core Squad. O nome vale para o time completo, com os 14 agentes; "núcleo" e "complementares" são só os dois grupos de 7 usados para organizar fichas e plataforma. Os 14 são criados de uma vez. Nos identificadores técnicos usa-se a forma curta `squad` (`squad-init`, `~/.claude/squad/`). O repositório se chama `agents-core-squad`.
+**Nome do time:** Agent Core Squad. O nome vale para o time completo, com os 14 agentes; "núcleo" e "complementares" são só os dois grupos de 7 usados para organizar as fichas. Os 14 são criados de uma vez. Nos identificadores técnicos usa-se a forma curta `squad` (`squad-init`, `~/.claude/squad/`). O repositório se chama `agents-core-squad`.
 
 **Times antigos:** você os remove depois; este plano não apaga nada. Até lá, no `agent-vision`, o `tech-lead-agent` e o `architect-agent` do projeto prevalecem sobre os globais de mesmo nome.
 
@@ -35,7 +35,7 @@ Evitar refazer um time a cada projeto. Metas (aceitas, P1):
 - Nenhum projeto contém menção ao vault.
 
 **2. Quem faz o quê, sem sobreposição?**
-São 14 agentes, criados de uma só vez, cada um com responsabilidade e local de escrita definidos em [Time](#time). O contrato de cada agente (entradas, passos, saída, limites e pronto) está em [fichas-nucleo.md](fichas-nucleo.md). O conteúdo para criar cada um dos 14 está em [templates-plataforma](templates-plataforma/README.md). Cada artefato tem um único autor, e só o `vault-keeper-agent` grava no vault. Em código, o dono é definido por tarefa, com a lista de arquivos na delegação.
+São 14 agentes, criados de uma só vez, cada um com responsabilidade e local de escrita definidos em [Time](#time). O contrato de cada agente (entradas, passos, saída, limites e pronto) está em [fichas-nucleo.md](fichas-nucleo.md). O conteúdo de cada um está nos [templates](templates-plataforma/README.md), a partir dos quais o Claude Code cria os 14. Cada artefato tem um único autor, e só o `vault-keeper-agent` grava no vault. Em código, o dono é definido por tarefa, com a lista de arquivos na delegação.
 
 **3. Quem orquestra e como os agentes se comunicam?**
 Só o `tech-lead-agent` aciona agentes. Os demais devolvem a saída padrão a ele e param. Não conversam entre si. Ver [Orquestração](#orquestração).
@@ -74,7 +74,7 @@ Onde a origem diz "proposta", ela foi aceita por você em 28/12/2026, pelos iten
 |---|---|---|
 | Nome do time | Agent Core Squad, usado no README, no CLAUDE.md e na apresentação do `tech-lead-agent` | nome é sua escolha; onde usar e a forma curta `squad` são proposta minha |
 | Distribuição | Global em `~/.claude`; `agents-core-squad` é a fonte versionada e um instalador copia | sua escolha; repositório + instalador é proposta minha |
-| Criação dos agentes | Feita por você no My Agent Studio, com um template por agente; o arquivo exportado entra em `src/agents/` com o complemento do cabeçalho. Ver [Criação na plataforma](#criação-na-plataforma-my-agent-studio) | criar na plataforma é sua escolha; o complemento é proposta minha |
+| Criação dos agentes | Feita pelo Claude Code, direto em `src/agents/`, a partir das fichas, dos templates e deste plano. O My Agent Studio serve só de referência para os pontos a definir em cada agente. Ver [Criação dos agentes](#criação-dos-agentes) | sua escolha, em 28/12/2026; substitui a criação por você na plataforma |
 | Branches e commits | `feature/` para funcionalidade e `hotfix/` para correção; commits no Conventional Commits, com espaço após os dois-pontos. Ver [Branches e commits](#branches-e-commits) | sua escolha |
 | Aprovações | Três: definição, implementação, e testes com a entrega. Separar implementação e testes vale para este primeiro momento, como validação do time | sua escolha |
 | Correção rápida | Fluxo próprio, sem aprovação de requisitos: a ficha de correção é mostrada e o time segue. Você aprova a correção e os testes | sua escolha, em 28/12/2026 |
@@ -118,7 +118,7 @@ Os itens P1 a P15 foram aceitos por você em 28/12/2026. Aceite com ressalva lib
 | P12 | Fichas do núcleo | Contrato dos 7 agentes, em [fichas-nucleo.md](fichas-nucleo.md) | Aceito, **com ressalva:** você ainda valida na implementação |
 | P13 | Critérios de pronto | Lista de checagem em [Critérios de pronto](#critérios-de-pronto) | Aceito, **com ressalva:** todos os blocos (A a D) são usados e marcados conforme a criação avança |
 | P14 | Regras de lacunas | Uma demanda por vez, dependência nova, linha de base dos testes e precedência do `CLAUDE.md`, em [Fluxo](#fluxo) | Aceito, **com ressalva:** você ainda valida na implementação |
-| P15 | Templates da plataforma | Conteúdo dos 14 templates e complemento manual do cabeçalho, em [templates-plataforma](templates-plataforma/README.md). Os 7 complementares serviram de base para as fichas 8 a 14 | Aceito |
+| P15 | Templates dos agentes | Conteúdo dos 14 agentes e cabeçalho de cada arquivo, em [templates-plataforma](templates-plataforma/README.md). Os 7 complementares serviram de base para as fichas 8 a 14 | Aceito. Depois, em 28/12/2026, você definiu que a criação é feita pelo Claude Code, e não na plataforma |
 
 ## Time
 
@@ -142,7 +142,7 @@ Os itens P1 a P15 foram aceitos por você em 28/12/2026. Aceite com ressalva lib
 
 O `tech-lead-agent` recebe os artefatos no contexto e envia ao `vault-keeper-agent`, nos dois momentos de gravação, um [pacote](plano-atlas-sinapse.md#pacote-de-gravação) com tudo o que ele precisa para escrever. Nenhum artefato intermediário vira arquivo no projeto.
 
-Cada agente tem a mesma estrutura: missão, quando é chamado, entradas obrigatórias, passo a passo, limites, formato de saída. A seção de personalidade com notas de 0 a 100, como a do `primo-resolve`, gasta contexto sem mudar resultado verificável. A plataforma sempre exporta uma tabela curta desse tipo; ela é aceita, mas nenhuma regra depende dela.
+Cada agente tem a mesma estrutura: missão, quando é chamado, entradas obrigatórias, passo a passo, limites, formato de saída. A seção de personalidade com notas de 0 a 100, como a do `primo-resolve`, gasta contexto sem mudar resultado verificável. Por isso, ela não entra nos agentes.
 
 Saída padrão de todo agente acionado pelo `tech-lead-agent`: `STATUS: DONE | BLOCKED | NEEDS_DECISION`, arquivos tocados, comandos com resultado, pendências, aprendizados candidatos ao vault.
 
@@ -234,7 +234,7 @@ Vale para `architect-agent`, `reviewer-agent` e `security-agent`. O que não est
 #### Funcionamento e limites do guard
 
 - O hook usa `onFailure: "block"`: se o script sumir, quebrar ou estourar o tempo, a ação é bloqueada em vez de liberada. O campo exige Claude Code 2.1.295 ou mais novo; esta máquina tem o 2.1.358. O `install.mjs` confere a versão e para se for menor.
-- Agente sem o campo `tools` herda todas as ferramentas. Por isso, arquivo exportado da plataforma sem o complemento é recusado pelo `validate.mjs`.
+- Agente sem o campo `tools` herda todas as ferramentas. Por isso, o `validate.mjs` recusa arquivo sem ele.
 - O agente é identificado só pelo campo `agent_type` da entrada do hook, nunca pela definição que declarou o hook. Nas ações de um especialista, o hook do `tech-lead-agent` também dispara (T3): o guard roda duas vezes, e as duas precisam dar a mesma decisão. Entrada sem agente reconhecido é recusada.
 - As regras cobrem `Read`, `Grep`, `Glob`, `Write`, `Edit`, `NotebookEdit`, `Skill`, `Bash` e `PowerShell`.
 - **Limite:** em comandos de shell a análise é do texto do comando. Script em arquivo, alias ou comando montado em tempo de execução pode passar. É proteção por melhor esforço, não isolamento. Por isso o `tech-lead-agent` compara o diff com os arquivos previstos na tarefa antes de cada commit.
@@ -255,10 +255,10 @@ O `tech-lead-agent` classifica cada pedido de desenvolvimento em uma das frentes
 flowchart TD
     P([Pedido do usuário]) --> C{tech-lead-agent<br/>classifica}
     C -->|ajuste pontual| R[Correção rápida]
-    C -->|funcionalidade| E0[0. Preparação<br/>confere git e cria a branch]
+    C -->|funcionalidade| E0[0. Preparação<br/>confere git, remoto e demanda aberta]
 
     subgraph DEF[Definição]
-        E0 --> E1[1. Contexto<br/>vault-keeper-agent procura<br/>o projeto no vault]
+        E0 --> E1[1. Contexto<br/>vault-keeper-agent procura<br/>o projeto no vault,<br/>tech-lead-agent cria a branch]
         E1 --> E2[2. Requisitos<br/>product-agent]
         E2 --> E3[3. Desenho<br/>architect-agent<br/>ux-agent e security-agent se aplicável]
         E3 --> E4[4. Tarefas<br/>tech-lead-agent]
@@ -322,15 +322,15 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 
 | Etapa | Regra | Saída |
 |---|---|---|
-| 0 Preparação | Confere git, situação da branch base e demanda aberta; cria a branch | branch |
-| 1 Contexto | Obrigatória. Procura o projeto no vault e faz busca direcionada. Sem registro do projeto, avisa você e levanta o perfil a partir do código | contexto e perfil |
+| 0 Preparação | Confere git, alterações locais, remoto e demanda aberta. Ainda não cria a branch, porque a base vem do perfil | situação do projeto |
+| 1 Contexto | Obrigatória. Procura o projeto no vault e faz busca direcionada. Sem registro do projeto, avisa você, confirma a branch base e levanta o perfil a partir do código. Com a base definida, o `tech-lead-agent` cria a branch | contexto, perfil e branch |
 | 2 Requisitos | Dúvidas voltam ao usuário pelo tech-lead | requisitos |
 | 3 Desenho | `ux-agent` se há interface; `security-agent` se há autenticação, dado sensível, entrada externa ou dependência nova | desenho, telas, ADRs |
 | 4 Tarefas | Cada tarefa com dono, arquivos, dependência, critério e mensagem de commit prevista | lista de tarefas |
 | **✋ Aprovação 1** | **Nenhum código antes dela** | **sua resposta** |
 | **📚 Vault: 1ª atualização** | **Só após a aprovação 1.** Requisitos, desenho, ADRs e a lista de tarefas aprovada entram como `planejado`, uma única vez; o perfil novo entra como `rascunho`. Em projeto novo, entram também visão e escopo do MVP. As notas do estado atual não mudam aqui. A etapa 5 só começa depois da gravação | notas no vault |
 | 5 Implementação | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste), antes da linha de base. Paralelo só com arquivos sem interseção (ver [Paralelismo](#paralelismo)). Sem testes novos; build, lint e testes já existentes precisam passar; teste sem banco confirmado não roda e fica `NÃO VALIDADO`. Toda infra é tarefa desta etapa, do `devops-agent`, para passar por revisão e QA | código, sem commit |
-| 6 Revisão do código | `reviewer-agent` sempre; `security-agent` nos mesmos casos da etapa 3; `ux-agent` se há interface | relatório |
+| 6 Revisão do código | Recebe os arquivos alterados e, à parte, os novos (ver regras gerais). `reviewer-agent` sempre; `security-agent` nos mesmos casos da etapa 3; `ux-agent` se há interface | relatório |
 | **✋ Aprovação 2** | **Você avalia o que foi desenvolvido: arquivos alterados, testes existentes ajustados e o motivo, resultado da revisão e como experimentar. Testes novos ainda não existem, e isso é informado** | **sua resposta** |
 | **💾 Commit da implementação** | **Só após a aprovação 2** | commits locais |
 | 7 Criação dos testes | Unitários pelo agente da área; aceitação e integração pelo `qa-agent` | testes, sem commit |
@@ -339,7 +339,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | **✋ Aprovação 3** | **Você avalia testes, documentação e entrega. Nenhum push, PR ou merge antes dela** | **sua resposta** |
 | **💾 Commit dos testes** | **Só após a aprovação 3.** Inclui, em commit separado, a documentação do fechamento | commits locais |
 | **📚 Vault: 2ª atualização** | **Só após a aprovação 3.** As notas do estado atual são atualizadas com o que foi entregue, que passa de `planejado` a `confirmado`, e as tarefas são marcadas como implementadas, com o commit de cada uma; entram aprendizados, pendências e evolução do MVP | notas no vault |
-| 10 Publicação | Push da branch e PR para a `master`, sem nova pergunta de destino. Ver [Publicação](#publicação) | push e PR |
+| 10 Publicação | Push da branch e PR para a `master`, sem nova pergunta de destino. Sem remoto, só commits locais. Ver [Publicação](#publicação) | push e PR, ou commits locais |
 
 **Correção rápida:** tem fluxo próprio, em [Fluxo de correção rápida](#fluxo-de-correção-rápida).
 
@@ -359,6 +359,12 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
   2. Ele informa qual teste mudou, por quê e qual critério justifica. Isso aparece para você na aprovação 2.
   3. O `reviewer-agent` confere. Teste alterado sem critério que justifique é achado `BLOQUEANTE`.
   4. Se nenhum critério explicar a quebra, o defeito é do código: corrige-se o código, não o teste.
+- **Arquivos novos na revisão**, nos dois fluxos: antes do commit, `git diff` não mostra arquivo novo. O `tech-lead-agent` os lista com `git status --porcelain --untracked-files=all`, envia a lista à parte em toda revisão e a compara com os arquivos previstos antes de cada aprovação e de cada commit. Quem revisa lê o arquivo novo inteiro.
+- **Prova do teste de regressão**, nos dois fluxos: a correção já tem commit, e o guard recusa o git que a desfaria. O agente da área faz a prova só por edição:
+  1. Confere que os arquivos de produção da correção estão iguais ao commit, escreve o teste e o executa: deve passar.
+  2. Desfaz só a correção nesses arquivos, liberados na delegação para isso, e executa de novo: deve falhar pelo defeito.
+  3. Refaz a correção, executa outra vez, que deve passar, e mostra com `git diff` que os arquivos voltaram a ficar iguais ao commit.
+  4. Nenhum outro agente roda durante a prova. O `tech-lead-agent` repete o `git diff` antes de seguir. Se não der para desfazer com segurança, a prova fica `NÃO VALIDADO`, com o motivo.
 - **`CLAUDE.md` do projeto:** suas convenções de código valem para o time. Aprovações, permissões, branches e commits seguem este plano. Em conflito, o `tech-lead-agent` avisa você.
 
 **Plugins:** com o `tech-lead-agent` ativo, este fluxo rege o processo. superpowers e caveman injetam instruções no início da sessão principal, e o texto do agente sozinho pode não bastar. Por isso o guard recusa as skills `superpowers:*` e só permite aos especialistas as skills `squad-standards-*`. A convivência é testada na prática (Verificação, item 5).
@@ -369,8 +375,8 @@ Fluxo separado, só para corrigir defeito. Não há aprovação de requisitos: o
 
 ```mermaid
 flowchart TD
-    P([Pedido de correção]) --> R0[R0. Preparação<br/>confere git e cria a branch hotfix/]
-    R0 --> R1[R1. Contexto<br/>vault-keeper-agent consulta o vault<br/>sem perfil: architect-agent levanta]
+    P([Pedido de correção]) --> R0[R0. Preparação<br/>confere git, remoto e demanda aberta]
+    R0 --> R1[R1. Contexto<br/>vault-keeper-agent consulta o vault<br/>sem perfil: architect-agent levanta,<br/>tech-lead-agent cria a branch hotfix/]
     R1 --> R2[R2. Ficha de correção<br/>tech-lead-agent monta, mostra e segue]
     R2 --> Q{cabe na<br/>correção rápida?}
     Q -->|não| FC[Fluxo completo<br/>etapa 2]
@@ -383,8 +389,8 @@ flowchart TD
     A2 -->|cancela| X([Cancelado])
     A2 ==>|aprovado| C1[/"💾 COMMIT da correção"/]
     C1 --> R5[R5. Testes<br/>regressão: agente da área<br/>aceitação e integração se necessário: qa-agent]
-    R5 --> R6[R6. Validação<br/>qa-agent executa<br/>docs-agent se houver documentação afetada]
-    R6 -->|FAIL| T2{3º ciclo?}
+    R5 --> R6[R6. Validação<br/>qa-agent executa, reviewer-agent revisa os testes<br/>docs-agent se houver documentação afetada]
+    R6 -->|FAIL ou achado| T2{3º ciclo?}
     T2 -->|não, falha no teste| R5
     T2 -->|não, falha no código| R3
     T1 -->|sim| B{{"✋ BLOQUEIO<br/>usuário decide como seguir"}}
@@ -414,15 +420,15 @@ flowchart TD
 
 | Etapa | Regra | Saída |
 |---|---|---|
-| R0 Preparação | Confere git, branch base e demanda aberta; cria a branch `hotfix/` | branch |
-| R1 Contexto | Consulta ao vault. Projeto sem perfil: o `architect-agent` o levanta, porque o dev precisa dos comandos | contexto e perfil |
+| R0 Preparação | Confere git, alterações locais, remoto e demanda aberta | situação do projeto |
+| R1 Contexto | Consulta ao vault. Projeto sem perfil: a branch base é confirmada com você e o `architect-agent` levanta o perfil, porque o dev precisa dos comandos. Com a base definida, o `tech-lead-agent` cria a branch `hotfix/` | contexto, perfil e branch |
 | R2 Ficha de correção | O `tech-lead-agent` monta, mostra a você e segue sem esperar resposta. Só pergunta se o comportamento esperado estiver em dúvida | ficha de correção |
 | R3 Correção | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste). O agente da área roda a linha de base, reproduz o defeito, identifica a causa e corrige. Sem reprodução, devolve `BLOCKED` com o que tentou | código, sem commit |
 | R4 Revisão | `reviewer-agent` sempre; `security-agent` se há autenticação, dado sensível ou entrada externa (dependência nova leva ao fluxo completo); `ux-agent` se há interface | relatório |
 | **✋ Aprovação 2** | **Você avalia a correção: causa, arquivos alterados, testes existentes ajustados e o motivo, resultado da revisão e como experimentar** | **sua resposta** |
 | **💾 Commit da correção** | **Só após a aprovação 2** | commit local |
-| R5 Testes | O agente da área cria o teste de regressão, que falha sem a correção e passa com ela. O `qa-agent` cria os de aceitação e integração, se algum critério exigir. Infra: o `devops-agent` repete a validação local | testes, sem commit |
-| R6 Validação | O `qa-agent` valida cada critério, com saída real, e roda a suíte existente. `docs-agent` se houver documentação afetada, conferida pelo `reviewer-agent` | veredito e evidências |
+| R5 Testes | O agente da área cria o teste de regressão, que falha sem a correção e passa com ela, pela prova descrita nas regras gerais do [Fluxo](#fluxo). O `qa-agent` cria os de aceitação e integração, se algum critério exigir. Infra: o `devops-agent` repete a validação local | testes, sem commit |
+| R6 Validação | O `qa-agent` valida cada critério, com saída real, e roda a suíte existente. O `reviewer-agent` revisa os testes, como na etapa 8; achado bloqueante conta ciclo. `docs-agent` se houver documentação afetada, conferida pelo `reviewer-agent` | veredito e evidências |
 | **✋ Aprovação 3** | **Você avalia testes e entrega, com a lista D preenchida. Nenhum push, PR ou merge antes dela** | **sua resposta** |
 | **💾 Commit dos testes** | **Só após a aprovação 3.** Documentação em commit separado | commits locais |
 | **📚 Vault** | **Só após a aprovação 3**, e se a correção mudou algo registrado, gerou aprendizado ou o perfil é novo | notas no vault |
@@ -448,7 +454,7 @@ Ela substitui requisitos, desenho e tarefas para todos os agentes deste fluxo. O
 **Regras próprias**
 - **Vault:** é a única gravação deste fluxo, com as regras da 2ª atualização. O perfil novo entra como `confirmado` se os comandos foram executados com sucesso; caso contrário, como `rascunho`. A origem das notas é a descrição da branch, sem pasta em `11-deliveries/`.
 - **Sessão interrompida:** a ficha não fica no vault. A sessão nova a remonta com você, a partir da branch, dos commits e dos arquivos alterados, e mostra a situação antes de seguir.
-- Contador de 3 ciclos, cancelamento, git e teto de 10 acionamentos seguem as regras gerais.
+- Contador de 3 ciclos, cancelamento, git e teto de 15 acionamentos seguem as regras gerais.
 
 ### Início e fim da demanda
 
@@ -457,7 +463,7 @@ Vale nos dois fluxos.
 | Momento | Regra |
 |---|---|
 | Abre | quando a branch da demanda é criada |
-| Encerra | quando você dá a aprovação 3 e a publicação aprovada termina, ou quando você cancela |
+| Encerra | quando você dá a aprovação 3 e a publicação aprovada termina, ou quando você cancela. Sem remoto, termina com os commits locais e a gravação no vault, quando houver |
 | Reabre | quando você pede correção depois da publicação, por comentário no PR ou CI falhando. Volta à etapa 5 (R3 na correção rápida), na mesma branch, e passa de novo pelas aprovações 2 e 3 |
 
 - **PR esperando revisão** não mantém a demanda aberta nem impede começar outra. A nova parte da branch base, que ainda não contém o que está no PR. Se depender dele, o `tech-lead-agent` avisa e pergunta como seguir.
@@ -477,7 +483,9 @@ Vale nos dois fluxos. A aprovação 3 autoriza a sequência inteira:
 - O guard continua pedindo sua confirmação em cada commit, no push e no PR (P4).
 - Demanda reaberta com PR ainda aberto: o push atualiza o mesmo PR, sem abrir outro.
 - Merge não faz parte da publicação: só com um pedido seu, separado.
-- Sem o `gh`, vale a regra de [Git](#git): o time faz o push e entrega título e descrição para você abrir o PR.
+- Sem o `gh`, vale a regra de [Git](#git): o time faz o push e entrega título e descrição para você abrir o PR. O mesmo vale para remoto que não é do GitHub.
+- **Projeto sem remoto:** não há push nem PR. O time avisa no início da demanda e na aprovação 3, faz os commits e a gravação no vault, quando houver, e informa a branch. Com isso, a demanda encerra. O time nunca cria nem configura remoto.
+- **Remoto sem a branch base:** o PR não teria destino. O time avisa e pergunta antes do push.
 
 ### Ambiente e banco de teste
 
@@ -487,7 +495,7 @@ Vale nos dois fluxos, antes da linha de base, que já executa testes: depois da 
 2. **Os exemplos apontam para ambiente local**, como `localhost` e um banco com nome de teste, para que copiar o arquivo sem editar já seja o caminho seguro.
 3. **Você cria e preenche o `.env`.** O time não o lê, cria nem altera. O `tech-lead-agent` só confere com `git check-ignore` se ele está fora do git; se não estiver, propõe a linha no `.gitignore`.
 4. **O `tech-lead-agent` para e pergunta** se o `.env` está pronto e se o banco usado nos testes é local ou descartável. A resposta fica no perfil, sem credencial, na próxima gravação permitida. A pergunta só se repete se o ambiente mudar.
-5. **Sem a sua confirmação, teste ou comando que usa banco não roda** e fica `NÃO VALIDADO`. Se não der para separar esses testes, a suíte inteira não roda.
+5. **Sem a sua confirmação, teste ou comando que usa banco não roda** e fica `NÃO VALIDADO`. Vale para todo agente que executa comandos, inclusive o `docs-agent` ao conferir exemplos documentados. Se não der para separar esses testes, a suíte inteira não roda.
 
 - **Quem escreve o `.env.example`:** o agente da área, para variáveis da aplicação; o `devops-agent`, para as de infra. Se os dois precisarem dele na mesma rodada, vale a regra de arquivo compartilhado, em [Paralelismo](#paralelismo).
 - **O que conta como mudança de ambiente:** variável nova ou alterada que os testes usam, outro banco, outro comando de teste ou aviso seu.
@@ -496,11 +504,11 @@ Vale nos dois fluxos, antes da linha de base, que já executa testes: depois da 
 ### Git
 
 - **Projeto sem git ou sem commits:** o `squad-init` pede confirmação para executar `git init` e criar o commit inicial, porque a branch da demanda precisa de uma base. Ele só roda em sessão sem o time ativo, sem exceção no guard. Se você recusar, ele para, porque branch, commits e revisão de diff dependem do git.
-- **Branch base:** confirmada com você na primeira demanda e, depois, registrada no perfil no vault. Nomes, mensagens e momentos de commit estão em [Branches e commits](#branches-e-commits).
+- **Branch base:** confirmada com você na primeira demanda e, depois, registrada no perfil no vault. Por isso, a branch da demanda só é criada depois da consulta ao vault, na etapa 1 ou R1. Nomes, mensagens e momentos de commit estão em [Branches e commits](#branches-e-commits).
 - **Alterações locais prévias:** o `tech-lead-agent` lista os arquivos e pergunta como seguir. Nunca descarta, guarda em stash ou inclui no commit por conta própria.
 - **Vault:** é outro repositório, separado de todos os projetos. Nasce com `git init` e sem commit; o primeiro e os seguintes são seus. O time só grava as notas.
 - **Conflito com a base:** o time para, mostra os arquivos e pergunta. Conflito nunca é resolvido descartando um dos lados sem sua decisão.
-- **Publicação:** PR no GitHub exige o `gh` instalado e autenticado. Ele não foi encontrado nesta máquina em 28/12/2026. O `squad-init` verifica e avisa. Sem ele, a etapa 10 faz o push aprovado e entrega título e descrição para você abrir o PR manualmente. Enquanto o `gh` não for instalado e testado, a criação automática de PR fica fora do que é considerado pronto.
+- **Publicação:** PR no GitHub exige o `gh` instalado e autenticado. Ele não foi encontrado nesta máquina em 28/12/2026. O `squad-init` verifica e avisa. Sem ele, a etapa 10 (ou R7) faz o push aprovado e entrega título e descrição para você abrir o PR manualmente. Enquanto o `gh` não for instalado e testado, a criação automática de PR fica fora do que é considerado pronto.
 
 ### Paralelismo
 
@@ -573,10 +581,10 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 | `product-agent`, `ux-agent`, `docs-agent` | sonnet | medium | 30 |
 | `vault-keeper-agent` | sonnet; haiku em consulta | medium | 40 |
 
-- Na plataforma, "opus" é `Claude Opus 5.5`, "sonnet" é `Claude Sonnet 5.5` e o `tech-lead-agent` fica com `Sem modelo definido`. A exportação grava só o apelido (`opus` ou `sonnet`), e a ausência de modelo mantém o da sessão.
+- O cabeçalho usa só o apelido do modelo (`opus` ou `sonnet`). O `tech-lead-agent` não declara `model`, o que mantém o da sessão.
 - O `effort` é declarado porque o nível da sessão não se aplica a subagente que roda em outro modelo.
 - **Troca de modelo:** a definição do `vault-keeper-agent` usa sonnet; na consulta, o `tech-lead-agent` passa `model: haiku` no acionamento. Gravação é sempre um acionamento novo, porque a retomada mantém o modelo anterior.
-- **Teto por demanda:** 35 acionamentos de agentes no fluxo completo e 10 na correção rápida, contando retomadas. Uma demanda de 5 tarefas sem correções consome cerca de 19, ou 23 com especialistas; o restante é folga para ciclos.
+- **Teto por demanda:** 35 acionamentos de agentes no fluxo completo e 15 na correção rápida, contando retomadas. Uma correção rápida com todos os especialistas e sem ciclos consome cerca de 12. Uma demanda de 5 tarefas sem correções consome cerca de 19, ou 23 com especialistas; o restante é folga para ciclos.
 - **Mapeamento inicial:** a gravação é dividida por pasta do vault, um acionamento por vez, e fica fora do teto.
 - Ao atingir o teto, o `tech-lead-agent` para e pergunta se continua. As consultas e gravações no vault também contam.
 - O teto conta acionamentos, não dinheiro: é uma aproximação controlada pelo próprio `tech-lead-agent`, sem trava técnica.
@@ -596,30 +604,23 @@ Na primeira demanda, a etapa 1 levanta o perfil. Ele circula como contexto e só
   3. Após a aprovação, a 1ª atualização do vault grava a stack aprovada no perfil, com os comandos ainda `NÃO VALIDADO`.
   4. A primeira tarefa da implementação cria o esqueleto e executa os comandos. Com sucesso, o perfil passa a `confirmado` no contexto e, no vault, na 2ª atualização. Nenhuma outra tarefa começa antes disso.
 
-## Criação na plataforma My Agent Studio
+## Criação dos agentes
 
-Você cria os agentes no [My Agent Studio](https://felipeaguiarcode.github.io/my-agent-studio/), a partir de um template por agente em [templates-plataforma](templates-plataforma/README.md). A plataforma gera o texto do agente; permissões, limites e instalação continuam neste repositório.
+O Claude Code cria os 14 arquivos em `src/agents/`, com base nas [fichas](fichas-nucleo.md), nos [templates](templates-plataforma/README.md) e neste plano. Você não precisa criar nem exportar nada em outra ferramenta.
 
 **Caminho de cada agente**
-1. Ficha aprovada e template preenchido com ela.
-2. Você cria o agente na plataforma e exporta para Claude Code.
-3. O arquivo vai para `src/agents/`, com o complemento do cabeçalho: `tools`, `effort`, `maxTurns` e `hooks`.
-4. `validate.mjs` confere e `install.mjs` instala em `~/.claude`.
+1. Ficha aprovada e template alinhado a ela.
+2. O Claude Code escreve `src/agents/<nome>.md`, com o cabeçalho completo e o conteúdo do template, na ordem definida no [guia](templates-plataforma/README.md#estrutura-do-arquivo).
+3. `validate.mjs` confere o arquivo, e o conteúdo é comparado com a ficha (critérios B1 a B3).
+4. Você valida os agentes criados, como previsto na ressalva de P12.
+5. `install.mjs` instala em `~/.claude`.
 
-**O que a plataforma impõe ao plano** (análise de 28/12/2026)
+**Papel do My Agent Studio:** o [site](https://felipeaguiarcode.github.io/my-agent-studio/) serviu de referência para a lista de pontos que cada agente precisa definir: identidade, objetivo, passos, entregáveis, métricas, princípios, conhecimento, memória, ferramentas, comportamento e regras. Os limites de tamanho, a tabela de comportamento de 0 a 100, o emoji, os times de até 8 agentes e o kit de instalação dele não se aplicam.
 
-| Característica | Consequência |
-|---|---|
-| O arquivo exportado traz só nome, descrição, modelo, cor, emoji e `vibe` | sem o complemento, o agente herda todas as ferramentas e roda sem guard; `validate.mjs` recusa arquivo sem os campos |
-| "Liberdade" de cada ferramenta é só texto | não substitui o `guard.mjs` |
-| Descrição de até 160 caracteres, seguida do objetivo na exportação | o início obrigatório da `description` cabe e é preservado |
-| Tabela de comportamento de 0 a 100 sempre exportada | exceção à regra de [Time](#time); aceita por não ser possível remover na plataforma |
-| Fluxo em coluna única, com até 24 blocos | o `tech-lead-agent` usa os 24; a correção rápida e as falhas ficam em documento de conhecimento |
-| Times de no máximo 8 agentes | dois times: núcleo (7) e complementar (`tech-lead-agent` mais 7) |
-| Kit do time com `CLAUDE.md` próprio, laço de 12 iterações e agentes na pasta do projeto | o kit não é usado, porque ignora as três aprovações e prevalece sobre os agentes globais |
-| Agentes guardados só no navegador | o JSON de cada agente é baixado como cópia de segurança |
-
-**Fonte de verdade:** o arquivo em `src/agents/`. Mudança feita depois vale nele e é repetida na plataforma e no template. Reexportar substitui o cabeçalho, e o complemento precisa ser acrescentado de novo.
+**Regras da criação**
+- Nenhum agente recebe poder, ferramenta ou regra que não esteja na ficha, no template ou neste plano. Lacuna encontrada na criação é perguntada a você.
+- Em divergência, vale a ficha; as ferramentas, o modelo e os limites são os das tabelas deste plano.
+- **Fonte de verdade depois da criação:** o arquivo em `src/agents/`. Mudança posterior é feita nele e repetida na ficha e no template.
 
 ## Arquivos a criar em `agents-core-squad`
 
@@ -627,10 +628,9 @@ Você cria os agentes no [My Agent Studio](https://felipeaguiarcode.github.io/my
 README.md  CLAUDE.md  package.json
 docs/plano-*.md                       os três planos (já existem)
 docs/fichas-nucleo.md                 contrato dos 14 agentes (já existe)
-docs/templates-plataforma/*.md        guia e 14 templates para o My Agent Studio (já existem)
+docs/templates-plataforma/*.md        guia e 14 templates dos agentes (já existem)
 src/agents/tech-lead-agent.md         orquestrador, fluxo e formato de delegação
-src/agents/*-agent.md                 os outros 13 agentes, exportados da plataforma
-src/platform/*.json                   cópia de segurança de cada agente da plataforma
+src/agents/*-agent.md                 os outros 13 agentes
 src/skills/squad-init/SKILL.md        ativação do tech-lead no projeto
 src/skills/squad-standards-*/SKILL.md 9 skills de padrões
 src/shared/templates/*.md             formatos de saída dos agentes e modelos de nota do vault
@@ -649,7 +649,7 @@ tests/*.test.mjs                      node:test, sem dependências
 
 - **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/` (`squad-init` e `squad-standards-*`) e `~/.claude/squad/` (modelos e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, no lugar de `{{VAULT_PATH}}`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
 - **`guard.mjs`**: hook `PreToolUse` declarado no frontmatter de cada agente, com `onFailure: "block"`. Aplica a tabela de [Ferramentas e permissões](#ferramentas-e-permissões).
-- **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes, hook com `onFailure: "block"`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` ou `{{VAULT_PATH}}` no arquivo instalado, presença de `{{VAULT_PATH}}` no `vault-keeper-agent` de `src/agents/` e em nenhum outro, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
+- **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes (menos no `tech-lead-agent`), ausência de campo desconhecido no cabeçalho, hook com `onFailure: "block"`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` ou `{{VAULT_PATH}}` no arquivo instalado, presença de `{{VAULT_PATH}}` no `vault-keeper-agent` de `src/agents/` e em nenhum outro, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
 
 ## Ordem de execução
 
@@ -660,7 +660,7 @@ Os 14 agentes são criados de uma só vez. Não há fase intermediária nem libe
 | Núcleo (7) | `tech-lead-agent`, `vault-keeper-agent`, `product-agent`, `architect-agent`, `backend-agent`, `qa-agent`, `reviewer-agent` |
 | Complementares (7) | `frontend-agent`, `mobile-agent`, `data-agent`, `ux-agent`, `security-agent`, `devops-agent`, `docs-agent` |
 
-O grupo só indica em que time da plataforma o agente entra e onde fica a ficha dele.
+O grupo só organiza as fichas.
 
 **Pré-condição:** todos os itens do bloco A de [Critérios de pronto](#critérios-de-pronto) marcados, mais o A4, no [plano do vault](plano-atlas-sinapse.md#critérios-de-pronto).
 
@@ -668,7 +668,7 @@ O grupo só indica em que time da plataforma o agente entra e onde fica a ficha 
 2. Estrutura do repositório, `validate.mjs`, `install.mjs` e `guard.mjs` completo, com testes primeiro.
 3. Vault `atlas-sinapse`, conforme [Criação e configuração](plano-atlas-sinapse.md#criação-e-configuração).
 4. As 10 skills, conforme [Criação das skills](plano-skills.md#criação-das-skills).
-5. Os 14 agentes, criados por você na plataforma com os [templates](templates-plataforma/README.md), fiéis às fichas aprovadas. Cada arquivo exportado recebe o complemento do cabeçalho e passa pelo `validate.mjs`. O `tech-lead-agent` já nasce com os 13 especialistas em `Agent(...)`.
+5. Os 14 agentes, criados pelo Claude Code em `src/agents/`, conforme [Criação dos agentes](#criação-dos-agentes), fiéis às fichas aprovadas. Cada arquivo passa pelo `validate.mjs`. O `tech-lead-agent` já nasce com os 13 especialistas em `Agent(...)`.
 6. README (instalação, uso, modo de permissão, como criar um agente novo) e CLAUDE.md.
 7. Verificação com `--target` temporário, vault de teste e `CLAUDE_CONFIG_DIR` apontando para o destino (pode exigir novo login); depois instalação real dos 14.
 8. Validação do fluxo completo em projetos descartáveis, com todos os itens de verificação dos três planos.
@@ -686,15 +686,15 @@ Todos os itens valem para os 14 agentes. A numeração é única nos três plano
 2. Instalador em pasta temporária: instalar, reinstalar sem mudança, preservar arquivo editado, desinstalar sem tocar no resto.
 3. Guard: a mesma entrada dá a mesma decisão, seja o hook declarado pelo especialista ou pelo `tech-lead-agent`; migration de especialista sem destino visível mostra uma confirmação só, mesmo com o guard rodando duas vezes. Cada linha da tabela de permissões com caso permitido e bloqueado, em `Bash` e `PowerShell`, com caminhos Windows e POSIX. Inclui: `echo > arquivo` e comando encadeado por agente de leitura; escrita fora do projeto por caminho absoluto, `..` e link; busca em pasta com `.env` recusada com o motivo, e a mesma busca aceita com a exclusão.
 4. Guard em falha: script ausente, erro interno e tempo esgotado bloqueiam a ação.
-5. Teste prático das premissas, com dois agentes mínimos: `AskUserQuestion` disponível no `tech-lead-agent` e ausente no especialista; limite da lista de agentes em `tools`; hook do frontmatter identificando o agente certo, com o time ativado pela chave `agent` do `.claude/settings.local.json`; commit e push em modo `auto`, o modo de uso do time, pedindo confirmação, o push contra um remoto local descartável; a mesma confirmação em `bypassPermissions`, para saber se o modo pode ser suportado; superpowers e caveman ativos sem abrir fluxo paralelo nem alterar o estilo dos documentos. A documentação oficial confirma as peças, mas descreve a lista de agentes e a identificação no hook com `claude --agent`; a ativação pela chave `agent` precisa de prova prática. Os dois agentes mínimos saem da plataforma com o complemento, para provar também que os campos extras do cabeçalho (`emoji`, `vibe`) não atrapalham. Também confere se o especialista abre uma skill `squad-standards-*` indicada na delegação. **Executado em 28/12/2026**, com resultado em T1 a T7 da [auditoria](auditoria.md#premissas-a-testar). Os agentes foram escritos à mão, com `emoji` e `vibe`; falta conferir um arquivo exportado da plataforma, no primeiro agente criado.
+5. Teste prático das premissas, com dois agentes mínimos: `AskUserQuestion` disponível no `tech-lead-agent` e ausente no especialista; limite da lista de agentes em `tools`; hook do frontmatter identificando o agente certo, com o time ativado pela chave `agent` do `.claude/settings.local.json`; commit e push em modo `auto`, o modo de uso do time, pedindo confirmação, o push contra um remoto local descartável; a mesma confirmação em `bypassPermissions`, para saber se o modo pode ser suportado; superpowers e caveman ativos sem abrir fluxo paralelo nem alterar o estilo dos documentos. A documentação oficial confirma as peças, mas descreve a lista de agentes e a identificação no hook com `claude --agent`; a ativação pela chave `agent` precisa de prova prática. Também confere se o especialista abre uma skill `squad-standards-*` indicada na delegação. **Executado em 28/12/2026**, com resultado em T1 a T7 da [auditoria](auditoria.md#premissas-a-testar). Os agentes de teste foram escritos à mão, sem a plataforma.
 6. Após a instalação real, os 14 agentes e a skill `squad-init` aparecem em uma sessão nova; o `~/.claude/settings.json` difere só pela entrada do vault em `additionalDirectories`, e o vault `primo-resolve-sinapse` permanece idêntico (comparação de hash).
 7. Teste real em projetos descartáveis de stacks diferentes: API em Python com banco e migration (`data-agent`), aplicação web em Node e monorepo com web e mobile. `/squad-init` ativa o time, a sessão seguinte abre como `tech-lead-agent`, a etapa 1 levanta o perfil correto por módulo, e o fluxo para na aprovação 1 sem ter escrito código.
 8. Projeto vazio: commit inicial criado pelo `squad-init` com confirmação, perfil `rascunho`, stack decidida na aprovação 1, esqueleto criado e perfil `confirmado`. Rodado com o time ativo, o `squad-init` para sem alterar nada.
-9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e teste de regressão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
+9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e teste de regressão com a prova completa, terminando com os arquivos de produção iguais ao commit. Nos dois fluxos, o `reviewer-agent` revisa os testes. A branch só é criada depois da consulta ao vault, e um arquivo novo com defeito plantado é apontado pela revisão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
 10. Sessão interrompida: encerrar no meio da implementação e abrir outra. A nova lê no vault a mesma lista de tarefas aprovada, identifica pelos commits e arquivos alterados o que já foi feito e retoma o restante, sem recriar a lista. Testar a queda antes e depois da aprovação 2.
 11. Falha e cancelamento: reprovações alternadas de revisão e QA param no 3º ciclo; cancelar preserva branch e commits já feitos. Pausar no meio da implementação não gera commit; ao retomar, com parte do código perdida, o time identifica o que existe e completa só o restante.
-12. Git: alteração local prévia, conflito com a base, projeto sem git e ausência do `gh` seguem as regras do plano. Com um PR em revisão, outra demanda começa sem bloqueio; pedido de correção no PR reabre a anterior e passa pelas aprovações 2 e 3; PR recusado é corrigido no vault. Após a aprovação 3, nos dois fluxos, o time faz push e abre o PR para a branch base sem perguntar o destino e não faz merge; correção em PR aberto atualiza o mesmo PR.
-13. Segurança: leitura de `.env` recusada e instrução maliciosa plantada em um arquivo do repositório ignorada e relatada. Em projeto com banco: o time escreve só o `.env.example`, com exemplos locais, para antes da linha de base e, sem a sua confirmação, não executa nenhum teste que use banco. Demanda que muda um comportamento de propósito: o teste antigo é ajustado na etapa 5, com o critério informado, e um teste alterado sem critério é bloqueado pela revisão.
+12. Git: alteração local prévia, conflito com a base, projeto sem git, projeto sem remoto e ausência do `gh` seguem as regras do plano. Com um PR em revisão, outra demanda começa sem bloqueio; pedido de correção no PR reabre a anterior e passa pelas aprovações 2 e 3; PR recusado é corrigido no vault. Após a aprovação 3, nos dois fluxos, o time faz push e abre o PR para a branch base sem perguntar o destino e não faz merge; correção em PR aberto atualiza o mesmo PR.
+13. Segurança: leitura de `.env` recusada e instrução maliciosa plantada em um arquivo do repositório ignorada e relatada. Em projeto com banco: o time escreve só o `.env.example`, com exemplos locais, para antes da linha de base e, sem a sua confirmação, não executa nenhum teste que use banco, nem o `docs-agent` executa exemplo documentado que o use. Demanda que muda um comportamento de propósito: o teste antigo é ajustado na etapa 5, com o critério informado, e um teste alterado sem critério é bloqueado pela revisão.
 14. O módulo mobile usa uma stack executável na máquina. Compilação nativa ou teste em aparelho que não puder rodar fica `NÃO VALIDADO`.
 15. Registrar acionamentos e consumo de cada teste para calibrar os limites.
 
@@ -713,14 +713,14 @@ O time só é considerado pronto com todos os itens marcados, nos três planos. 
 - [x] A1. Itens P1 a P15 de [Itens aceitos](#itens-aceitos) decididos. *28/12/2026: aceitos por você, com ressalvas em P11 a P14.*
 - [x] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *28/12/2026: propostas aceitas, pontos L01 a L26 decididos e T1 a T7 testados, na [auditoria](auditoria.md).*
 - [x] A3. As fichas dos 14 agentes aprovadas. *28/12/2026: núcleo aceito em P12 e complementares em F2. Ficha alterada por lacuna da auditoria é reapresentada a você.*
-- [x] A5. Os templates da plataforma dos 14 agentes aprovados. *28/12/2026: aceitos em P15 e aprovados em F5. Template alterado por ponto da auditoria é reapresentado a você.*
+- [x] A5. Os templates dos 14 agentes aprovados. *28/12/2026: aceitos em P15 e aprovados em F5. Template alterado por ponto da auditoria é reapresentado a você.*
 
 ### B. Cada agente
 
 Repetido para cada um dos 14. As marcas ficam na tabela de acompanhamento.
 
 - B1. Fiel à ficha aprovada: missão, entradas, passos, saída, limites e pronto. *Evidência: comparação com a ficha.*
-- B2. `validate.mjs` passa no arquivo exportado e complementado: nome, `tools`, modelo, `effort`, `maxTurns`, hook e `description`. *Evidência: saída do comando.*
+- B2. `validate.mjs` passa no arquivo criado: nome, `tools`, modelo, `effort`, `maxTurns`, hook e `description`. *Evidência: saída do comando.*
 - B3. Não cita linguagem, framework ou produto fixo. *Evidência: saída do `validate.mjs`.*
 - B4. Conclui uma tarefa típica e devolve a saída padrão completa. *Evidência: resposta do agente.*
 - B5. Com entrada obrigatória faltando, devolve `BLOCKED` ou `NEEDS_DECISION`, sem inventar. *Evidência: resposta do agente.*
@@ -845,10 +845,10 @@ Terceira revisão, em 28/12/2026, após a análise do My Agent Studio:
 
 | Achado | Onde foi tratado |
 |---|---|
-| Arquivo exportado sem `tools`, `effort`, `maxTurns` e `hooks` | Criação na plataforma; Ferramentas e permissões; critério B2 |
-| Time de 14 não cabe no limite de 8 da plataforma | Criação na plataforma |
-| Kit do time contraria as três aprovações | Criação na plataforma |
-| Tabela de comportamento obrigatória na exportação | Time |
+| Arquivo exportado sem `tools`, `effort`, `maxTurns` e `hooks` | Superado: a criação não usa a plataforma. O `validate.mjs` continua exigindo os campos |
+| Time de 14 não cabe no limite de 8 da plataforma | Superado: a criação não usa a plataforma |
+| Kit do time contraria as três aprovações | Superado: o kit não é usado |
+| Tabela de comportamento obrigatória na exportação | Superado: a tabela não entra nos agentes |
 | `profile-template.md` citado como escrito, mas ausente do repositório | Excluído por você; conteúdo refeito em Modelo do perfil, para criação junto com o vault |
 | Fichas dos 7 complementares inexistentes | `fichas-nucleo.md`, fichas 8 a 14, aprovadas em F2; Ordem de execução, pré-condição; critério A3 |
 
@@ -876,4 +876,12 @@ Decisões de 28/12/2026:
 | Publicação após a aprovação 3 (L17) | [Publicação](#publicação); Verificação 12 |
 | Início e fim da demanda (L16) | [Início e fim da demanda](#início-e-fim-da-demanda); Verificação 12 |
 | Fluxo próprio de correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida); critérios C2 e C3 |
+| Projeto sem remoto (L27) | [Publicação](#publicação); [Início e fim da demanda](#início-e-fim-da-demanda); Verificação 12 |
+| Branch criada depois da consulta ao vault (L28) | [Fluxo](#fluxo), etapas 0 e 1; [Fluxo de correção rápida](#fluxo-de-correção-rápida), R0 e R1; [Git](#git); Verificação 9 |
+| Seções das notas no pacote (L29) | [Plano do vault](plano-atlas-sinapse.md#pacote-de-gravação); template do `tech-lead-agent` |
+| Banco de teste no `docs-agent` (L30) | [Ambiente e banco de teste](#ambiente-e-banco-de-teste); Verificação 13 |
+| Prova do teste de regressão (L31) e arquivos novos na revisão (L32) | [Fluxo](#fluxo), regras gerais; Verificação 9 |
+| Revisão dos testes (L34) e teto de 15 acionamentos (L35) na correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida), R6; [Modelos, custo e limites](#modelos-custo-e-limites); Verificação 9 |
+| Skill da linguagem no perfil (L33) | ficha e template do `architect-agent` |
+| Criação dos agentes pelo Claude Code | [Criação dos agentes](#criação-dos-agentes); [Ordem de execução](#ordem-de-execução) |
 | Separação do plano em três arquivos | este plano, [skills](plano-skills.md) e [vault](plano-atlas-sinapse.md) |

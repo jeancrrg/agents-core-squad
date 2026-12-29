@@ -4,8 +4,8 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** os 14 agentes podem ser criados. Todos os pontos L01 a L26 têm decisão, F1 a F5 estão aprovados e T1 a T7 têm resultado registrado.
-- **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
+- **Veredito:** os 14 agentes podem ser criados. Todos os pontos L01 a L35 têm decisão, F1 a F5 estão aprovados e T1 a T7 têm resultado registrado.
+- **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases, e pelo Claude Code, com o My Agent Studio só como referência
 
 ## Painel
 
@@ -15,6 +15,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 | [Importantes](#importantes) (L09 a L18 e L26) | 11 | 11 |
 | [Menores](#menores) (L19 a L25) | 7 | 7 |
 | [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 5 |
+| [Segunda leitura](#segunda-leitura) (L27 a L35) | 9 | 9 |
 | [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 7 |
 
 ## Como usar este arquivo
@@ -42,7 +43,7 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 | [Plano do vault](plano-atlas-sinapse.md): estrutura, modelos de nota e configuração | escrito, separado do plano do time em 28/12/2026 |
 | [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; aceitas em P12, com validação na implementação |
 | [Fichas](fichas-nucleo.md) dos 7 agentes complementares | escritas e aprovadas em 28/12/2026 (F2) |
-| [Templates da plataforma](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
+| [Templates dos agentes](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
 | 14 modelos de nota do vault | seções no plano do vault, com o conteúdo completo só do `profile-template.md`; nenhum arquivo criado |
 | `guard.mjs`, `install.mjs`, `validate.mjs`, testes e skill `squad-init` | não existem; previstos na ordem de execução |
 | Vault `atlas-sinapse` | não existe; previsto na ordem de execução |
@@ -237,13 +238,29 @@ Precisam de decisão antes de iniciar a criação.
 
 | # | Ponto | Proposta | Onde atualizar | Situação | Decisão |
 |---|---|---|---|---|---|
-| L19 | O instalador grava o caminho do vault no agente, mas não há marcador nem conferência | Criar `{{VAULT_PATH}}` e conferir no `validate.mjs` | plano; template `vault-keeper-agent` | `RESOLVIDO` | Aceito em 28/12/2026. O marcador fica na regra 13 do template |
+| L19 | O instalador grava o caminho do vault no agente, mas não há marcador nem conferência | Criar `{{VAULT_PATH}}` e conferir no `validate.mjs` | plano; template `vault-keeper-agent` | `RESOLVIDO` | Aceito em 28/12/2026. O marcador fica na regra 9 do template |
 | L20 | `/squad-init` com o time já ativo: o guard recusaria `git init` e o commit inicial na branch base | Rodar só em sessão sem o time, ou criar exceção para repositório sem commit | plano; plano das skills; template `tech-lead-agent` | `RESOLVIDO` | Em 28/12/2026, aceito rodar só em sessão sem o time, sem exceção no guard |
 | L21 | Só o `security-agent` é proibido de enviar código ou nome do projeto em buscas | Estender a regra a todos com acesso à web | regras comuns das fichas; templates com web | `RESOLVIDO` | Aceito em 28/12/2026. É regra no texto dos agentes, sem trava no guard |
 | L22 | O guard confere o local da gravação no vault, não o momento | Declarar como risco aceito, como na aprovação 1 | plano; plano do vault | `RISCO ACEITO` | Risco aceito em 28/12/2026 |
 | L23 | Testes B4 a B7 sem tarefa típica definida nem número de repetições | Definir um cenário por agente e 3 execuções de cada | plano | `RESOLVIDO` | Aceito em 28/12/2026. Cenários no plano, no bloco B dos [critérios de pronto](plano-time-de-agentes.md#critérios-de-pronto) |
 | L24 | "Situação" das tarefas sem valores definidos | Usar `planejada`, `implementada` e `cancelada` | plano do vault (Modelos de nota) | `RESOLVIDO` | Aceito em 28/12/2026 |
 | L25 | Repositório sem nenhum commit | Fazer um commit inicial antes das correções | repositório | `RESOLVIDO` | Aceito: commit inicial feito em 28/12/2026 |
+
+## Segunda leitura
+
+Lacunas encontradas em 28/12/2026, em nova leitura de todos os arquivos. Você pediu a aplicação de L27 a L33 e aceitou as propostas de L34 e L35 no mesmo dia.
+
+| # | Ponto | Decisão | Onde foi aplicada | Situação |
+|---|---|---|---|---|
+| L27 | Projeto sem remoto não tinha como publicar nem encerrar a demanda | Sem remoto, a demanda encerra com commits locais e aviso; o time não cria remoto | planos do time, das skills e do vault; ficha 1; template `tech-lead-agent` | `RESOLVIDO` |
+| L28 | A branch era criada na etapa 0, mas a branch base só vinha do vault na etapa 1 | A branch é criada depois da consulta ao vault; na primeira demanda, você confirma a base | plano; fichas 1 e 3; templates `tech-lead-agent` e `architect-agent` | `RESOLVIDO` |
+| L29 | O `tech-lead-agent` não conhecia as seções exigidas pelo `vault-keeper-agent` | Documento "Seções das notas do vault" no template | plano do vault; ficha 1; template `tech-lead-agent` | `RESOLVIDO` |
+| L30 | O `docs-agent` podia executar comando com banco não confirmado | Mesma regra dos demais agentes que executam comandos | plano; ficha 14; template `docs-agent` | `RESOLVIDO` |
+| L31 | Não havia como provar o teste de regressão com a correção já em commit | A correção é desfeita e refeita só por edição, com `git diff` vazio no fim | plano; fichas 1, 4 e 8 a 10; templates `tech-lead-agent` e dos quatro devs | `RESOLVIDO` |
+| L32 | Arquivo novo sem commit não aparece no `git diff` e podia ficar sem revisão | O `tech-lead-agent` lista os novos à parte, e quem revisa os lê inteiros | plano; fichas 1 e 5; templates `tech-lead-agent` e `reviewer-agent` | `RESOLVIDO` |
+| L33 | O levantamento do perfil não trazia a skill da linguagem | Campo incluído, com a skill informada na delegação | plano das skills; ficha 3; templates `architect-agent` e `tech-lead-agent` | `RESOLVIDO` |
+| L34 | Na correção rápida, os testes novos não eram revisados | O `reviewer-agent` os revisa na R6, como na etapa 8; achado bloqueante conta ciclo | plano; fichas 1 e 5; templates `tech-lead-agent` e `reviewer-agent` | `RESOLVIDO` |
+| L35 | O teto de 10 acionamentos não cobria uma correção rápida com todos os especialistas | Teto de 15 | plano; template `tech-lead-agent` | `RESOLVIDO` |
 
 ## Aprovações formais
 
@@ -279,6 +296,8 @@ Mudanças feitas por decisões posteriores a F2, apresentadas a você em cada po
 | 7. `vault-keeper-agent` | conferência do pacote e limite da 1ª atualização; consulta na correção rápida; tratamento de PR recusado; gravação mesmo sobre edição sua | L02, L04, L01, L16 e L18 |
 | 13. `devops-agent` | variáveis de infra no `.env.example`, agora com exemplo local; nenhum comando com banco sem confirmação | L07 |
 
+**Mudanças da segunda leitura (L27 a L35):** fichas 1, 3, 4, 5, 8, 9, 10 e 14, com o conteúdo descrito em [Segunda leitura](#segunda-leitura). Os 14 templates também mudaram de forma, sem as instruções da plataforma.
+
 ### Detalhes sem confirmação expressa
 
 Regras acrescentadas ao aplicar suas decisões e já apresentadas a você. Valem como estão escritas até você pedir mudança.
@@ -305,6 +324,10 @@ Regras acrescentadas ao aplicar suas decisões e já apresentadas a você. Valem
 | Correção em demanda com PR ainda aberto atualiza o mesmo PR, sem abrir outro | L17 |
 | A publicação com push e PR para a `master` vale também na correção rápida (R7) | L17 |
 | A 2ª gravação no vault continua entre o commit dos testes e o push | L17 |
+| Remoto sem a branch base: o time avisa e pergunta antes do push | L27 |
+| Remoto que não é do GitHub: push feito, e PR aberto por você com o texto entregue | L27 |
+| Se não der para desfazer a correção com segurança, a prova do teste de regressão fica `NÃO VALIDADO` | L31 |
+| A tabela de comportamento de 0 a 100, o emoji e os itens padrão da plataforma não entram nos agentes | criação pelo Claude Code |
 | O time não apaga o código que sobra na pasta; a próxima demanda lista os arquivos e pergunta como seguir | L05 |
 
 ## Premissas técnicas
@@ -346,9 +369,9 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 5. L08: regras da implementação no template do `tech-lead-agent`. Concluído; os pontos restantes o atualizam quando forem decididos.
 6. F3 e F5: aprovação dos modelos de nota e dos templates. Concluídos; se um ponto restante os alterar, só a mudança é reapresentada.
 7. T1 a T7: teste das premissas. Concluído; só T3 falhou, sem mudar o desenho do guard.
-8. Criação dos 14 agentes na plataforma, de uma só vez.
+8. Criação dos 14 agentes pelo Claude Code, de uma só vez, na etapa 5 da [ordem de execução](plano-time-de-agentes.md#ordem-de-execução).
 
-**Pronto para criar os agentes quando:** L01 a L18 e L26 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T7 tiverem resultado registrado.
+**Pronto para criar os agentes quando:** L01 a L18 e L26 a L35 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T7 tiverem resultado registrado.
 
 ## Histórico
 
@@ -385,3 +408,6 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L19 a L21, L23 e L24 resolvidos e L22 com risco aceito; todos os pontos L01 a L26 com decisão. Templates alterados depois de F5: `vault-keeper-agent` (L19), `tech-lead-agent` (L20) e os 6 agentes com web além do `security-agent` (L21) |
 | 28/12/2026 | T1 a T7 testados: seis passaram; T3 falhou, e o guard passa a decidir só pelo `agent_type`. Critério A2 marcado no plano; os 14 agentes podem ser criados |
 | 28/12/2026 | Reforçado no plano, a pedido seu: nomes de arquivos e código do guard, dos scripts e dos testes todos em inglês |
+| 28/12/2026 | L27 a L33 abertos e resolvidos na segunda leitura; planos, fichas e templates ajustados |
+| 28/12/2026 | Criação dos agentes passa a ser feita pelo Claude Code, a pedido seu; o My Agent Studio fica só como referência dos pontos a definir. Guia e 14 templates sem instruções da plataforma |
+| 28/12/2026 | L34 e L35 resolvidos, por decisão sua: testes da correção rápida revisados pelo `reviewer-agent` e teto de 15 acionamentos |
