@@ -47,7 +47,7 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 | [Templates dos agentes](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
 | 14 modelos de nota do vault | criados em `src/shared/templates/` e copiados para `99-templates/` do vault |
 | `guard.mjs`, `install.mjs`, `validate.mjs` e testes | criados em 28/12/2026; instalação testada só em pasta temporária |
-| Skill `squad-init` | não existe; prevista na etapa 5 da ordem de execução |
+| Skill `squad-init`, `README.md` e `CLAUDE.md` | criados em 28/12/2026; a skill ainda não rodou em um projeto |
 | Vault `atlas-sinapse` | criado em 28/12/2026, com `git init` e sem commit; o primeiro é seu |
 | Agentes em `src/agents/` | os 14 criados em 28/12/2026; aguardam sua validação e não estão instalados |
 | Histórico do repositório | commit inicial feito em 28/12/2026, com plano, fichas, templates e esta auditoria |

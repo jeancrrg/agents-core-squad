@@ -149,7 +149,7 @@ Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](p
 
 | Skill | Conteúdo aprovado por você | Arquivo criado | `validate.mjs` passa |
 |---|---|---|---|
-| `squad-init` | ☑ P6, 28/12/2026 | ☐ | ☐ |
+| `squad-init` | ☑ P6, 28/12/2026 | ☑ 28/12/2026 | ☑ 28/12/2026 |
 | `squad-standards-java` | ☐ | ☐ | ☐ |
 | `squad-standards-api` | ☐ | ☐ | ☐ |
 | `squad-standards-database` | ☐ | ☐ | ☐ |
