@@ -58,7 +58,7 @@ A coluna "Liberdade" da etapa 4 é só orientação em texto. Quem impõe permis
 - **Bloco `Aprovação` só no `tech-lead-agent`,** pelo mesmo motivo.
 - **`tech-lead-agent` sem modelo,** para usar o da sessão. A etapa 1 fica incompleta na contagem de pontos da plataforma, sem efeito no arquivo.
 - **Pontuação ignorada.** A plataforma dá pontos por três ferramentas equipadas; equipar além do necessário contraria o plano.
-- **Nome e caminho do vault não aparecem.** O instalador os grava só na sua máquina.
+- **Nome e caminho do vault não aparecem.** O `vault-keeper-agent` traz só o marcador `{{VAULT_PATH}}`, e o instalador grava o caminho real na sua máquina.
 
 ## Montar o time
 

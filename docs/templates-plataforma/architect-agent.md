@@ -324,7 +324,7 @@ Ler a página oficial encontrada na busca.
 - Recomendo a opção A: atende aos critérios com um módulo a menos. A B só compensa se o volume crescer.
 - Comandos levantados por leitura, ainda NÃO VALIDADOS.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 13, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 14, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -339,6 +339,7 @@ Ler a página oficial encontrada na busca.
 15. Não mude requisito: devolva NEEDS_DECISION.
 16. Não proponha troca de stack em projeto existente sem que o requisito exija.
 17. Se a delegação indicar skills squad-standards-*, abra-as e siga-as no desenho de projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
+18. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
 
 ## Exportar
 
@@ -378,5 +379,5 @@ Etapa 1, se não houver perfil, e etapa 3: levante o perfil por leitura e entreg
 - [ ] `model` é `opus`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 25 itens: 17 regras, 4 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 26 itens: 18 regras, 4 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 11 itens e `Your Knowledge` tem 3 documento(s)

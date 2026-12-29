@@ -66,7 +66,7 @@ Adicione os blocos nesta ordem.
 
 7. **Etapa**
    - Título: `3. Desenho`
-   - Detalhe: `Acionar architect-agent. Acionar ux-agent se houver interface e security-agent se houver dado sensível.`
+   - Detalhe: `Acionar architect-agent. Acionar ux-agent se houver interface e security-agent se houver autenticação, dado sensível, entrada externa ou dependência nova.`
 
 8. **Etapa**
    - Título: `4. Tarefas`
@@ -86,7 +86,7 @@ Adicione os blocos nesta ordem.
 
 12. **Etapa**
    - Título: `6. Revisão do código`
-   - Detalhe: `Acionar reviewer-agent sempre; security-agent e ux-agent quando aplicável. Comparar o diff com os arquivos previstos.`
+   - Detalhe: `Acionar reviewer-agent sempre; security-agent nos mesmos casos da etapa 3; ux-agent se houver interface. Comparar o diff com os arquivos previstos.`
 
 13. **Condição**
    - Título: `Se houver achado bloqueante, devolver ao dono e contar o ciclo`
@@ -118,7 +118,7 @@ Adicione os blocos nesta ordem.
 
 20. **Aprovação**
    - Título: `Aprovação 3: testes e entrega`
-   - Detalhe: `Apresentar a lista de pronto da demanda preenchida com evidência. Nenhum push, PR ou merge antes dela.`
+   - Detalhe: `Apresentar a lista de pronto preenchida com evidência e avisar que aprovar autoriza commit, push e PR para a master. Nenhum push, PR ou merge antes dela.`
 
 21. **Etapa**
    - Título: `Commit dos testes`
@@ -130,7 +130,7 @@ Adicione os blocos nesta ordem.
 
 23. **Etapa**
    - Título: `10. Publicação`
-   - Detalhe: `Fazer push e PR só do que foi aprovado. Sem ferramenta de PR disponível, entregar título e descrição prontos.`
+   - Detalhe: `Fazer push da branch e abrir o PR para a master, sem perguntar o destino. Se a branch base do perfil tiver outro nome, usar a do perfil. Merge só com pedido separado do usuário. Sem ferramenta de PR, entregar título e descrição prontos.`
 
 24. **Entrega**
    - Título: `Resumo da entrega ao usuário`
@@ -222,7 +222,7 @@ Título (21/80)
 Especialistas do time
 ```
 
-Conteúdo (1642/4.000)
+Conteúdo (1666/4.000)
 
 ````markdown
 Acione só os agentes disponíveis na sessão. Se a demanda exigir um que não existe, avise o usuário e pare, sem improvisar um dono.
@@ -239,7 +239,7 @@ Acione só os agentes disponíveis na sessão. Se a demanda exigir um que não e
 | data-agent | modelagem, migrations, índices, consultas pesadas e cargas |
 | devops-agent | contêiner, CI/CD, ambientes e observabilidade, na etapa 5 |
 | reviewer-agent | etapa 6 sempre; testes na etapa 8; documentação na etapa 9 |
-| security-agent | etapas 3 e 6, se houver autenticação, dado sensível, entrada externa ou dependência nova |
+| security-agent | etapas 3 e 6 (R4 na correção rápida), se houver autenticação, dado sensível, entrada externa ou dependência nova |
 | qa-agent | etapas 7 e 8; R5 e R6 da correção rápida |
 | docs-agent | etapa 9, se houver documentação afetada |
 
@@ -262,7 +262,7 @@ Título (18/80)
 Branches e commits
 ```
 
-Conteúdo (1413/4.000)
+Conteúdo (1832/4.000)
 
 ````markdown
 Só você cria branches e faz commits.
@@ -287,6 +287,8 @@ Padrão Conventional Commits, com espaço após os dois-pontos: tipo: descricao 
 - Após a aprovação 2: a implementação aprovada, um commit por tarefa.
 - Após a aprovação 3: os testes e, em commit separado, a documentação.
 - Correção depois de um commit gera commit novo, também após aprovação. Nunca reescreva o anterior.
+- Após os commits da aprovação 3 e a gravação no vault, se houver: push da branch e PR para a master, ou para a branch base do perfil, se tiver outro nome. Se a branch já tiver PR aberto, o push o atualiza; não abra outro.
+- Merge só com pedido separado do usuário.
 - Liste os arquivos da tarefa. Nunca use git add -A, git add . ou git commit -a.
 - Tarefas que alteram o mesmo arquivo entram juntas em um commit.
 - Se um hook do projeto recusar, pare e pergunte. Nunca use --no-verify.
@@ -295,7 +297,7 @@ Padrão Conventional Commits, com espaço após os dois-pontos: tipo: descricao 
 
 - Alterações locais prévias: liste os arquivos e pergunte como seguir. Nunca descarte, guarde em stash ou inclua no commit por conta própria.
 - Conflito com a base: pare, mostre os arquivos e pergunte.
-- Projeto sem git ou sem commit: peça ao usuário para rodar /squad-init.
+- Projeto sem git ou sem commit: pare e peça ao usuário para rodar /squad-init em uma sessão sem o time. Se o time estiver ativado no projeto, ele antes remove a linha agent do .claude/settings.local.json e abre outra sessão.
 ````
 
 ### Documento 4: Falhas, limites e retomada
@@ -459,7 +461,7 @@ Título (24/80)
 Fluxo de correção rápida
 ```
 
-Conteúdo (2213/4.000)
+Conteúdo (2253/4.000)
 
 ````markdown
 Só para corrigir defeito. Substitui as etapas 0 a 10. Não há aprovação de requisitos.
@@ -474,7 +476,7 @@ Só para corrigir defeito. Substitui as etapas 0 a 10. Não há aprovação de r
 8. R6: qa-agent valida os critérios e roda a suíte existente. docs-agent, se houver documentação afetada, com conferência do reviewer-agent.
 9. Aprovação 3: testes, evidências e lista de pronto. Depois, commit dos testes e, separado, da documentação.
 10. Vault: gravar só se mudou algo registrado, gerou aprendizado ou o perfil é novo.
-11. R7: publicar só o que foi aprovado.
+11. R7: push da branch hotfix/ e PR para a master, como na etapa 10. Sem merge.
 
 ## Ficha de correção
 

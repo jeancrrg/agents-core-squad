@@ -105,7 +105,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 **Para que serve:** os agentes ficam instalados na sua máquina, mas nenhum projeto os usa sozinho. O `/squad-init` liga o time em um projeto: depois dele, toda sessão aberta naquela pasta começa com o `tech-lead-agent`. Roda uma vez por projeto, só quando você digita o comando (`disable-model-invocation: true`).
 
 **Passo a passo**
-1. Confere se os agentes do time estão instalados em `~/.claude`.
+1. Confere se a sessão está sem o time. Se o `tech-lead-agent` estiver ativo, para sem alterar nada e explica como abrir uma sessão sem ele, porque o guard recusaria o `git init` e o commit inicial. Depois, confere se os agentes do time estão instalados em `~/.claude`.
 2. Confere o git. Sem repositório, pede confirmação para `git init`. Sem nenhum commit, mostra os arquivos e pede confirmação para o commit inicial `chore: initial commit`, sem incluir `.env` ou credenciais. Em pasta vazia, o commit é vazio.
 3. Procura agentes próprios em `.claude/agents/`. Se houver, avisa quais têm o mesmo nome e prevalecem, e pergunta se continua.
 4. Mostra a linha `"agent": "tech-lead-agent"` que entrará no `.claude/settings.local.json` e grava só com sua confirmação, preservando o resto do arquivo.
@@ -115,7 +115,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 
 **O que não faz:** não analisa código, não define stack, não cria branch de demanda, não acessa nem cita o vault. O levantamento do perfil é da etapa 1, na primeira demanda.
 
-**Para desativar:** remova a linha `agent` do `.claude/settings.local.json`.
+**Para desativar:** remova a linha `agent` do `.claude/settings.local.json` e abra uma nova sessão. O mesmo serve para rodar o `/squad-init` de novo em um projeto já ativado.
 
 ## Criação das skills
 

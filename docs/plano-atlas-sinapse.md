@@ -8,7 +8,7 @@ Criação e configuração do vault Obsidian usado pelo Agent Core Squad. Faz pa
 | [Skills](plano-skills.md) | `squad-init` e skills de padrões |
 | Este arquivo | estrutura, modelos de nota, configuração e regras de gravação do vault |
 
-As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault são L18, L19, L22 e L24.
+As decisões da [auditoria](auditoria.md) que afetam o vault já estão aplicadas aqui.
 
 ## Decisões
 
@@ -22,6 +22,8 @@ As lacunas em aberto estão na [auditoria](auditoria.md). As que afetam o vault 
 | Atualização do vault | Somente após a aprovação 1 e após a aprovação final (hoje, a 3) | sua escolha; a final passou de 2 para 3 com a nova aprovação |
 | Demanda em andamento | Requisitos, desenho e tarefas gravados uma única vez, após a aprovação 1; tarefas marcadas como implementadas somente após a aprovação 3 | sua escolha |
 | Localização do projeto no vault | Índice em `00-home/projects-index.md`, com nome, caminho local e remoto git; sem apontamento no projeto | sua escolha |
+| Momento da gravação | O guard confere o local, não o momento: gravar só após as aprovações 1 e 3 ou o mapeamento aprovado depende do texto dos agentes | risco aceito por você em 28/12/2026 (L22) |
+| Edição sua no vault | O `vault-keeper-agent` pode sobrescrevê-la, sem detectar nem avisar, nas seções que o pacote traz; as demais seções são preservadas | risco aceito por você em 28/12/2026 (L18) |
 | Commits do vault | Feitos por você, para validar o que foi gravado; o time só grava as notas | sua escolha |
 | Specs e ADRs | Só no vault; o projeto não tem `docs/squad/` nem `docs/adr/` | sua escolha |
 | Acesso ao vault | Pasta incluída em `permissions.additionalDirectories` do `~/.claude/settings.json`; só o `vault-keeper-agent` lê e grava | sua escolha |
@@ -232,7 +234,7 @@ tags: []
 | `adr-template.md` | Contexto, decisão, alternativas descartadas, consequências, o que substitui |
 | `requirements-template.md` | Problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados, dúvidas resolvidas |
 | `design-template.md` | Resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos, ADRs |
-| `tasks-template.md` | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação, commit feito |
+| `tasks-template.md` | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação (`planejada`, `implementada` ou `cancelada`), commit feito. `planejada` na 1ª atualização; `implementada` na 2ª; `cancelada` quando a tarefa ou a demanda é cancelada, na próxima atualização permitida |
 | `learning-template.md` | Problema, causa, solução, como evitar, quando se aplica |
 
 Nota sem modelo próprio, como glossário ou visão geral, usa só o cabeçalho e o conteúdo descrito na [Estrutura de pastas](#estrutura-de-pastas). Seção sem informação recebe "Não informado"; nunca é preenchida por suposição.
@@ -356,7 +358,7 @@ O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
 **Regras do `vault-keeper-agent`**
 1. Compara o pacote com o modelo de cada nota antes de gravar.
 2. Em nota nova, seção que não está no conteúdo nem em `NÃO INFORMADO`: devolve `BLOCKED`, com a lista do que falta, e não grava nada desse pacote.
-3. Em nota existente, muda só as seções recebidas e preserva as demais.
+3. Em nota existente, muda só as seções recebidas e preserva as demais. Nas recebidas, vale o pacote, mesmo sobre edição sua.
 4. Escolhe nome, pasta e links pelas convenções do vault e atualiza catálogos, nota de entrada e índice.
 5. Na 1ª atualização, nota fora do que esse momento permite: devolve `BLOCKED` e não grava nada desse pacote. Exceções: marcar como `cancelado` uma demanda anterior que você cancelou e atualizar índice, catálogos e nota de entrada.
 6. Na consulta, separa o que vale hoje do que está `planejado` em demanda ainda não entregue e avisa quando a `origem` de uma nota é uma entrega `cancelado`.
@@ -408,7 +410,7 @@ As verificações 6, 9 e 10 do [plano do time](plano-time-de-agentes.md#verifica
 
 Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](plano-time-de-agentes.md#critérios-de-pronto).
 
-- [ ] A4. As seções dos 14 modelos de nota aprovadas, incluindo `profile-template.md`. *Aceitas em P11; falta aplicar as correções da auditoria.*
+- [x] A4. As seções dos 14 modelos de nota aprovadas, incluindo `profile-template.md`. *28/12/2026: aceitas em P11 e aprovadas em F3. Modelo alterado por ponto da auditoria é reapresentado a você.*
 - [ ] C4. Só o `vault-keeper-agent` acessa o vault. *Verificação 17.*
 - [ ] C5. O vault muda só nos dois momentos do fluxo e no mapeamento aprovado. *Verificação 9 e 18.*
 - [ ] C6. O projeto não contém menção ao vault. *Verificação 16.*

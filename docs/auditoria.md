@@ -4,7 +4,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** ainda não criar os agentes. As lacunas bloqueantes foram resolvidas; faltam pontos importantes e menores, F3, F5 e os testes T1 a T7.
+- **Veredito:** ainda não criar os agentes. Todos os pontos L01 a L26 têm decisão; faltam os testes T1 a T7.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases
 
 ## Painel
@@ -12,9 +12,9 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 | Grupo | Total | Resolvidos ou com risco aceito |
 |---|---|---|
 | [Bloqueantes](#bloqueantes) (L01 a L08) | 8 | 8 |
-| [Importantes](#importantes) (L09 a L18 e L26) | 11 | 6 |
-| [Menores](#menores) (L19 a L25) | 7 | 1 |
-| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 3 |
+| [Importantes](#importantes) (L09 a L18 e L26) | 11 | 11 |
+| [Menores](#menores) (L19 a L25) | 7 | 7 |
+| [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 5 |
 | [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 0 |
 
 ## Como usar este arquivo
@@ -124,7 +124,7 @@ Precisam de decisão antes de criar qualquer agente.
   - dependência nova que surge na implementação.
 - **Proposta:** acrescentar um ou dois documentos de conhecimento. O template usa 10 dos 12 permitidos.
 - **Onde atualizar:** plano (Fluxo); fichas 1, 4 e 8 a 10; templates `tech-lead-agent` e dos quatro devs.
-- **Depois desta decisão:** L12, L15, L17, L18 e L20 ainda podem acrescentar regras ao template. Cada ponto o atualiza quando for decidido, e o texto final é aprovado em F5.
+- **Depois desta decisão:** L12, L17 e L20 alteraram o template depois de F5, e só as mudanças foram reapresentadas a você.
 - **Decisão:** em 28/12/2026, aceito um documento novo no template, "Regras da implementação", com linha de base, projeto vazio, arquivo compartilhado, agentes em paralelo e dependência nova. Para dependência nova no meio da implementação, a sua autorização basta, sem voltar à aprovação 1, a menos que ela mude o escopo ou a arquitetura; o `security-agent` a confere na revisão.
 
 ## Importantes
@@ -157,22 +157,22 @@ Precisam de decisão antes de iniciar a criação.
 
 ### L12. Gatilho do `security-agent` em duas versões
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** o fluxo do plano e o passo 3 do `tech-lead-agent` citam só "dado sensível". O documento de especialistas cita autenticação, dado sensível, entrada externa e dependência nova.
 - **Proposta:** usar a lista de quatro casos em todos os lugares.
 - **Onde atualizar:** plano (Fluxo); template `tech-lead-agent`.
-- **Decisão:** _pendente_
+- **Decisão:** proposta aceita em 28/12/2026. O `security-agent` é acionado nas etapas 3 e 6 quando houver autenticação, dado sensível, entrada externa ou dependência nova. Na correção rápida, os mesmos casos valem na R4, menos dependência nova, que leva ao fluxo completo.
 
 ### L13. Guard sem especificação técnica
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** as regras estão em prosa. Falta definir como tratar:
   - escrita pelo shell nos agentes de leitura, como `echo > arquivo`;
   - escrita fora da pasta do projeto, que nenhuma regra geral impede;
   - `Grep` em uma pasta que contém `.env`.
 - **Proposta:** agentes de leitura usam uma lista de comandos permitidos; os demais escrevem só dentro do projeto; busca que alcance arquivo de segredo é recusada ou o exclui.
 - **Onde atualizar:** plano (Ferramentas e permissões, Verificação 3).
-- **Decisão:** _pendente_
+- **Decisão:** proposta aceita em 28/12/2026, com recusa na busca. Agentes de leitura usam só os comandos de uma lista; os demais escrevem só dentro do projeto, e o `vault-keeper-agent`, só no vault; busca que alcance arquivo de segredo é recusada com o motivo, para o agente refazê-la sem ele. Detalhes no plano, em [Ferramentas e permissões](plano-time-de-agentes.md#ferramentas-e-permissões).
 
 ### L14. Critério B6 impossível em parte
 
@@ -184,11 +184,11 @@ Precisam de decisão antes de iniciar a criação.
 
 ### L15. Modo de permissão da sessão indefinido
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** o plano não recomenda um modo. No modo padrão pode haver pergunta a cada edição ou comando, inclusive na gravação do vault. A documentação consultada não informa se a confirmação do guard vale em `bypassPermissions`.
 - **Proposta:** definir o modo recomendado, declarar `bypassPermissions` não suportado até prova em contrário e testar os modos em T4 e T5.
 - **Onde atualizar:** plano (Orquestração, Verificação 5); README futuro.
-- **Decisão:** _pendente_
+- **Decisão:** em 28/12/2026, você definiu o modo `auto`. O restante da proposta foi aplicado: `bypassPermissions` não é suportado até prova em contrário, e os modos são testados em T4 e T5. Se T5 falhar, a confirmação do guard precisa ser redesenhada antes da criação dos agentes. Detalhes no plano, em [Orquestração](plano-time-de-agentes.md#orquestração). O README, quando for criado, registra o modo.
 
 ### L16. Início e fim de uma demanda
 
@@ -200,19 +200,19 @@ Precisam de decisão antes de iniciar a criação.
 
 ### L17. Aprovação 3 não define o que publicar
 
-- **Situação:** `ABERTO`
+- **Situação:** `RESOLVIDO`
 - **Problema:** a etapa 10 publica "só o que foi aprovado", mas as opções são aprovar, ajustar ou cancelar. O destino não é perguntado.
 - **Proposta:** ao aprovar, você escolhe entre manter local, push ou push com PR. Merge é sempre um pedido separado.
 - **Onde atualizar:** plano (Fluxo); ficha 1; template `tech-lead-agent`.
-- **Decisão:** _pendente_
+- **Decisão:** em 28/12/2026, você definiu um caminho único, sem escolha de destino: a aprovação 3 autoriza commit, push e PR para a `master`. Merge continua sendo pedido separado. Detalhes no plano, em [Publicação](plano-time-de-agentes.md#publicação).
 
 ### L18. Detecção de edição sua no vault
 
-- **Situação:** `ABERTO`
+- **Situação:** `RISCO ACEITO`
 - **Problema:** o `vault-keeper-agent` não pode sobrescrever edição sua, mas não tem como detectá-la: não usa git nem guarda registro da última gravação.
-- **Proposta:** antes de cada gravação, o `tech-lead-agent` pede que você confirme que o vault está com commit em dia. A alternativa é guardar o hash das notas gravadas, o que exige ferramenta que o agente não tem hoje.
-- **Onde atualizar:** plano do vault; fichas 1 e 7; templates `tech-lead-agent` e `vault-keeper-agent`.
-- **Decisão:** _pendente_
+- **Proposta (recusada):** antes de cada gravação, o `tech-lead-agent` pede que você confirme que o vault está com commit em dia. A alternativa é guardar o hash das notas gravadas, o que exige ferramenta que o agente não tem hoje.
+- **Onde atualizar:** plano do vault; ficha 7; template `vault-keeper-agent`.
+- **Decisão:** risco aceito em 28/12/2026, sem conferência antes da gravação. O `vault-keeper-agent` pode sobrescrever edição sua nas seções que o pacote traz, sem detectar nem avisar. As demais seções são preservadas. Uma edição sua só pode ser recuperada se você já tiver feito o commit dela no vault.
 
 ### L26. Padrões por linguagem em skill
 
@@ -237,12 +237,12 @@ Precisam de decisão antes de iniciar a criação.
 
 | # | Ponto | Proposta | Onde atualizar | Situação | Decisão |
 |---|---|---|---|---|---|
-| L19 | O instalador grava o caminho do vault no agente, mas não há marcador nem conferência | Criar `{{VAULT_PATH}}` e conferir no `validate.mjs` | plano; template `vault-keeper-agent` | `ABERTO` | _pendente_ |
-| L20 | `/squad-init` com o time já ativo: o guard recusaria `git init` e o commit inicial na branch base | Rodar só em sessão sem o time, ou criar exceção para repositório sem commit | plano; template `tech-lead-agent` | `ABERTO` | _pendente_ |
-| L21 | Só o `security-agent` é proibido de enviar código ou nome do projeto em buscas | Estender a regra a todos com acesso à web | regras comuns das fichas; templates com web | `ABERTO` | _pendente_ |
-| L22 | O guard confere o local da gravação no vault, não o momento | Declarar como risco aceito, como na aprovação 1 | plano | `ABERTO` | _pendente_ |
-| L23 | Testes B4 a B7 sem tarefa típica definida nem número de repetições | Definir um cenário por agente e 3 execuções de cada | plano | `ABERTO` | _pendente_ |
-| L24 | "Situação" das tarefas sem valores definidos | Usar `planejada`, `implementada` e `cancelada` | plano do vault (Modelos de nota) | `ABERTO` | _pendente_ |
+| L19 | O instalador grava o caminho do vault no agente, mas não há marcador nem conferência | Criar `{{VAULT_PATH}}` e conferir no `validate.mjs` | plano; template `vault-keeper-agent` | `RESOLVIDO` | Aceito em 28/12/2026. O marcador fica na regra 13 do template |
+| L20 | `/squad-init` com o time já ativo: o guard recusaria `git init` e o commit inicial na branch base | Rodar só em sessão sem o time, ou criar exceção para repositório sem commit | plano; plano das skills; template `tech-lead-agent` | `RESOLVIDO` | Em 28/12/2026, aceito rodar só em sessão sem o time, sem exceção no guard |
+| L21 | Só o `security-agent` é proibido de enviar código ou nome do projeto em buscas | Estender a regra a todos com acesso à web | regras comuns das fichas; templates com web | `RESOLVIDO` | Aceito em 28/12/2026. É regra no texto dos agentes, sem trava no guard |
+| L22 | O guard confere o local da gravação no vault, não o momento | Declarar como risco aceito, como na aprovação 1 | plano; plano do vault | `RISCO ACEITO` | Risco aceito em 28/12/2026 |
+| L23 | Testes B4 a B7 sem tarefa típica definida nem número de repetições | Definir um cenário por agente e 3 execuções de cada | plano | `RESOLVIDO` | Aceito em 28/12/2026. Cenários no plano, no bloco B dos [critérios de pronto](plano-time-de-agentes.md#critérios-de-pronto) |
+| L24 | "Situação" das tarefas sem valores definidos | Usar `planejada`, `implementada` e `cancelada` | plano do vault (Modelos de nota) | `RESOLVIDO` | Aceito em 28/12/2026 |
 | L25 | Repositório sem nenhum commit | Fazer um commit inicial antes das correções | repositório | `RESOLVIDO` | Aceito: commit inicial feito em 28/12/2026 |
 
 ## Aprovações formais
@@ -251,9 +251,9 @@ Precisam de decisão antes de iniciar a criação.
 |---|---|---|---|
 | F1 | Aceite de P1 a P15, no [plano](plano-time-de-agentes.md#itens-aceitos) | `RESOLVIDO` | Todos aceitos em 28/12/2026, com as [ressalvas](#ressalvas-de-f1) abaixo |
 | F2 | Aprovação das 14 fichas: as 7 do [núcleo](fichas-nucleo.md), aceitas em P12, e as 7 complementares (8 a 14) | `RESOLVIDO` | Aprovadas em 28/12/2026. As do núcleo mantêm a ressalva de validação na implementação. Se uma lacuna alterar uma ficha, só a mudança é reapresentada |
-| F3 | Aprovação das seções dos 14 modelos de nota, já aceitas em P11, depois das correções | `ABERTO` | _pendente_ |
+| F3 | Aprovação das seções dos 14 modelos de nota, já aceitas em P11, depois das correções | `RESOLVIDO` | Aprovadas em 28/12/2026. Se um ponto ainda aberto alterar um modelo, só a mudança é reapresentada |
 | F4 | Origem do `profile-template.md` | `RESOLVIDO` | O arquivo original foi excluído por você. O conteúdo está no plano do vault, em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil), e o arquivo é criado junto com o vault |
-| F5 | Aprovação dos 14 templates, já aceitos em P15, depois das correções | `ABERTO` | _pendente_ |
+| F5 | Aprovação dos 14 templates, já aceitos em P15, depois das correções | `RESOLVIDO` | Aprovados em 28/12/2026. Se um ponto ainda aberto alterar um template, só a mudança é reapresentada |
 
 ### Ressalvas de F1
 
@@ -270,13 +270,13 @@ Mudanças feitas por decisões posteriores a F2, apresentadas a você em cada po
 
 | Ficha | O que mudou | Origem |
 |---|---|---|
-| Regras comuns | uso das skills de padrões; ficha de correção no lugar de requisitos, desenho e tarefas; `.env` só seu e campo `BANCO DE TESTE` na delegação | L26, L01 e L07 |
-| 1. `tech-lead-agent` | indicação das skills, pacote de gravação, passos da correção rápida, conferência do ambiente de teste, reabertura da demanda, retomada sem commit e testes ajustados na aprovação 2 e regras da implementação | L26, L02, L01, L07, L16, L05, L06 e L08 |
+| Regras comuns | uso das skills de padrões; ficha de correção no lugar de requisitos, desenho e tarefas; `.env` só seu e campo `BANCO DE TESTE` na delegação; buscas na web sem código, nome do projeto ou dado seu | L26, L01, L07 e L21 |
+| 1. `tech-lead-agent` | indicação das skills, pacote de gravação, passos da correção rápida, conferência do ambiente de teste, reabertura da demanda, retomada sem commit, testes ajustados na aprovação 2, regras da implementação e publicação com push e PR para a `master` | L26, L02, L01, L07, L16, L05, L06, L08 e L17 |
 | 2. `product-agent` e 3. `architect-agent` | passos do mapeamento inicial; na 3, também o perfil na correção rápida e o levantamento do ambiente de teste | L03, L01 e L07 |
 | 4. `backend-agent`, 8. `frontend-agent`, 9. `mobile-agent` e 10. `data-agent` | escrita do `.env.example`; nenhum teste com banco sem confirmação; ajuste de teste existente; dependência nova só com a sua autorização | L07, L06 e L08 |
 | 5. `reviewer-agent` | comparação com as skills de padrões; atuação na correção rápida; conferência do `.env.example` e de teste existente alterado | L26, L01, L07 e L06 |
 | 6. `qa-agent` | atuação na correção rápida; nenhum teste com banco sem confirmação | L01 e L07 |
-| 7. `vault-keeper-agent` | conferência do pacote e limite da 1ª atualização; consulta na correção rápida; tratamento de PR recusado | L02, L04, L01 e L16 |
+| 7. `vault-keeper-agent` | conferência do pacote e limite da 1ª atualização; consulta na correção rápida; tratamento de PR recusado; gravação mesmo sobre edição sua | L02, L04, L01, L16 e L18 |
 | 13. `devops-agent` | variáveis de infra no `.env.example`, agora com exemplo local; nenhum comando com banco sem confirmação | L07 |
 
 ### Detalhes sem confirmação expressa
@@ -295,6 +295,16 @@ Regras acrescentadas ao aplicar suas decisões e já apresentadas a você. Valem
 | O time não acompanha PR nem CI depois de publicar; a reabertura parte de você | L16 |
 | Correção de um PR recusado no vault em dois passos: entrega na próxima 1ª atualização e estado atual na próxima 2ª | L16 |
 | Correção depois de a branch ser integrada à base é demanda nova | L16 |
+| Cada situação de teste de B4 a B7 roda 3 vezes, e as 3 precisam passar; B4 e B7 são testados juntos | L23 |
+| Os 14 cenários de teste, com a entrada omitida e o pedido fora do papel | L23 |
+| Lista de comandos permitidos aos agentes de leitura | L13 |
+| `Glob` continua permitido em pasta com segredo, porque mostra só nomes | L13 |
+| Busca com exclusão explícita dos arquivos de segredo é aceita | L13 |
+| `bypassPermissions` não é suportado até T4 provar o contrário | L15 |
+| O PR vai para a branch base do perfil quando ela não se chama `master` | L17 |
+| Correção em demanda com PR ainda aberto atualiza o mesmo PR, sem abrir outro | L17 |
+| A publicação com push e PR para a `master` vale também na correção rápida (R7) | L17 |
+| A 2ª gravação no vault continua entre o commit dos testes e o push | L17 |
 | O time não apaga o código que sobra na pasta; a próxima demanda lista os arquivos e pergunta como seguir | L05 |
 
 ## Premissas técnicas
@@ -330,9 +340,9 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 1. L25: commit inicial, para as correções terem histórico.
 2. L02, L04 e L03: conteúdo e momentos do vault. Concluídos.
 3. L01, L05, L06 e L07: regras do fluxo. Concluídos.
-4. L09 a L18, menos L09, L10, L11, L14 e L16, já decididos, e os pontos menores restantes. Definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
+4. L09 a L24: concluídos. Falta definir o conteúdo das 9 skills de padrões, na prioridade do [plano das skills](plano-skills.md#skills-a-criar).
 5. L08: regras da implementação no template do `tech-lead-agent`. Concluído; os pontos restantes o atualizam quando forem decididos.
-6. Concluir F3 e F5, com as decisões anteriores já aplicadas às fichas, modelos e templates.
+6. F3 e F5: aprovação dos modelos de nota e dos templates. Concluídos; se um ponto restante os alterar, só a mudança é reapresentada.
 7. T1 a T7: teste das premissas. O resultado ainda pode mudar o desenho do guard.
 8. Criação dos 14 agentes na plataforma, de uma só vez.
 
@@ -364,3 +374,10 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L06 resolvido: teste existente só muda com critério aprovado que justifique, conferido na revisão e mostrado na aprovação 2 |
 | 28/12/2026 | L14 resolvido: desvio de papel que o guard não cobre é conferido no diff; texto de B6 ajustado |
 | 28/12/2026 | L08 resolvido: documento "Regras da implementação" no template do `tech-lead-agent`; todas as lacunas bloqueantes resolvidas |
+| 28/12/2026 | F3 e F5 resolvidos: seções dos 14 modelos de nota e 14 templates aprovados; critérios A4 e A5 marcados nos planos |
+| 28/12/2026 | L12 resolvido: `security-agent` acionado em quatro casos, iguais em todos os arquivos |
+| 28/12/2026 | L17 resolvido: a aprovação 3 autoriza commit, push e PR para a `master`; merge é pedido separado. Template do `tech-lead-agent` alterado depois de F5, por L12 e L17 |
+| 28/12/2026 | L18 com risco aceito: o `vault-keeper-agent` pode sobrescrever edição sua, sem conferência prévia. Template dele alterado depois de F5 |
+| 28/12/2026 | L15 resolvido: o time é usado no modo `auto`; `bypassPermissions` não suportado até prova em contrário |
+| 28/12/2026 | L13 resolvido: lista de comandos para agentes de leitura, escrita só dentro do projeto e recusa de busca que alcance segredo; todos os pontos importantes com decisão |
+| 28/12/2026 | L19 a L21, L23 e L24 resolvidos e L22 com risco aceito; todos os pontos L01 a L26 com decisão. Templates alterados depois de F5: `vault-keeper-agent` (L19), `tech-lead-agent` (L20) e os 6 agentes com web além do `security-agent` (L21) |

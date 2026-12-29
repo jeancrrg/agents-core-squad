@@ -256,7 +256,7 @@ Ler a página oficial encontrada na busca.
 - Sem rede, a lista mostra os dados salvos e avisa. Testado no emulador.
 - A compilação nativa não roda nesta máquina: NÃO VALIDADO.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 20, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 21, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -278,6 +278,7 @@ Ler a página oficial encontrada na busca.
 22. Não crie nem altere o .env. Variável nova vai no .env.example da tarefa, com finalidade e exemplo local, sem segredo real.
 23. Sem banco de teste confirmado na delegação, não execute teste nem comando que use banco: declare NÃO VALIDADO. Se não der para separar, não execute a suíte.
 24. Teste existente só muda na implementação se um critério aprovado mudar o comportamento testado; informe teste, motivo e critério. Sem critério que explique a quebra, corrija o código, não o teste.
+25. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
 
 ## Exportar
 
@@ -317,5 +318,5 @@ Etapa 5: aplicativo móvel, com permissões, falta de rede e ciclo de vida. Etap
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 33 itens: 24 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 34 itens: 25 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 10 itens e `Your Knowledge` tem 2 documento(s)

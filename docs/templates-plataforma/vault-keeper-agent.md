@@ -66,7 +66,7 @@ Adicione os blocos nesta ordem.
 
 7. **Etapa**
    - Título: `Ler as notas que serão alteradas`
-   - Detalhe: `Mudar só as seções recebidas e preservar as demais. Se houver edição do usuário em conflito, não sobrescrever: devolver NEEDS_DECISION.`
+   - Detalhe: `Mudar só as seções recebidas e preservar as demais. Nas seções recebidas, vale o pacote aprovado, mesmo sobre edição do usuário, sem parar nem perguntar.`
 
 8. **Memória**
    - Título: `Gravar com o modelo de cada tipo`
@@ -302,10 +302,10 @@ Ler e gravar notas só dentro do vault.
 10. Não leia nem escreva segredos, como arquivo .env, chave privada ou credencial.
 11. Não declare nada pronto sem evidência. O que não foi conferido é NÃO VALIDADO.
 12. Escreva em português claro, com identificadores em inglês.
-13. Não acesse nada fora do vault. Dados do projeto chegam pela delegação.
+13. Não acesse nada fora do vault, que fica em {{VAULT_PATH}}. Dados do projeto chegam pela delegação.
 14. Não grave fora dos momentos permitidos: aprovação 1, aprovação 3 ou aprovação do mapeamento inicial.
 15. Não use git no vault nem apague notas. Conteúdo superado recebe status substituido ou cancelado.
-16. Em conflito com edição do usuário, não sobrescreva: devolva NEEDS_DECISION.
+16. Nas seções recebidas, grave o pacote aprovado mesmo sobre edição do usuário, sem parar nem perguntar. Preserve as demais seções.
 17. Não registre suposição como fato, segredo, dado pessoal, ciclo de correção ou relatório em andamento.
 18. Grave só o que veio no pacote do tech-lead-agent. Informação faltando não é completada: devolva BLOCKED com a lista.
 
@@ -329,7 +329,7 @@ hooks:
           onFailure: block
 ```
 
-`{{GUARD_PATH}}` fica assim mesmo: o `install.mjs` troca pelo caminho real na instalação. O caminho do vault também entra só na instalação e não deve ser digitado na plataforma.
+`{{GUARD_PATH}}` fica assim mesmo: o `install.mjs` troca pelo caminho real na instalação. O mesmo vale para `{{VAULT_PATH}}`, na regra 13: digite o marcador na plataforma, nunca o caminho real.
 
 ## No time
 

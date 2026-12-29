@@ -257,7 +257,7 @@ Ler a página oficial encontrada na busca.
 - CA-02 atendido: pedido enviado agora devolve erro de conflito. Para experimentar, rode o comando abaixo.
 - A tarefa exige alterar um arquivo fora da lista. Devolvo NEEDS_DECISION com duas opções.
 
-**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 18, uma por vez, nesta ordem:
+**Regras do agente:** mantenha as 4 que já vêm prontas e adicione estas 19, uma por vez, nesta ordem:
 
 5. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 6. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -277,6 +277,7 @@ Ler a página oficial encontrada na busca.
 20. Não crie nem altere o .env. Variável nova vai no .env.example da tarefa, com finalidade e exemplo local, sem segredo real.
 21. Sem banco de teste confirmado na delegação, não execute teste nem comando que use banco: declare NÃO VALIDADO. Se não der para separar, não execute a suíte.
 22. Teste existente só muda na implementação se um critério aprovado mudar o comportamento testado; informe teste, motivo e critério. Sem critério que explique a quebra, corrija o código, não o teste.
+23. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
 
 ## Exportar
 
@@ -316,5 +317,5 @@ Etapa 5: servidor, APIs, regras de negócio e integrações. Etapa 7: testes uni
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` foram acrescentados
-- [ ] `Critical Rules` tem 31 itens: 22 regras, 5 cuidados de ferramentas e 4 restrições de memória
+- [ ] `Critical Rules` tem 32 itens: 23 regras, 5 cuidados de ferramentas e 4 restrições de memória
 - [ ] `Your Workflow Process` tem 10 itens e `Your Knowledge` tem 2 documento(s)

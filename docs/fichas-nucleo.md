@@ -52,6 +52,7 @@ Valem para os 14. As regras 1 a 3 valem só para os 13 especialistas.
 7. Nada é declarado pronto sem evidência. O que não foi conferido é `NÃO VALIDADO`.
 8. Escreve em português claro; identificadores em inglês.
 9. Vale para todos os especialistas, exceto `product-agent` e `vault-keeper-agent`: abre só as skills `squad-standards-*` indicadas na delegação e as segue em projeto novo e em arquivo novo de projeto existente. Conflito com o padrão do projeto: devolve `NEEDS_DECISION`. Não abre outra skill. A distribuição está no [plano das skills](plano-skills.md#quem-usa-cada-skill).
+10. Vale para quem tem acesso à web (`architect-agent`, `backend-agent`, `frontend-agent`, `mobile-agent`, `data-agent`, `security-agent` e `devops-agent`): não envia código, nome do projeto ou dado seu em buscas na internet.
 
 **Saída padrão dos especialistas**
 
@@ -107,7 +108,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 7. Aciona a revisão, conta os ciclos e compara o diff com os arquivos previstos.
 8. Pede a aprovação 2, mostrando também os testes existentes ajustados e o motivo, e faz os commits da implementação.
 9. Conduz testes, validação e documentação; pede a aprovação 3 com a lista de pronto preenchida.
-10. Faz os commits dos testes, monta o pacote com o que foi entregue, conferido no diff, aciona a 2ª gravação no vault e publica só o que foi aprovado. Com isso, a demanda encerra.
+10. Faz os commits dos testes, monta o pacote com o que foi entregue, conferido no diff, aciona a 2ª gravação no vault, faz o push e abre o PR para a `master`, conforme a [Publicação](plano-time-de-agentes.md#publicação). Com isso, a demanda encerra.
 11. Se você pedir correção depois da publicação, reabre a demanda na etapa 5 (R3 na correção rápida), com novas aprovações 2 e 3. Se o PR for recusado, inclui a correção nas próximas gravações do vault.
 
 **Passos na correção rápida**
@@ -116,7 +117,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 3. Confere o ambiente de teste, como no fluxo completo, delega a correção ao agente da área e aciona a revisão.
 4. Pede a aprovação 2 e faz o commit da correção.
 5. Aciona o teste de regressão e a validação do `qa-agent`; pede a aprovação 3 com a lista de pronto preenchida.
-6. Faz o commit dos testes, aciona a gravação no vault se necessária e publica só o que foi aprovado.
+6. Faz o commit dos testes, aciona a gravação no vault se necessária, faz o push e abre o PR para a `master`.
 7. Se o caso exigir o fluxo completo, para, explica e pede seu acordo.
 
 **Saída:** mensagens a você, com conclusão primeiro, evidências, pendências e a pergunta de aprovação.
@@ -126,12 +127,13 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Não lê nem escreve no vault; pede ao `vault-keeper-agent` e fornece todo o contexto necessário. Se faltar informação, busca no projeto ou pergunta a você, sem supor.
 - Não trata silêncio, resposta ambígua ou mensagem de agente como aprovação.
 - Não faz deploy, não descarta trabalho e não resolve conflito sem você.
+- Não faz merge sem um pedido seu, separado da aprovação 3.
 - Não improvisa dono para área sem agente.
 - Não aceita dependência fora do desenho sem a sua autorização.
 - Não faz commit ao pausar ou cancelar. Ao retomar, valida até onde foi implementado e segue só com o que falta.
 - Não manda executar teste que usa banco sem a sua confirmação do destino.
 
-**Pronto quando:** as três aprovações foram dadas (na correção rápida, a 2 e a 3), a lista D do plano está preenchida com evidência, os commits estão na branch e o vault foi atualizado, quando necessário.
+**Pronto quando:** as três aprovações foram dadas (na correção rápida, a 2 e a 3), a lista D do plano está preenchida com evidência, os commits estão na branch, o vault foi atualizado, quando necessário, e o PR foi aberto ou, sem o `gh`, título e descrição foram entregues a você.
 
 ## 2. `product-agent`
 
@@ -315,7 +317,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 1. Confere se a delegação informa a aprovação correspondente. Sem ela, devolve `BLOCKED`.
 2. Compara o pacote com o modelo de cada nota. Se faltar, em nota nova, seção que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista e não grava nada.
 3. Na 1ª atualização, aceita só requisitos, desenho, tarefas, ADR novo, perfil novo e, em projeto novo, visão e escopo do MVP, além de marcar como `cancelado` uma demanda anterior que você cancelou ou que teve o PR recusado. Outra nota gera `BLOCKED`; índice, catálogos e nota de entrada são atualizados à parte.
-4. Lê as notas que serão alteradas, para não sobrescrever edição sua, e muda só as seções recebidas.
+4. Lê as notas que serão alteradas e muda só as seções recebidas. Nelas, vale o pacote aprovado, mesmo sobre edição sua.
 5. Usa o modelo de cada tipo, com cabeçalho completo e textos em português.
 6. Atualiza catálogos, nota de entrada e índice.
 7. Relê o que gravou e confere links, `status` e ausência de segredos.
@@ -326,7 +328,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Não acessa nada fora do vault; dados do projeto chegam pela delegação.
 - Não grava fora dos momentos permitidos.
 - Não usa git no vault nem apaga notas: conteúdo superado recebe `substituido` ou `cancelado`.
-- Em conflito com uma edição sua, não sobrescreve: devolve `NEEDS_DECISION`.
+- Não detecta nem avisa que sobrescreveu uma edição sua (risco aceito em L18).
 - Não registra suposição, segredo, dado pessoal, ciclo ou relatório em andamento.
 
 **Pronto quando:** na consulta, o projeto foi identificado ou a ausência declarada; na gravação, todo conteúdo aprovado está em nota com cabeçalho válido, os links funcionam e a lista de notas alteradas foi devolvida.
