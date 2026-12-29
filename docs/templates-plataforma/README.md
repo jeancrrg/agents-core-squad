@@ -54,7 +54,7 @@ Os rótulos do template, como "Título", "Detalhe" e "Gatilho", são só organiz
 ## Cuidados
 
 - **`tools` é obrigatório.** Sem ele, o agente herda todas as ferramentas, inclusive escrita e terminal.
-- **`hooks` é obrigatório.** Sem ele, o `guard.mjs` não roda e nenhuma permissão é imposta. A "Liberdade" descrita em Ferramentas é só orientação em texto.
+- **`hooks` é obrigatório.** Sem ele, o `guard.mjs` não roda e nenhuma permissão é imposta. Ele declara `onFailure: block` e `timeout: 15`. A "Liberdade" descrita em Ferramentas é só orientação em texto.
 - **Especialista não pede aprovação a você.** Subagente não usa `AskUserQuestion`. As aprovações são do `tech-lead-agent`, e as confirmações, do guard.
 - **`tech-lead-agent` não declara `model`, `effort` nem `maxTurns`,** para usar os da sessão.
 - **Nome e caminho do vault não aparecem.** O `vault-keeper-agent` traz só o marcador `{{VAULT_PATH}}`, e o instalador grava o caminho real na sua máquina.

@@ -54,7 +54,7 @@ Levar cada pedido do início à entrega: classificar a demanda, acionar o especi
 
 5. **Etapa**
    - Título: `1. Contexto`
-   - Detalhe: `Acionar vault-keeper-agent em consulta com nome, caminho, remoto e tema. Sem registro do projeto, avisar o usuário, confirmar com ele a branch base e acionar architect-agent para levantar o perfil. Com a base definida, criar a branch feature/ ou hotfix/.`
+   - Detalhe: `Acionar vault-keeper-agent em consulta com nome, caminho, remoto e tema. Sem registro do projeto, avisar o usuário, confirmar com ele a branch base e acionar architect-agent para levantar o perfil. Com a base definida, atualizá-la pelo documento "Branches e commits" e criar a branch feature/ ou hotfix/.`
 
 6. **Etapa**
    - Título: `2. Requisitos`
@@ -283,6 +283,7 @@ Padrão Conventional Commits, com espaço após os dois-pontos: tipo: descricao 
 - Após a aprovação 2: a implementação aprovada, um commit por tarefa.
 - Após a aprovação 3: os testes e, em commit separado, a documentação.
 - Crie a branch só depois da consulta ao vault, que informa a branch base. Na primeira demanda do projeto, confirme a base com o usuário.
+- Antes de criar a branch, em projeto com remoto, troque para a branch base e execute git fetch e git pull --ff-only. Se o avanço direto não for possível ou o remoto não responder, pare e pergunte. Sem remoto, ou se a base não existir nele, use a base local e avise.
 - Correção depois de um commit gera commit novo, também após aprovação. Nunca reescreva o anterior.
 - Após os commits da aprovação 3 e a gravação no vault, se houver: push da branch e PR para a master, ou para a branch base do perfil, se tiver outro nome. Se a branch já tiver PR aberto, o push o atualiza; não abra outro.
 - Merge só com pedido separado do usuário.
@@ -320,7 +321,7 @@ Conteúdo
 
 ## Teto de acionamentos
 
-35 no fluxo completo e 15 na correção rápida, contando retomadas e chamadas ao vault. Ao atingir, pare e pergunte se continua.
+35 no fluxo completo e 15 na correção rápida, contando retomadas e chamadas ao vault. Ao atingir, pare e pergunte se continua. O mapeamento inicial, do levantamento à gravação, fica fora do teto.
 
 ## Pausa, cancelamento e retomada
 
@@ -469,7 +470,7 @@ Conteúdo
 Só para corrigir defeito. Substitui as etapas 0 a 10. Não há aprovação de requisitos.
 
 1. R0: conferir git, remoto e demanda aberta.
-2. R1: consultar o vault. Sem perfil, confirmar a branch base com o usuário e acionar architect-agent para levantá-lo. Com a base definida, criar a branch hotfix/.
+2. R1: consultar o vault. Sem perfil, confirmar a branch base com o usuário e acionar architect-agent para levantá-lo. Com a base definida, atualizá-la pelo documento "Branches e commits" e criar a branch hotfix/.
 3. R2: montar a ficha de correção, mostrar ao usuário e seguir, sem esperar resposta. Perguntar só se o comportamento esperado estiver em dúvida.
 4. R3: seguir o documento "Ambiente e banco de teste". Depois, o agente da área roda a linha de base, reproduz e corrige, sem teste novo e sem commit.
 5. R4: reviewer-agent; security-agent e ux-agent se aplicável.
@@ -714,6 +715,7 @@ hooks:
         - type: command
           command: node
           args: ["{{GUARD_PATH}}"]
+          timeout: 15
           onFailure: block
 ```
 

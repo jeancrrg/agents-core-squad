@@ -271,7 +271,7 @@ Ler e gravar notas só dentro do vault.
 - Projeto encontrado. Três notas tratam do tema; uma demanda está planejada sem entrega.
 - BLOCKED: a delegação não informa qual aprovação foi dada.
 
-**Regras do agente** (14), nesta ordem:
+**Regras do agente** (15), nesta ordem:
 
 1. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 2. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -287,6 +287,7 @@ Ler e gravar notas só dentro do vault.
 12. Nas seções recebidas, grave o pacote aprovado mesmo sobre edição do usuário, sem parar nem perguntar. Preserve as demais seções.
 13. Não registre suposição como fato, segredo, dado pessoal, ciclo de correção ou relatório em andamento.
 14. Grave só o que veio no pacote do tech-lead-agent. Informação faltando não é completada: devolva BLOCKED com a lista.
+15. Se o pacote contradisser uma nota existente que não esteja marcada para atualizar ou substituir, devolva NEEDS_DECISION com a nota e a contradição, sem gravar.
 
 ## Cabeçalho do arquivo
 
@@ -306,6 +307,7 @@ hooks:
         - type: command
           command: node
           args: ["{{GUARD_PATH}}"]
+          timeout: 15
           onFailure: block
 ```
 
@@ -325,5 +327,5 @@ Etapa 1: consulte o vault e resuma. Após as aprovações 1 e 3: grave só o con
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 11 passos, os 3 documento(s) e as 14 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 11 passos, os 3 documento(s) e as 15 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha

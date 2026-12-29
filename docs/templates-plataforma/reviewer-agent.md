@@ -242,6 +242,7 @@ hooks:
         - type: command
           command: node
           args: ["{{GUARD_PATH}}"]
+          timeout: 15
           onFailure: block
 ```
 

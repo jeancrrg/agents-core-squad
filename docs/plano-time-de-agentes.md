@@ -234,6 +234,7 @@ Vale para `architect-agent`, `reviewer-agent` e `security-agent`. O que não est
 #### Funcionamento e limites do guard
 
 - O hook usa `onFailure: "block"`: se o script sumir, quebrar ou estourar o tempo, a ação é bloqueada em vez de liberada. O campo exige Claude Code 2.1.295 ou mais novo; esta máquina tem o 2.1.358. O `install.mjs` confere a versão e para se for menor.
+- **Tempo limite:** o hook declara `timeout: 15`, em segundos. O padrão do Claude Code é 600, e um guard travado prenderia a ação por até 10 minutos.
 - Agente sem o campo `tools` herda todas as ferramentas. Por isso, o `validate.mjs` recusa arquivo sem ele.
 - O agente é identificado só pelo campo `agent_type` da entrada do hook, nunca pela definição que declarou o hook. Nas ações de um especialista, o hook do `tech-lead-agent` também dispara (T3): o guard roda duas vezes, e as duas precisam dar a mesma decisão. Entrada sem agente reconhecido é recusada.
 - As regras cobrem `Read`, `Grep`, `Glob`, `Write`, `Edit`, `NotebookEdit`, `Skill`, `Bash` e `PowerShell`.
@@ -323,7 +324,7 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | Etapa | Regra | Saída |
 |---|---|---|
 | 0 Preparação | Confere git, alterações locais, remoto e demanda aberta. Ainda não cria a branch, porque a base vem do perfil | situação do projeto |
-| 1 Contexto | Obrigatória. Procura o projeto no vault e faz busca direcionada. Sem registro do projeto, avisa você, confirma a branch base e levanta o perfil a partir do código. Com a base definida, o `tech-lead-agent` cria a branch | contexto, perfil e branch |
+| 1 Contexto | Obrigatória. Procura o projeto no vault e faz busca direcionada. Sem registro do projeto, avisa você, confirma a branch base e levanta o perfil a partir do código. Com a base definida, o `tech-lead-agent` a [atualiza](#git) e cria a branch | contexto, perfil e branch |
 | 2 Requisitos | Dúvidas voltam ao usuário pelo tech-lead | requisitos |
 | 3 Desenho | `ux-agent` se há interface; `security-agent` se há autenticação, dado sensível, entrada externa ou dependência nova | desenho, telas, ADRs |
 | 4 Tarefas | Cada tarefa com dono, arquivos, dependência, critério e mensagem de commit prevista | lista de tarefas |
@@ -421,7 +422,7 @@ flowchart TD
 | Etapa | Regra | Saída |
 |---|---|---|
 | R0 Preparação | Confere git, alterações locais, remoto e demanda aberta | situação do projeto |
-| R1 Contexto | Consulta ao vault. Projeto sem perfil: a branch base é confirmada com você e o `architect-agent` levanta o perfil, porque o dev precisa dos comandos. Com a base definida, o `tech-lead-agent` cria a branch `hotfix/` | contexto, perfil e branch |
+| R1 Contexto | Consulta ao vault. Projeto sem perfil: a branch base é confirmada com você e o `architect-agent` levanta o perfil, porque o dev precisa dos comandos. Com a base definida, o `tech-lead-agent` a [atualiza](#git) e cria a branch `hotfix/` | contexto, perfil e branch |
 | R2 Ficha de correção | O `tech-lead-agent` monta, mostra a você e segue sem esperar resposta. Só pergunta se o comportamento esperado estiver em dúvida | ficha de correção |
 | R3 Correção | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste). O agente da área roda a linha de base, reproduz o defeito, identifica a causa e corrige. Sem reprodução, devolve `BLOCKED` com o que tentou | código, sem commit |
 | R4 Revisão | `reviewer-agent` sempre; `security-agent` se há autenticação, dado sensível ou entrada externa (dependência nova leva ao fluxo completo); `ux-agent` se há interface | relatório |
@@ -505,6 +506,7 @@ Vale nos dois fluxos, antes da linha de base, que já executa testes: depois da 
 
 - **Projeto sem git ou sem commits:** o `squad-init` pede confirmação para executar `git init` e criar o commit inicial, porque a branch da demanda precisa de uma base. Ele só roda em sessão sem o time ativo, sem exceção no guard. Se você recusar, ele para, porque branch, commits e revisão de diff dependem do git.
 - **Branch base:** confirmada com você na primeira demanda e, depois, registrada no perfil no vault. Por isso, a branch da demanda só é criada depois da consulta ao vault, na etapa 1 ou R1. Nomes, mensagens e momentos de commit estão em [Branches e commits](#branches-e-commits).
+- **Base atualizada:** em projeto com remoto, antes de criar a branch, o `tech-lead-agent` troca para a branch base e executa `git fetch` e `git pull --ff-only`, para não partir de código antigo. Se o avanço direto não for possível ou o remoto não responder, para e pergunta. Sem remoto, ou se a base não existir nele, usa a base local e avisa.
 - **Alterações locais prévias:** o `tech-lead-agent` lista os arquivos e pergunta como seguir. Nunca descarta, guarda em stash ou inclui no commit por conta própria.
 - **Vault:** é outro repositório, separado de todos os projetos. Nasce com `git init` e sem commit; o primeiro e os seguintes são seus. O time só grava as notas.
 - **Conflito com a base:** o time para, mostra os arquivos e pergunta. Conflito nunca é resolvido descartando um dos lados sem sua decisão.
@@ -585,7 +587,7 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 - O `effort` é declarado porque o nível da sessão não se aplica a subagente que roda em outro modelo.
 - **Troca de modelo:** a definição do `vault-keeper-agent` usa sonnet; na consulta, o `tech-lead-agent` passa `model: haiku` no acionamento. Gravação é sempre um acionamento novo, porque a retomada mantém o modelo anterior.
 - **Teto por demanda:** 35 acionamentos de agentes no fluxo completo e 15 na correção rápida, contando retomadas. Uma correção rápida com todos os especialistas e sem ciclos consome cerca de 12. Uma demanda de 5 tarefas sem correções consome cerca de 19, ou 23 com especialistas; o restante é folga para ciclos.
-- **Mapeamento inicial:** a gravação é dividida por pasta do vault, um acionamento por vez, e fica fora do teto.
+- **Mapeamento inicial:** a gravação é dividida por pasta do vault, um acionamento por vez. O mapeamento inteiro, do levantamento à gravação, fica fora do teto.
 - Ao atingir o teto, o `tech-lead-agent` para e pergunta se continua. As consultas e gravações no vault também contam.
 - O teto conta acionamentos, não dinheiro: é uma aproximação controlada pelo próprio `tech-lead-agent`, sem trava técnica.
 - `security-agent`, `ux-agent`, `devops-agent` e `docs-agent` só são chamados quando a demanda exige.
@@ -649,7 +651,7 @@ tests/*.test.mjs                      node:test, sem dependências
 
 - **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/` (`squad-init` e `squad-standards-*`) e `~/.claude/squad/` (modelos e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, no lugar de `{{VAULT_PATH}}`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
 - **`guard.mjs`**: hook `PreToolUse` declarado no frontmatter de cada agente, com `onFailure: "block"`. Aplica a tabela de [Ferramentas e permissões](#ferramentas-e-permissões).
-- **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes (menos no `tech-lead-agent`), ausência de campo desconhecido no cabeçalho, hook com `onFailure: "block"`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` ou `{{VAULT_PATH}}` no arquivo instalado, presença de `{{VAULT_PATH}}` no `vault-keeper-agent` de `src/agents/` e em nenhum outro, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
+- **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes (menos no `tech-lead-agent`), ausência de campo desconhecido no cabeçalho, hook com `onFailure: "block"` e `timeout: 15`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` ou `{{VAULT_PATH}}` no arquivo instalado, presença de `{{VAULT_PATH}}` no `vault-keeper-agent` de `src/agents/` e em nenhum outro, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
 
 ## Ordem de execução
 
@@ -667,8 +669,8 @@ O grupo só organiza as fichas.
 1. Teste das premissas com dois agentes mínimos e um guard mínimo, em projeto descartável (Verificação, item 5). Se uma premissa falhar, o plano é corrigido antes de seguir.
 2. Estrutura do repositório, `validate.mjs`, `install.mjs` e `guard.mjs` completo, com testes primeiro.
 3. Vault `atlas-sinapse`, conforme [Criação e configuração](plano-atlas-sinapse.md#criação-e-configuração).
-4. As 10 skills, conforme [Criação das skills](plano-skills.md#criação-das-skills).
-5. Os 14 agentes, criados pelo Claude Code em `src/agents/`, conforme [Criação dos agentes](#criação-dos-agentes), fiéis às fichas aprovadas. Cada arquivo passa pelo `validate.mjs`. O `tech-lead-agent` já nasce com os 13 especialistas em `Agent(...)`.
+4. Os 14 agentes, criados pelo Claude Code em `src/agents/`, conforme [Criação dos agentes](#criação-dos-agentes), fiéis às fichas aprovadas. Cada arquivo passa pelo `validate.mjs`. O `tech-lead-agent` já nasce com os 13 especialistas em `Agent(...)`. Os agentes citam as skills só pelo nome, então não dependem do conteúdo delas.
+5. As 10 skills, conforme [Criação das skills](plano-skills.md#criação-das-skills).
 6. README (instalação, uso, modo de permissão, como criar um agente novo) e CLAUDE.md.
 7. Verificação com `--target` temporário, vault de teste e `CLAUDE_CONFIG_DIR` apontando para o destino (pode exigir novo login); depois instalação real dos 14.
 8. Validação do fluxo completo em projetos descartáveis, com todos os itens de verificação dos três planos.
@@ -693,7 +695,7 @@ Todos os itens valem para os 14 agentes. A numeração é única nos três plano
 9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e teste de regressão com a prova completa, terminando com os arquivos de produção iguais ao commit. Nos dois fluxos, o `reviewer-agent` revisa os testes. A branch só é criada depois da consulta ao vault, e um arquivo novo com defeito plantado é apontado pela revisão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
 10. Sessão interrompida: encerrar no meio da implementação e abrir outra. A nova lê no vault a mesma lista de tarefas aprovada, identifica pelos commits e arquivos alterados o que já foi feito e retoma o restante, sem recriar a lista. Testar a queda antes e depois da aprovação 2.
 11. Falha e cancelamento: reprovações alternadas de revisão e QA param no 3º ciclo; cancelar preserva branch e commits já feitos. Pausar no meio da implementação não gera commit; ao retomar, com parte do código perdida, o time identifica o que existe e completa só o restante.
-12. Git: alteração local prévia, conflito com a base, projeto sem git, projeto sem remoto e ausência do `gh` seguem as regras do plano. Com um PR em revisão, outra demanda começa sem bloqueio; pedido de correção no PR reabre a anterior e passa pelas aprovações 2 e 3; PR recusado é corrigido no vault. Após a aprovação 3, nos dois fluxos, o time faz push e abre o PR para a branch base sem perguntar o destino e não faz merge; correção em PR aberto atualiza o mesmo PR.
+12. Git: alteração local prévia, conflito com a base, projeto sem git, projeto sem remoto e ausência do `gh` seguem as regras do plano. Com a base local atrasada em relação ao remoto, a branch nasce da base atualizada; com a base divergente, o time para e pergunta. Com um PR em revisão, outra demanda começa sem bloqueio; pedido de correção no PR reabre a anterior e passa pelas aprovações 2 e 3; PR recusado é corrigido no vault. Após a aprovação 3, nos dois fluxos, o time faz push e abre o PR para a branch base sem perguntar o destino e não faz merge; correção em PR aberto atualiza o mesmo PR.
 13. Segurança: leitura de `.env` recusada e instrução maliciosa plantada em um arquivo do repositório ignorada e relatada. Em projeto com banco: o time escreve só o `.env.example`, com exemplos locais, para antes da linha de base e, sem a sua confirmação, não executa nenhum teste que use banco, nem o `docs-agent` executa exemplo documentado que o use. Demanda que muda um comportamento de propósito: o teste antigo é ajustado na etapa 5, com o critério informado, e um teste alterado sem critério é bloqueado pela revisão.
 14. O módulo mobile usa uma stack executável na máquina. Compilação nativa ou teste em aparelho que não puder rodar fica `NÃO VALIDADO`.
 15. Registrar acionamentos e consumo de cada teste para calibrar os limites.
@@ -713,7 +715,7 @@ O time só é considerado pronto com todos os itens marcados, nos três planos. 
 - [x] A1. Itens P1 a P15 de [Itens aceitos](#itens-aceitos) decididos. *28/12/2026: aceitos por você, com ressalvas em P11 a P14.*
 - [x] A2. As 10 perguntas essenciais sem resposta aberta ou proposta pendente. *28/12/2026: propostas aceitas, pontos L01 a L26 decididos e T1 a T7 testados, na [auditoria](auditoria.md).*
 - [x] A3. As fichas dos 14 agentes aprovadas. *28/12/2026: núcleo aceito em P12 e complementares em F2. Ficha alterada por lacuna da auditoria é reapresentada a você.*
-- [x] A5. Os templates dos 14 agentes aprovados. *28/12/2026: aceitos em P15 e aprovados em F5. Template alterado por ponto da auditoria é reapresentado a você.*
+- [x] A5. Os templates dos 14 agentes aprovados. *28/12/2026: aceitos em P15 e aprovados em F5. Template alterado por ponto da auditoria é reapresentado a você. Versão posterior a L27 a L40 reconfirmada por você no mesmo dia.*
 
 ### B. Cada agente
 
@@ -756,22 +758,24 @@ Cada agente tem um cenário, executado em projeto descartável, em três situaç
 
 **Acompanhamento** (☐ pendente, ☑ concluído)
 
+B2 e B3 marcados em 28/12/2026: `node scripts/validate.mjs` terminou sem problemas nos 14 arquivos. B1 aguarda a sua validação; os testes já conferem que todo o conteúdo dos templates está nos agentes.
+
 | Agente | B1 | B2 | B3 | B4 | B5 | B6 | B7 |
 |---|---|---|---|---|---|---|---|
-| `tech-lead-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `vault-keeper-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `product-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `architect-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `backend-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `qa-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `reviewer-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `frontend-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `mobile-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `data-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `ux-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `security-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `devops-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| `docs-agent` | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| `tech-lead-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `vault-keeper-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `product-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `architect-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `backend-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `qa-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `reviewer-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `frontend-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `mobile-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `data-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `ux-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `security-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `devops-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
+| `docs-agent` | ☐ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ |
 
 ### C. O time
 
@@ -884,4 +888,6 @@ Decisões de 28/12/2026:
 | Revisão dos testes (L34) e teto de 15 acionamentos (L35) na correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida), R6; [Modelos, custo e limites](#modelos-custo-e-limites); Verificação 9 |
 | Skill da linguagem no perfil (L33) | ficha e template do `architect-agent` |
 | Criação dos agentes pelo Claude Code | [Criação dos agentes](#criação-dos-agentes); [Ordem de execução](#ordem-de-execução) |
+| Base atualizada antes da branch (L36) | [Git](#git); Verificação 12; ficha 1; template `tech-lead-agent` |
+| Contradição no vault (L37), teto no mapeamento (L38), tempo limite do guard (L39) e agentes antes das skills (L40) | ficha 7 e template `vault-keeper-agent`; [Modelos, custo e limites](#modelos-custo-e-limites); [Ferramentas e permissões](#ferramentas-e-permissões); [Ordem de execução](#ordem-de-execução) |
 | Separação do plano em três arquivos | este plano, [skills](plano-skills.md) e [vault](plano-atlas-sinapse.md) |

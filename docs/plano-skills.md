@@ -119,7 +119,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 
 ## Criação das skills
 
-Corresponde à etapa 4 da [ordem de execução](plano-time-de-agentes.md#ordem-de-execução).
+Corresponde à etapa 5 da [ordem de execução](plano-time-de-agentes.md#ordem-de-execução).
 
 1. Criar a `squad-init`.
 2. Para cada skill de padrões, na ordem de prioridade:

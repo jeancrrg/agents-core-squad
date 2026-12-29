@@ -4,7 +4,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 
 - **Data da auditoria:** 28/12/2026
 - **Escopo lido:** [plano](plano-time-de-agentes.md), [fichas do núcleo](fichas-nucleo.md), [guia](templates-plataforma/README.md) e os 14 templates
-- **Veredito:** os 14 agentes podem ser criados. Todos os pontos L01 a L35 têm decisão, F1 a F5 estão aprovados e T1 a T7 têm resultado registrado.
+- **Veredito:** os 14 agentes podem ser criados. Todos os pontos L01 a L40 têm decisão, F1 a F5 estão aprovados e T1 a T7 têm resultado registrado.
 - **Mudança de escopo em 28/12/2026:** os 14 agentes passam a ser criados de uma só vez, sem duas fases, e pelo Claude Code, com o My Agent Studio só como referência
 
 ## Painel
@@ -16,6 +16,7 @@ Registro do que já foi criado, do que falta definir e da decisão tomada em cad
 | [Menores](#menores) (L19 a L25) | 7 | 7 |
 | [Aprovações formais](#aprovações-formais) (F1 a F5) | 5 | 5 |
 | [Segunda leitura](#segunda-leitura) (L27 a L35) | 9 | 9 |
+| [Terceira leitura](#terceira-leitura) (L36 a L40) | 5 | 5 |
 | [Premissas a testar](#premissas-a-testar) (T1 a T7) | 7 | 7 |
 
 ## Como usar este arquivo
@@ -44,10 +45,11 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 | [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; aceitas em P12, com validação na implementação |
 | [Fichas](fichas-nucleo.md) dos 7 agentes complementares | escritas e aprovadas em 28/12/2026 (F2) |
 | [Templates dos agentes](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
-| 14 modelos de nota do vault | seções no plano do vault, com o conteúdo completo só do `profile-template.md`; nenhum arquivo criado |
-| `guard.mjs`, `install.mjs`, `validate.mjs`, testes e skill `squad-init` | não existem; previstos na ordem de execução |
-| Vault `atlas-sinapse` | não existe; previsto na ordem de execução |
-| Agentes em `src/agents/` | não existem |
+| 14 modelos de nota do vault | criados em `src/shared/templates/` e copiados para `99-templates/` do vault |
+| `guard.mjs`, `install.mjs`, `validate.mjs` e testes | criados em 28/12/2026; instalação testada só em pasta temporária |
+| Skill `squad-init` | não existe; prevista na etapa 5 da ordem de execução |
+| Vault `atlas-sinapse` | criado em 28/12/2026, com `git init` e sem commit; o primeiro é seu |
+| Agentes em `src/agents/` | os 14 criados em 28/12/2026; aguardam sua validação e não estão instalados |
 | Histórico do repositório | commit inicial feito em 28/12/2026, com plano, fichas, templates e esta auditoria |
 
 **O que está sólido:** papéis com autor único por artefato, três aprovações bem posicionadas, orquestrador único, isolamento do vault em relação ao projeto, guard que bloqueia ao falhar, criação condicionada às suas aprovações e critérios de pronto com evidência.
@@ -262,6 +264,20 @@ Lacunas encontradas em 28/12/2026, em nova leitura de todos os arquivos. Você p
 | L34 | Na correção rápida, os testes novos não eram revisados | O `reviewer-agent` os revisa na R6, como na etapa 8; achado bloqueante conta ciclo | plano; fichas 1 e 5; templates `tech-lead-agent` e `reviewer-agent` | `RESOLVIDO` |
 | L35 | O teto de 10 acionamentos não cobria uma correção rápida com todos os especialistas | Teto de 15 | plano; template `tech-lead-agent` | `RESOLVIDO` |
 
+## Terceira leitura
+
+Lacunas encontradas em 28/12/2026, antes da criação dos agentes. Você aceitou as cinco propostas no mesmo dia.
+
+| # | Ponto | Decisão | Onde foi aplicada | Situação |
+|---|---|---|---|---|
+| L36 | A branch da demanda podia nascer de uma base local atrasada | O `tech-lead-agent` atualiza a base antes de criar a branch; sem avanço direto, para e pergunta | plano; ficha 1; template `tech-lead-agent` | `RESOLVIDO` |
+| L37 | A regra de contradição do plano do vault não estava na ficha nem no template | Regra incluída nos dois | ficha 7; template `vault-keeper-agent` | `RESOLVIDO` |
+| L38 | O template não dizia que o mapeamento inicial fica fora do teto | Exceção incluída | plano; template `tech-lead-agent` | `RESOLVIDO` |
+| L39 | O hook do guard não tinha tempo limite, e o padrão é 600 segundos | `timeout: 15` nos 14 agentes | plano; guia; 14 templates | `RESOLVIDO` |
+| L40 | As skills sem conteúdo aprovado travavam a criação dos agentes | Os agentes são criados antes das skills | plano; plano das skills | `RESOLVIDO` |
+
+**Ainda sem prova prática:** retomada de agente com `SendMessage`, troca para `haiku` na consulta ao vault e confirmação do guard pedida por um especialista. Entram na verificação do time.
+
 ## Aprovações formais
 
 | # | Item | Situação | Decisão |
@@ -270,7 +286,7 @@ Lacunas encontradas em 28/12/2026, em nova leitura de todos os arquivos. Você p
 | F2 | Aprovação das 14 fichas: as 7 do [núcleo](fichas-nucleo.md), aceitas em P12, e as 7 complementares (8 a 14) | `RESOLVIDO` | Aprovadas em 28/12/2026. As do núcleo mantêm a ressalva de validação na implementação. Se uma lacuna alterar uma ficha, só a mudança é reapresentada |
 | F3 | Aprovação das seções dos 14 modelos de nota, já aceitas em P11, depois das correções | `RESOLVIDO` | Aprovadas em 28/12/2026. Se um ponto ainda aberto alterar um modelo, só a mudança é reapresentada |
 | F4 | Origem do `profile-template.md` | `RESOLVIDO` | O arquivo original foi excluído por você. O conteúdo está no plano do vault, em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil), e o arquivo é criado junto com o vault |
-| F5 | Aprovação dos 14 templates, já aceitos em P15, depois das correções | `RESOLVIDO` | Aprovados em 28/12/2026. Se um ponto ainda aberto alterar um template, só a mudança é reapresentada |
+| F5 | Aprovação dos 14 templates, já aceitos em P15, depois das correções | `RESOLVIDO` | Aprovados em 28/12/2026 e reconfirmados no mesmo dia, depois de L27 a L40. Se um ponto ainda aberto alterar um template, só a mudança é reapresentada |
 
 ### Ressalvas de F1
 
@@ -369,9 +385,9 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 5. L08: regras da implementação no template do `tech-lead-agent`. Concluído; os pontos restantes o atualizam quando forem decididos.
 6. F3 e F5: aprovação dos modelos de nota e dos templates. Concluídos; se um ponto restante os alterar, só a mudança é reapresentada.
 7. T1 a T7: teste das premissas. Concluído; só T3 falhou, sem mudar o desenho do guard.
-8. Criação dos 14 agentes pelo Claude Code, de uma só vez, na etapa 5 da [ordem de execução](plano-time-de-agentes.md#ordem-de-execução).
+8. Criação dos 14 agentes pelo Claude Code, de uma só vez, na etapa 4 da [ordem de execução](plano-time-de-agentes.md#ordem-de-execução).
 
-**Pronto para criar os agentes quando:** L01 a L18 e L26 a L35 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T7 tiverem resultado registrado.
+**Pronto para criar os agentes quando:** L01 a L18 e L26 a L40 estiverem `RESOLVIDO` ou `RISCO ACEITO`, os pontos menores tiverem decisão, F1 a F5 estiverem aprovados e T1 a T7 tiverem resultado registrado.
 
 ## Histórico
 
@@ -411,3 +427,5 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 28/12/2026 | L27 a L33 abertos e resolvidos na segunda leitura; planos, fichas e templates ajustados |
 | 28/12/2026 | Criação dos agentes passa a ser feita pelo Claude Code, a pedido seu; o My Agent Studio fica só como referência dos pontos a definir. Guia e 14 templates sem instruções da plataforma |
 | 28/12/2026 | L34 e L35 resolvidos, por decisão sua: testes da correção rápida revisados pelo `reviewer-agent` e teto de 15 acionamentos |
+| 28/12/2026 | L36 a L40 resolvidos na terceira leitura; versão atual dos 14 templates reconfirmada por você; criação dos agentes iniciada |
+| 28/12/2026 | Criados `validate.mjs`, `install.mjs`, `guard.mjs` com testes, o vault e os 14 agentes; critérios B2 e B3 marcados no plano. Nada instalado em `~/.claude` |

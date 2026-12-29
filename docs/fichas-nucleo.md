@@ -101,7 +101,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 **Passos**
 1. Responde direto se for só uma pergunta. Se for desenvolvimento, classifica como funcionalidade ou correção; em dúvida, pergunta.
 2. Confere git, alterações locais, remoto e [demanda aberta](plano-time-de-agentes.md#início-e-fim-da-demanda). Sem remoto, avisa que a entrega ficará em commits locais.
-3. Aciona a consulta ao vault, que informa a branch base; na primeira demanda do projeto, confirma a base com você. Só então cria a branch `feature/` ou `hotfix/`. Conduz requisitos e desenho, repassando a cada agente só o necessário, com as skills de padrões da linguagem do módulo e dos temas da tarefa. Se a linguagem não tiver skill, avisa você.
+3. Aciona a consulta ao vault, que informa a branch base; na primeira demanda do projeto, confirma a base com você. Atualiza a base a partir do remoto, quando houver; se não for possível o avanço direto, para e pergunta. Só então cria a branch `feature/` ou `hotfix/`. Conduz requisitos e desenho, repassando a cada agente só o necessário, com as skills de padrões da linguagem do módulo e dos temas da tarefa. Se a linguagem não tiver skill, avisa você.
 4. Divide o trabalho em tarefas com dono, módulo, arquivos, dependência, critério e commit previsto.
 5. Pede a aprovação 1, monta o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação), com todas as seções do modelo de cada nota nova, e aciona a 1ª gravação no vault.
 6. Confere o [ambiente de teste](plano-time-de-agentes.md#ambiente-e-banco-de-teste): delega o `.env.example`, pede que você prepare o `.env` e confirme o banco. Depois, delega a linha de base e a implementação, com no máximo 3 agentes em paralelo e sem arquivos em comum. Em projeto vazio, a tarefa do esqueleto vem antes de tudo. Arquivo compartilhado tem um único dono por rodada, e a verificação completa roda quando todos terminam.
@@ -112,7 +112,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 11. Se você pedir correção depois da publicação, reabre a demanda na etapa 5 (R3 na correção rápida), com novas aprovações 2 e 3. Se o PR for recusado, inclui a correção nas próximas gravações do vault.
 
 **Passos na correção rápida**
-1. Confere git, remoto e demanda aberta e aciona a consulta ao vault. Sem perfil, confirma a branch base com você e aciona o `architect-agent` para levantá-lo. Depois, cria a branch `hotfix/`.
+1. Confere git, remoto e demanda aberta e aciona a consulta ao vault. Sem perfil, confirma a branch base com você e aciona o `architect-agent` para levantá-lo. Depois, atualiza a base, como no fluxo completo, e cria a branch `hotfix/`.
 2. Monta a ficha de correção, mostra a você e segue. Só pergunta se o comportamento esperado estiver em dúvida.
 3. Confere o ambiente de teste, como no fluxo completo, delega a correção ao agente da área e aciona a revisão.
 4. Pede a aprovação 2 e faz o commit da correção.
@@ -318,7 +318,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 1. Confere se a delegação informa a aprovação correspondente. Sem ela, devolve `BLOCKED`.
 2. Compara o pacote com o modelo de cada nota. Se faltar, em nota nova, seção que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista e não grava nada.
 3. Na 1ª atualização, aceita só requisitos, desenho, tarefas, ADR novo, perfil novo e, em projeto novo, visão e escopo do MVP, além de marcar como `cancelado` uma demanda anterior que você cancelou ou que teve o PR recusado. Outra nota gera `BLOCKED`; índice, catálogos e nota de entrada são atualizados à parte.
-4. Lê as notas que serão alteradas e muda só as seções recebidas. Nelas, vale o pacote aprovado, mesmo sobre edição sua.
+4. Lê as notas que serão alteradas e muda só as seções recebidas. Nelas, vale o pacote aprovado, mesmo sobre edição sua. Se o pacote contradisser uma nota existente que não esteja marcada para atualizar ou substituir, devolve `NEEDS_DECISION`.
 5. Usa o modelo de cada tipo, com cabeçalho completo e textos em português.
 6. Atualiza catálogos, nota de entrada e índice.
 7. Relê o que gravou e confere links, `status` e ausência de segredos.
