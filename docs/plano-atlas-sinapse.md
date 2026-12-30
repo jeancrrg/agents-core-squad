@@ -225,98 +225,30 @@ tags: []
 | `cancelado` | demanda cancelada ou com PR recusado; gravado na próxima atualização permitida |
 | `substituido` | decisão ou regra trocada por outra, com link para a nova; gravado só na 2ª atualização |
 
-| Modelo no vault | Arquivo em `src/shared/templates/` | Seções |
-|---|---|---|
-| `Template de Projeto.md` | `project-template.md` | Resumo, estado do MVP, demandas abertas, links principais |
-| `Template de Perfil.md` | `profile-template.md` | Situação, branch base, áreas ativas, padrões, restrições e módulos (caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos e ambiente de teste). Conteúdo completo em [Modelo do perfil](#modelo-do-perfil) |
-| `Template de Regra de Negócio.md` | `business-rule-template.md` | Regra, a quem se aplica, exceções, exemplos, onde é aplicada no código |
-| `Template de Módulo.md` | `module-template.md` | Responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção |
-| `Template de Fluxo.md` | `flow-template.md` | Objetivo, quem inicia, passos, diagrama, falhas e tratamento |
-| `Template de Endpoint.md` | `endpoint-template.md` | Rota, o que faz, quem pode usar, requisição, resposta, erros, regras de negócio, eventos que dispara |
-| `Template de Evento.md` | `event-template.md` | Quando ocorre, quem publica, quem consome, dados enviados, falhas |
-| `Template de Entidade.md` | `entity-template.md` | Significado, campos, relacionamentos, índices, regras |
-| `Template de Integração.md` | `integration-template.md` | Finalidade, operações usadas, limites, comportamento se o serviço cair, nomes das variáveis sem valores |
-| `Template de ADR.md` | `adr-template.md` | Contexto, decisão, alternativas descartadas, consequências, o que substitui |
-| `Template de Requisitos.md` | `requirements-template.md` | Problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados, dúvidas resolvidas |
-| `Template de Desenho.md` | `design-template.md` | Resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos, ADRs |
-| `Template de Tarefas.md` | `tasks-template.md` | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação (`planejada`, `implementada` ou `cancelada`), commit feito. `planejada` na 1ª atualização; `implementada` na 2ª; `cancelada` quando a tarefa ou a demanda é cancelada, na próxima atualização permitida |
-| `Template de Aprendizado.md` | `learning-template.md` | Problema, causa, solução, como evitar, quando se aplica |
+Os modelos existem só em `99-TEMPLATES/` do vault. Este repositório não guarda nem instala cópia deles, e o `vault-keeper-agent` os lê a cada gravação.
+
+| Modelo no vault | Seções |
+|---|---|
+| `Template de Projeto.md` | Resumo, estado do MVP, demandas abertas, links principais |
+| `Template de Perfil.md` | Situação, branch base, áreas ativas, padrões, restrições e módulos (caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos e ambiente de teste). Regras em [Modelo do perfil](#modelo-do-perfil) |
+| `Template de Regra de Negócio.md` | Regra, a quem se aplica, exceções, exemplos, onde é aplicada no código |
+| `Template de Módulo.md` | Responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção |
+| `Template de Fluxo.md` | Objetivo, quem inicia, passos, diagrama, falhas e tratamento |
+| `Template de Endpoint.md` | Rota, o que faz, quem pode usar, requisição, resposta, erros, regras de negócio, eventos que dispara |
+| `Template de Evento.md` | Quando ocorre, quem publica, quem consome, dados enviados, falhas |
+| `Template de Entidade.md` | Significado, campos, relacionamentos, índices, regras |
+| `Template de Integração.md` | Finalidade, operações usadas, limites, comportamento se o serviço cair, nomes das variáveis sem valores |
+| `Template de ADR.md` | Contexto, decisão, alternativas descartadas, consequências, o que substitui |
+| `Template de Requisitos.md` | Problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados, dúvidas resolvidas |
+| `Template de Desenho.md` | Resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos, ADRs |
+| `Template de Tarefas.md` | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação (`planejada`, `implementada` ou `cancelada`), commit feito. `planejada` na 1ª atualização; `implementada` na 2ª; `cancelada` quando a tarefa ou a demanda é cancelada, na próxima atualização permitida |
+| `Template de Aprendizado.md` | Problema, causa, solução, como evitar, quando se aplica |
 
 Nota sem modelo próprio, como glossário ou visão geral, usa só o cabeçalho e o conteúdo descrito na [Estrutura de pastas](#estrutura-de-pastas). Seção sem informação recebe "Não informado"; nunca é preenchida por suposição.
 
 ## Modelo do perfil
 
-O arquivo original foi excluído. Na criação do vault, `99-TEMPLATES/Template de Perfil.md` nasce com este conteúdo:
-
-````markdown
----
-tipo: perfil
-projeto: <nome-do-projeto>
-status: rascunho
-criado: <AAAA-MM-DD>
-atualizado: <AAAA-MM-DD>
-origem: <descricao-da-branch ou mapeamento-inicial>
-commits: []
-tags: []
----
-
-# Perfil do <Projeto>
-
-## Situação
-
-<rascunho: há comandos ainda não executados | confirmado: comandos executados com sucesso>
-
-## Branch base
-
-<nome da branch>
-
-## Áreas ativas
-
-<backend, frontend, mobile, dados, infra>
-
-## Padrões
-
-<convenções próprias deste projeto>
-
-**Exceções às skills de padrões:** <exceção aprovada, motivo e demanda de origem>
-
-## Restrições
-
-<o que não pode mudar e por quê>
-
-## Módulos
-
-### <nome-do-módulo>
-
-- **Caminho:** <pasta no projeto>
-- **Tipo:** <web, mobile, API ou dados>
-- **Linguagens e versões:** <linguagem e versão>
-- **Skill da linguagem:** <squad-standards-linguagem ou "sem skill">
-- **Agente responsável:** <nome do agente>
-
-| Comando | Valor | Situação |
-|---|---|---|
-| Instalar | <comando> | NÃO VALIDADO |
-| Rodar | <comando> | NÃO VALIDADO |
-| Testar tudo | <comando> | NÃO VALIDADO |
-| Testar arquivos específicos, sem cobertura | <comando ou "não há"> | NÃO VALIDADO |
-| Compilar, sem testes | <comando> | NÃO VALIDADO |
-| Formatar arquivos específicos | <comando ou "não há"> | NÃO VALIDADO |
-| Lint | <comando> | NÃO VALIDADO |
-| Build | <comando> | NÃO VALIDADO |
-
-**Ambiente de teste**
-
-- **Variáveis necessárias:** <nomes, sem valores, e caminho do .env.example; ou "não usa">
-- **Serviços necessários:** <banco, fila ou outro, e como iniciar localmente; ou "nenhum">
-- **Testes que usam banco:** <sim ou não, e comando para rodar os demais sem ele, se existir>
-- **Banco de teste:** <local ou descartável, com servidor e nome, sem usuário nem senha>
-- **Confirmação do banco:** <pendente | confirmado pelo usuário em AAAA-MM-DD | não se aplica>
-
-## Comandos globais
-
-<só em monorepo, se existirem>
-````
+O conteúdo fica só no vault, em `99-TEMPLATES/Template de Perfil.md`. Regras de preenchimento:
 
 - A seção de módulo se repete para cada módulo. Projeto simples tem um, na raiz.
 - Seção sem informação recebe "Não informado".
@@ -368,7 +300,7 @@ O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
 6. Pacote grande é dividido por informação, um acionamento por vez. Cada acionamento conta no teto da demanda.
 
 **Regras do `vault-keeper-agent`**
-1. Define as notas a partir das informações recebidas e compara o conteúdo com o modelo de cada uma antes de gravar. Nas respostas, fala em assuntos, sem citar nota, modelo nem pasta.
+1. Define as notas a partir das informações recebidas, lê no vault o modelo de cada nota que será criada ou atualizada e compara o conteúdo com ele antes de gravar. Se o modelo não estiver no vault, devolve `BLOCKED` e não grava nada desse pacote. Nas respostas, fala em assuntos, sem citar nota, modelo nem pasta.
 2. Em nota nova, seção que não está no conteúdo nem em `NÃO INFORMADO`: devolve `BLOCKED`, com a lista do que falta, e não grava nada desse pacote.
 3. Em nota existente, muda só as seções recebidas e preserva as demais. Nas recebidas, vale o pacote, mesmo sobre edição sua.
 4. Escolhe nome, pasta e links pelas convenções do vault e atualiza catálogos, nota de entrada e índice.
@@ -396,7 +328,7 @@ Corresponde à etapa 3 da [ordem de execução](plano-time-de-agentes.md#ordem-d
 1. Criar a pasta `C:\Users\jeanc\Documents\dev\obsidian\atlas-sinapse`. Se já existir com conteúdo, parar e perguntar.
 2. Criar `00-INÍCIO/`, `01-PROJETOS/`, `02-COMPARTILHADO/Padrões/`, `02-COMPARTILHADO/Aprendizados/` e `99-TEMPLATES/`, exatamente como na [Estrutura de pastas](#estrutura-de-pastas).
 3. Criar `00-INÍCIO/Índice de Projetos.md` vazio, com as colunas nome, caminho local e remoto git.
-4. Criar os 14 [modelos de nota](#modelos-de-nota) em `99-TEMPLATES/`. O `Template de Perfil.md` usa o conteúdo de [Modelo do perfil](#modelo-do-perfil).
+4. Criar os 14 [modelos de nota](#modelos-de-nota) em `99-TEMPLATES/`. As seções de cada um estão na tabela de modelos.
 5. Executar `git init`, sem commit.
 6. Você abre a pasta no Obsidian, confere e faz o primeiro commit.
 
@@ -422,7 +354,7 @@ As verificações 6, 9 e 10 do [plano do time](plano-time-de-agentes.md#verifica
 
 Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](plano-time-de-agentes.md#critérios-de-pronto).
 
-- [x] A4. As seções dos 14 modelos de nota aprovadas, incluindo `profile-template.md`. *28/12/2026: aceitas em P11 e aprovadas em F3. Modelo alterado por ponto da auditoria é reapresentado a você.*
+- [x] A4. As seções dos 14 modelos de nota aprovadas, incluindo `Template de Perfil.md`. *28/12/2026: aceitas em P11 e aprovadas em F3. Modelo alterado por ponto da auditoria é reapresentado a você.*
 - [ ] C4. Só o `vault-keeper-agent` acessa o vault. *Verificação 17.*
 - [ ] C5. O vault muda só nos dois momentos do fluxo e no mapeamento aprovado. *Verificação 9 e 18.*
 - [ ] C6. O projeto não contém menção ao vault. *Verificação 16.*

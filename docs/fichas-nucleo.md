@@ -164,7 +164,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 3. Lista como pergunta o que o código não comprova e muda o entendimento; o restante sem prova vira lacuna.
 4. Devolve o levantamento ao `tech-lead-agent`, organizado por assunto, para o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
 
-**Saída (RESULTADO):** conteúdo pronto para o `requirements-template.md`; no mapeamento, levantamento de produto com a fonte de cada informação, perguntas e lacunas.
+**Saída (RESULTADO):** conteúdo pronto dos requisitos; no mapeamento, levantamento de produto com a fonte de cada informação, perguntas e lacunas.
 
 **Limites**
 - Não escolhe tecnologia nem desenha a solução.
@@ -199,7 +199,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 3. Lista como pergunta o que o código não comprova e muda o entendimento; o restante sem prova vira lacuna.
 4. Devolve o levantamento ao `tech-lead-agent`, organizado por assunto, para o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
 
-**Saída (RESULTADO):** conteúdo pronto para `profile-template.md`, `design-template.md` ou `adr-template.md`, conforme o acionamento; no mapeamento, levantamento técnico com a fonte de cada informação, perguntas e lacunas.
+**Saída (RESULTADO):** conteúdo pronto do perfil, do desenho ou do ADR, conforme o acionamento; no mapeamento, levantamento técnico com a fonte de cada informação, perguntas e lacunas.
 
 **Limites**
 - Não escreve arquivos nem código de produção.
@@ -321,10 +321,10 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 
 **Passos na gravação**
 1. Confere se a delegação informa a aprovação correspondente. Sem ela, devolve `BLOCKED`.
-2. Define as notas a partir das informações recebidas e compara com os modelos. Se faltar, em nota nova, conteúdo que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista das informações e não grava nada.
+2. Define as notas a partir das informações recebidas, lê em `99-TEMPLATES/` do vault o modelo de cada nota que será criada ou atualizada e compara o conteúdo com ele. Se o modelo não estiver lá, devolve `BLOCKED` e não grava nada. Se faltar, em nota nova, conteúdo que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista das informações e não grava nada.
 3. Na 1ª atualização, aceita só requisitos, desenho, tarefas, ADR novo, perfil novo e, em projeto novo, visão e escopo do MVP, mais a situação do projeto, além de marcar como `cancelado` uma demanda anterior que você cancelou ou que teve o PR recusado. Outra informação gera `BLOCKED`; índice e catálogos são atualizados à parte.
 4. Lê as notas que serão alteradas e muda só as seções ligadas às informações recebidas. Nelas, vale o pacote aprovado, mesmo sobre edição sua. Se o pacote contradisser uma nota existente, em assunto que ele não indique como alterado ou substituído, devolve `NEEDS_DECISION`.
-5. Usa o modelo de cada tipo, com cabeçalho completo e nome, título e textos em português, pelas [regras de nome](plano-atlas-sinapse.md#estrutura-de-pastas). Se a demanda já tiver pasta com a mesma `origem`, usa essa pasta.
+5. Usa as seções do modelo lido no vault, com cabeçalho completo e nome, título e textos em português, pelas [regras de nome](plano-atlas-sinapse.md#estrutura-de-pastas). Se a demanda já tiver pasta com a mesma `origem`, usa essa pasta.
 6. Atualiza catálogos, nota de entrada e índice.
 7. Relê o que gravou e confere links, `status` e ausência de segredos.
 
@@ -475,7 +475,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 3. Relata cada diferença com gravidade, arquivo, linha e efeito para a pessoa.
 4. Lista o que depende de ver a tela como `NÃO VALIDADO`.
 
-**Saída (RESULTADO):** na definição, fluxo, telas, estados, textos e regras de acessibilidade, prontos para a parte de telas do `design-template.md`; na conferência, diferenças com gravidade (`BLOQUEANTE`, `IMPORTANTE` ou `SUGESTÃO`), arquivo e linha, efeito para a pessoa e correção indicada.
+**Saída (RESULTADO):** na definição, fluxo, telas, estados, textos e regras de acessibilidade, prontos para a parte de telas do desenho; na conferência, diferenças com gravidade (`BLOQUEANTE`, `IMPORTANTE` ou `SUGESTÃO`), arquivo e linha, efeito para a pessoa e correção indicada.
 
 **Limites**
 - Confere só pelos arquivos. Pode abrir as imagens que fazem parte do projeto. Não usa navegador, emulador nem captura de tela.

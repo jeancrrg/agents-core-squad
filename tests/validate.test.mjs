@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { HOOKS_BLOCK, TEAM, TECHNOLOGY_TERMS } from '../scripts/team.mjs';
@@ -34,7 +34,7 @@ describe('validateAgent', () => {
         'wrong description': (t) => t.replace('Use somente quando', 'Use quando'),
         'name different from the file': (t) => t.replace('name: backend-agent', 'name: data-agent'),
         'unknown agent mentioned': (t) => `${t}\nChame o billing-agent.`,
-        'unknown template mentioned': (t) => `${t}\nUse invoice-template.md.`,
+        'note template file mentioned': (t) => `${t}\nUse requirements-template.md.`,
         'technology in the text': (t) => `${t}\nUse PostgreSQL.`,
         'vault marker in another agent': (t) => `${t}\n{{VAULT_PATH}}`,
         'guides marker in another agent': (t) => `${t}\n{{GUIDES_PATH}}`,
@@ -176,9 +176,17 @@ describe('repository', () => {
         assert.doesNotMatch(lead, /git diff|confira o diff|conferir o diff|conferido no diff/i);
     });
 
-    test('note templates use Portuguese sections', () => {
-        const folder = `${ROOT}src/shared/templates`;
-        for (const file of readdirSync(folder)) assert.doesNotMatch(readFileSync(`${folder}/${file}`, 'utf8'), /^## (?:Request|Response|Payload)$|pasta-da-demanda/m, file);
+    test('note templates live only in the vault', () => assert.ok(!existsSync(`${ROOT}src/shared/templates`)));
+
+    test('vault keeper reads the vault template before creating or updating a note', () => {
+        const source = readFileSync(`${ROOT}src/agents/vault-keeper-agent.md`, 'utf8');
+        assert.match(source, /Ler em 99-TEMPLATES\/ o modelo de cada nota que será criada ou atualizada/);
+        assert.match(source, /99-TEMPLATES\/ +os 14 modelos de nota, como Template de Requisitos\.md/);
+    });
+
+    test('vault keeper blocks the package when a template is missing in the vault', () => {
+        const source = readFileSync(`${ROOT}src/agents/vault-keeper-agent.md`, 'utf8');
+        assert.match(source, /Se o modelo não estiver lá: devolver BLOCKED, sem gravar nada do pacote/);
     });
 
     test('has only the 14 agents', () => assert.deepEqual(readdirSync(`${ROOT}src/agents`).sort(), Object.keys(TEAM).map((name) => `${name}.md`).sort()));

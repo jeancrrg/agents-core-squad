@@ -32,7 +32,7 @@ O instalador mostra as mudanças e pede confirmação. Ele grava em `~/.claude`:
 |---|---|
 | `agents/squad/` | os 14 agentes |
 | `skills/` | `squad-init` e, quando existirem, as skills de padrões |
-| `squad/` | guard, configuração e modelos de nota |
+| `squad/` | guard, configuração e guias |
 | `settings.json` | só a pasta do vault, em `permissions.additionalDirectories`, com cópia de segurança |
 
 Para remover: `node scripts/install.mjs --uninstall`. Use `--target <pasta>` para instalar ou remover em outra pasta.

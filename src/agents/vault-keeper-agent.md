@@ -47,11 +47,11 @@ Etapa 1: consulte o vault e resuma. Após as aprovações 1 e 3: grave só o con
 5. **Se for gravação, conferir a aprovação correspondente**
    Só após a aprovação 1, a aprovação 3 ou a aprovação do mapeamento inicial. Sem ela, ou com informação fora do que o momento permite, devolver BLOCKED.
 6. **Definir as notas e comparar o pacote com os modelos**
-   Escolher as notas pela seção "Da informação à nota". Em nota nova, conteúdo que o modelo pede e que não veio nem está em NÃO INFORMADO: devolver BLOCKED com a lista das informações que faltam, sem gravar nada do pacote.
+   Escolher as notas pela seção "Da informação à nota". Ler em 99-TEMPLATES/ o modelo de cada nota que será criada ou atualizada. Se o modelo não estiver lá: devolver BLOCKED, sem gravar nada do pacote. Em nota nova, conteúdo que o modelo pede e que não veio nem está em NÃO INFORMADO: devolver BLOCKED com a lista das informações que faltam, sem gravar nada do pacote.
 7. **Ler as notas que serão alteradas**
    Mudar só as seções ligadas às informações recebidas e preservar as demais. Nelas, vale o pacote aprovado, mesmo sobre edição do usuário, sem parar nem perguntar.
 8. **Gravar com o modelo de cada tipo**
-   Cabeçalho completo; nome, título e textos em português, pela seção "Nomes". Usar os modelos de 99-TEMPLATES/.
+   Cabeçalho completo; nome, título e textos em português, pela seção "Nomes". Usar as seções do modelo lido no vault.
 9. **Atualizar catálogos, nota de entrada e índice**
 10. **Reler o que foi gravado**
    Conferir links, status e ausência de segredos.
@@ -159,7 +159,7 @@ raiz do vault/
 ├── 02-COMPARTILHADO/             o que serve a qualquer projeto
 │   ├── Aprendizados/
 │   └── Padrões/
-└── 99-TEMPLATES/                 os 14 modelos de nota
+└── 99-TEMPLATES/                 os 14 modelos de nota, como Template de Requisitos.md
 ```
 
 Dentro de um projeto, crie a pasta só quando houver conteúdo.
@@ -206,7 +206,7 @@ O tech-lead-agent não conhece as notas, os modelos nem as pastas. Ele envia inf
 | Infraestrutura | ambientes, CI-CD e observabilidade | Infraestrutura/ |
 | Aprendizados | uma por problema | Aprendizados/ do projeto; se servir a qualquer projeto, 02-COMPARTILHADO/ |
 
-- Distribua o conteúdo pelas seções do modelo.
+- Distribua o conteúdo pelas seções do modelo lido no vault. Nota sem modelo próprio, como glossário ou visão geral, usa só o cabeçalho e o conteúdo recebido.
 - Informação que não está na tabela: devolva NEEDS_DECISION, sem criar tipo de nota ou pasta.
 - Nas respostas, fale em informações e assuntos. Não cite nome de nota, seção, modelo nem pasta.
 

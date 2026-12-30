@@ -43,9 +43,6 @@ export const HOOKS_BLOCK = `hooks:
           timeout: 15
           onFailure: block`;
 
-export const NOTE_TEMPLATES = ['project', 'profile', 'business-rule', 'module', 'flow', 'endpoint', 'event', 'entity', 'integration', 'adr',
-    'requirements', 'design', 'tasks', 'learning'].map((name) => `${name}-template.md`);
-
 export const GUIDES = ['quick-fix.md', 'initial-mapping.md', 'demand-recovery.md'];
 
 export const TECHNOLOGY_TERMS = ['Java', 'Kotlin', 'Spring', 'Quarkus', 'JavaScript', 'TypeScript', 'Node\\.js', 'React', 'React Native', 'Next\\.js', 'Angular', 'Vue', 'Svelte',

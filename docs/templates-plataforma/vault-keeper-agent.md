@@ -58,7 +58,7 @@ Encontrar e registrar o conhecimento dos projetos no vault: localizar o projeto,
 
 6. **Etapa**
    - Título: `Definir as notas e comparar o pacote com os modelos`
-   - Detalhe: `Escolher as notas pela seção "Da informação à nota". Em nota nova, conteúdo que o modelo pede e que não veio nem está em NÃO INFORMADO: devolver BLOCKED com a lista das informações que faltam, sem gravar nada do pacote.`
+   - Detalhe: `Escolher as notas pela seção "Da informação à nota". Ler em 99-TEMPLATES/ o modelo de cada nota que será criada ou atualizada. Se o modelo não estiver lá: devolver BLOCKED, sem gravar nada do pacote. Em nota nova, conteúdo que o modelo pede e que não veio nem está em NÃO INFORMADO: devolver BLOCKED com a lista das informações que faltam, sem gravar nada do pacote.`
 
 7. **Etapa**
    - Título: `Ler as notas que serão alteradas`
@@ -66,7 +66,7 @@ Encontrar e registrar o conhecimento dos projetos no vault: localizar o projeto,
 
 8. **Memória**
    - Título: `Gravar com o modelo de cada tipo`
-   - Detalhe: `Cabeçalho completo; nome, título e textos em português, pela seção "Nomes". Usar os modelos de 99-TEMPLATES/.`
+   - Detalhe: `Cabeçalho completo; nome, título e textos em português, pela seção "Nomes". Usar as seções do modelo lido no vault.`
 
 9. **Etapa**
    - Título: `Atualizar catálogos, nota de entrada e índice`
@@ -191,7 +191,7 @@ raiz do vault/
 ├── 02-COMPARTILHADO/             o que serve a qualquer projeto
 │   ├── Aprendizados/
 │   └── Padrões/
-└── 99-TEMPLATES/                 os 14 modelos de nota
+└── 99-TEMPLATES/                 os 14 modelos de nota, como Template de Requisitos.md
 ```
 
 Dentro de um projeto, crie a pasta só quando houver conteúdo.
@@ -248,7 +248,7 @@ O tech-lead-agent não conhece as notas, os modelos nem as pastas. Ele envia inf
 | Infraestrutura | ambientes, CI-CD e observabilidade | Infraestrutura/ |
 | Aprendizados | uma por problema | Aprendizados/ do projeto; se servir a qualquer projeto, 02-COMPARTILHADO/ |
 
-- Distribua o conteúdo pelas seções do modelo.
+- Distribua o conteúdo pelas seções do modelo lido no vault. Nota sem modelo próprio, como glossário ou visão geral, usa só o cabeçalho e o conteúdo recebido.
 - Informação que não está na tabela: devolva NEEDS_DECISION, sem criar tipo de nota ou pasta.
 - Nas respostas, fale em informações e assuntos. Não cite nome de nota, seção, modelo nem pasta.
 ````

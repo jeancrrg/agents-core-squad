@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -64,6 +65,18 @@ test('reinstalling without changes keeps every file equal and asks nothing', asy
     await install({ ...options, confirm: async () => { asked += 1; return true; } });
     assert.deepEqual(snapshot(), before);
     assert.equal(asked, 0);
+});
+
+test('installs no note template and removes the ones from an older version', async () => {
+    await install(options);
+    assert.ok(!existsSync(join(target, 'squad', 'templates')));
+    const manifest = JSON.parse(read('squad', 'manifest.json'));
+    manifest.files['squad/templates/old-template.md'] = createHash('sha256').update('old').digest('hex');
+    writeFileSync(join(target, 'squad', 'manifest.json'), JSON.stringify(manifest));
+    mkdirSync(join(target, 'squad', 'templates'));
+    writeFileSync(join(target, 'squad', 'templates', 'old-template.md'), 'old');
+    assert.equal((await install(options)).status, 'installed');
+    assert.ok(!existsSync(join(target, 'squad', 'templates')));
 });
 
 test('keeps a file edited by the user, on reinstall and on uninstall', async () => {

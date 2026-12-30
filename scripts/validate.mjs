@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GUIDES, HOOKS_BLOCK, LEAD, NOTE_TEMPLATES, SPECIALIST_PREFIX, TEAM, TECHNOLOGY_TERMS, VAULT_KEEPER } from './team.mjs';
+import { GUIDES, HOOKS_BLOCK, LEAD, SPECIALIST_PREFIX, TEAM, TECHNOLOGY_TERMS, VAULT_KEEPER } from './team.mjs';
 
 const GUARD_MARKER = '{{GUARD_PATH}}';
 const VAULT_MARKER = '{{VAULT_PATH}}';
@@ -52,7 +52,7 @@ export function validateAgent(fileName, source) {
     if (hasMarker !== (name === VAULT_KEEPER)) fail(name === VAULT_KEEPER ? `falta o marcador ${VAULT_MARKER}.` : `${VAULT_MARKER} só pode aparecer no ${VAULT_KEEPER}.`);
     if (source.includes(GUIDES_MARKER) !== (name === LEAD)) fail(name === LEAD ? `falta o marcador ${GUIDES_MARKER}.` : `${GUIDES_MARKER} só pode aparecer no ${LEAD}.`);
     for (const mentioned of new Set(text.match(/\b[a-z]+(?:-[a-z]+)*-agent\b/g))) if (!TEAM[mentioned]) fail(`cita agente inexistente: ${mentioned}.`);
-    for (const mentioned of new Set(text.match(/\b[a-z-]+-template\.md\b/g))) if (!NOTE_TEMPLATES.includes(mentioned)) fail(`cita modelo inexistente: ${mentioned}.`);
+    for (const mentioned of new Set(text.match(/\b[a-z-]+-template\.md\b/g))) fail(`cita arquivo de modelo, mas os modelos ficam só no vault: ${mentioned}.`);
     const technology = new RegExp(`(?<![\\w-])(${TECHNOLOGY_TERMS.join('|')})(?![\\w-])`, 'gi');
     for (const term of new Set(text.match(technology))) fail(`cita tecnologia fixa: ${term}.`);
     return errors;
@@ -80,7 +80,6 @@ export function validateRepository(root) {
     const agents = existsSync(agentsFolder) ? readdirSync(agentsFolder) : [];
     for (const file of agents) errors.push(...validateAgent(file, readText(join(agentsFolder, file))));
     for (const name of Object.keys(TEAM)) if (!agents.includes(`${name}.md`)) errors.push(`${name}.md: arquivo ausente em src/agents.`);
-    for (const file of NOTE_TEMPLATES) if (!existsSync(join(root, 'src', 'shared', 'templates', file))) errors.push(`${file}: modelo ausente em src/shared/templates.`);
     for (const file of GUIDES) if (!existsSync(join(root, 'src', 'shared', 'guides', file))) errors.push(`${file}: guia ausente em src/shared/guides.`);
     const skillsFolder = join(root, 'src', 'skills');
     for (const folder of existsSync(skillsFolder) ? readdirSync(skillsFolder) : []) {

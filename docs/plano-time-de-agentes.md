@@ -648,7 +648,7 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 
 ## Como fica independente de stack
 
-O perfil do projeto é uma nota no vault: situação (`rascunho` ou `confirmado`), branch base, áreas ativas, padrões, restrições e uma lista de módulos. Os agentes só conhecem o perfil, repassado pelo `tech-lead-agent`. O modelo é o `profile-template.md`, com o conteúdo em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil).
+O perfil do projeto é uma nota no vault: situação (`rascunho` ou `confirmado`), branch base, áreas ativas, padrões, restrições e uma lista de módulos. Os agentes só conhecem o perfil, repassado pelo `tech-lead-agent`. O modelo é o `Template de Perfil.md`, que fica só no vault, com as regras em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil).
 
 **Módulos:** cada módulo tem caminho, tipo (web, mobile, API, dados), linguagens e versões, agente responsável, comandos próprios (instalar, rodar, testar tudo, testar arquivos específicos sem cobertura, compilar sem testes, formatar arquivos específicos, lint e build) e ambiente de teste. Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais, se existirem. Cada tarefa informa o módulo e usa os comandos dele.
 
@@ -689,7 +689,6 @@ src/agents/tech-lead-agent.md         orquestrador, fluxo e formato de delegaç�
 src/agents/*-agent.md                 os outros 13 agentes
 src/skills/squad-init/SKILL.md        ativação do tech-lead no projeto
 src/skills/squad-standards-*/SKILL.md 9 skills de padrões
-src/shared/templates/*.md             formatos de saída dos agentes e modelos de nota do vault
 src/shared/guides/*.md                guias que o tech-lead-agent abre só quando precisa
 src/shared/hooks/guard.mjs            trava de permissões
 scripts/install.mjs  scripts/validate.mjs
@@ -704,7 +703,7 @@ tests/*.test.mjs                      node:test, sem dependências
 | variáveis, funções, constantes e comentários | documentos em `docs/`, README e texto dos agentes |
 | nomes dos testes, campos e valores de log, opções de linha de comando | |
 
-- **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/` (`squad-init` e `squad-standards-*`) e `~/.claude/squad/` (modelos e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, no lugar de `{{VAULT_PATH}}`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
+- **`install.mjs`**: copia para `~/.claude/agents/squad/`, `~/.claude/skills/` (`squad-init` e `squad-standards-*`) e `~/.claude/squad/` (guias, configuração e hook). Grava nos agentes o caminho absoluto do `guard.mjs` da máquina, no lugar de `{{GUARD_PATH}}`. O caminho do vault é informado em `--vault` e gravado só em `~/.claude`: na definição do `vault-keeper-agent`, no lugar de `{{VAULT_PATH}}`, na configuração do guard e em `permissions.additionalDirectories`. Outras opções: `--dry-run`, `--target`, `--uninstall`. Usa manifesto com hash: não sobrescreve arquivo editado por você nem apaga o que não instalou. **No `~/.claude/settings.json`, só acrescenta o vault em `permissions.additionalDirectories`**: faz cópia de segurança, mostra a mudança e pede confirmação. `--uninstall` remove apenas essa entrada.
 - **`guard.mjs`**: hook `PreToolUse` declarado no frontmatter de cada agente, com `onFailure: "block"`. Aplica a tabela de [Ferramentas e permissões](#ferramentas-e-permissões).
 - **`validate.mjs`**: confere frontmatter, nomes (sufixo `-agent`), `tools` igual à tabela deste plano, `effort` e `maxTurns` presentes (menos no `tech-lead-agent`), ausência de campo desconhecido no cabeçalho, hook com `onFailure: "block"` e `timeout: 15`, início da `description` dos especialistas, sobra de `{{GUARD_PATH}}` ou `{{VAULT_PATH}}` no arquivo instalado, presença de `{{VAULT_PATH}}` no `vault-keeper-agent` de `src/agents/` e em nenhum outro, referências a agentes/modelos inexistentes e termos de tecnologia dentro dos agentes. As skills `squad-standards-*` podem citar tecnologia; delas confere nome, `description` e ausência de menção ao vault.
 

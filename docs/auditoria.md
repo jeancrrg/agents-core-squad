@@ -45,7 +45,7 @@ As propostas são sugestões da auditoria e só valem com seu aceite.
 | [Fichas](fichas-nucleo.md) dos 7 agentes do núcleo | escritas; aceitas em P12, com validação na implementação |
 | [Fichas](fichas-nucleo.md) dos 7 agentes complementares | escritas e aprovadas em 28/12/2026 (F2) |
 | [Templates dos agentes](templates-plataforma/README.md): guia e 14 agentes | escritos; aceitos em P15 |
-| 14 modelos de nota do vault | criados em `src/shared/templates/` e copiados para `99-templates/` do vault |
+| 14 modelos de nota do vault | ficam só em `99-TEMPLATES/` do vault, sem cópia neste repositório |
 | `guard.mjs`, `install.mjs`, `validate.mjs` e testes | criados em 28/12/2026; instalação testada só em pasta temporária |
 | Skill `squad-init`, `README.md` e `CLAUDE.md` | criados em 28/12/2026; a skill ainda não rodou em um projeto |
 | Vault `atlas-sinapse` | criado em 28/12/2026, com `git init` e sem commit; o primeiro é seu |
@@ -442,3 +442,5 @@ Entram na Verificação 5 do plano, com dois agentes mínimos em projeto descart
 | 30/12/2026 | Prioridades médias aplicadas, com a sua aprovação: o engenheiro formata só os arquivos dele; a delegação leva só os trechos da tarefa, copiados; o `architect-agent` entrega um mapa de leitura por tarefa; o perfil pede comando de formatar arquivos e de testar arquivos sem cobertura |
 | 30/12/2026 | Prioridades baixas, com a sua decisão: correção rápida, mapeamento inicial e retomada saem do prompt do `tech-lead-agent` e viram guias lidos sob demanda; o `qa-agent` perde `Write` e `Edit`, e o guard recusa que ele altere código, testes e configuração pelo shell. Ficam como estão: skills de padrões ainda não criadas, guard executado duas vezes e scripts próprios de teste |
 | 30/12/2026 | O `data-agent` continua criando e executando os testes da área dele |
+| 30/12/2026 | A pedido seu, os 14 modelos de nota saem do repositório e da instalação e ficam só no vault. O `vault-keeper-agent` lê o modelo no vault antes de criar ou atualizar cada nota |
+| 30/12/2026 | Com a sua aprovação, modelo ausente no vault faz o `vault-keeper-agent` devolver `BLOCKED` sem gravar. O `Template de Perfil.md` do vault recebeu os comandos de formatar arquivos e de testar sem cobertura, e a cópia dele saiu do plano |

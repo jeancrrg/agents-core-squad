@@ -15,7 +15,6 @@ Rode os testes e a validação antes de dizer que algo está pronto.
 - `src/agents/`: os 14 agentes
 - `src/skills/`: `squad-init` e as skills `squad-standards-*`
 - `src/shared/hooks/guard.mjs`: permissões impostas ao time
-- `src/shared/templates/`: modelos de nota do vault
 - `src/shared/guides/`: guias que o `tech-lead-agent` abre só quando precisa; o texto deles fica só aqui
 - `scripts/team.mjs`: ferramentas, modelo, esforço e turnos de cada agente
 - `docs/plano-time-de-agentes.md`: fluxo, permissões e critérios de pronto
@@ -24,7 +23,7 @@ Rode os testes e a validação antes de dizer que algo está pronto.
 ## Regras
 
 - Os arquivos em `src/agents/` são a fonte de verdade. Mudança em um agente é repetida na ficha e no template dele, porque os testes comparam o agente com o template.
-- Mudança em modelo de nota é repetida no plano do vault, nas informações que o `tech-lead-agent` reúne ("O que reunir"), em "Da informação à nota" do `vault-keeper-agent` e em `99-TEMPLATES/` do vault.
+- Os modelos de nota ficam só em `99-TEMPLATES/` do vault; não crie cópia aqui. Mudança em um modelo é repetida no plano do vault, nas informações que o `tech-lead-agent` reúne ("O que reunir") e em "Da informação à nota" do `vault-keeper-agent`.
 - Mudança em permissão exige a tabela do plano, o `guard.mjs` e os testes. Escreva primeiro o teste que falha.
 - Não acrescente poder, ferramenta ou regra a um agente sem aprovação. Lacuna ou contradição é perguntada ao usuário.
 - Agentes não citam linguagem, framework ou produto fixo. Só as skills `squad-standards-*` podem.

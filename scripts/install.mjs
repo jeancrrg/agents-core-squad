@@ -39,7 +39,6 @@ function buildFiles(root, target, vault) {
         files.set(`agents/squad/${file}`, source('agents', file).replaceAll('{{GUARD_PATH}}', () => guard).replaceAll('{{VAULT_PATH}}', () => vault).replaceAll('{{GUIDES_PATH}}', () => guides));
     }
     for (const file of listFiles(join(root, 'src', 'skills'))) files.set(`skills/${file}`, source('skills', file));
-    for (const file of listFiles(join(root, 'src', 'shared', 'templates'))) files.set(`squad/templates/${file}`, source('shared', 'templates', file));
     for (const file of listFiles(join(root, 'src', 'shared', 'guides'))) files.set(`squad/guides/${file}`, source('shared', 'guides', file));
     files.set('squad/hooks/guard.mjs', source('shared', 'hooks', 'guard.mjs'));
     files.set('squad/guard.config.json', toJson({ vaultPath: vault }));
@@ -67,6 +66,14 @@ const samePath = (a, b) => (process.platform === 'win32' ? slashes(a).toLowerCas
 function saveSettings(settings, value) {
     if (settings.text !== null) writeFileSync(`${settings.file}.squad-backup-${new Date().toISOString().replace(/[:.]/g, '-')}`, settings.text);
     writeFileSync(settings.file, toJson(value));
+}
+
+function removeFile(target, path) {
+    rmSync(join(target, path));
+    for (let folder = dirname(path); folder !== '.'; folder = dirname(folder)) {
+        if (['agents', 'skills'].includes(folder) || readdirSync(join(target, folder)).length) break;
+        rmdirSync(join(target, folder));
+    }
 }
 
 export async function install({ root, target, vault, claudeVersion, dryRun = false, confirm, log }) {
@@ -107,7 +114,7 @@ export async function install({ root, target, vault, claudeVersion, dryRun = fal
         mkdirSync(dirname(join(target, path)), { recursive: true });
         writeFileSync(join(target, path), files.get(path));
     }
-    for (const path of obsolete) rmSync(join(target, path));
+    for (const path of obsolete) removeFile(target, path);
     if (addsVault) {
         const { permissions } = settings.value;
         saveSettings(settings, { ...settings.value, permissions: { ...permissions, additionalDirectories: [...directories, vault] } });
@@ -140,13 +147,7 @@ export async function uninstall({ target, dryRun = false, confirm, log }) {
         if (manifest.settings.createdPermissions && !Object.keys(permissions).length) delete value.permissions;
         saveSettings(settings, value);
     }
-    for (const path of [...remove, MANIFEST]) {
-        rmSync(join(target, path));
-        for (let folder = dirname(path); folder !== '.'; folder = dirname(folder)) {
-            if (['agents', 'skills'].includes(folder) || readdirSync(join(target, folder)).length) break;
-            rmdirSync(join(target, folder));
-        }
-    }
+    for (const path of [...remove, MANIFEST]) removeFile(target, path);
     return { status: 'uninstalled', remove };
 }
 
