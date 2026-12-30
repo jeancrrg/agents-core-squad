@@ -40,7 +40,7 @@ test('installs the 14 agents with real paths, the guard and the vault access', a
     assert.equal((await install(options)).status, 'installed');
     assert.equal(readdirSync(join(target, 'agents', 'squad')).length, 14);
     assert.deepEqual(validateInstalled(target), []);
-    assert.match(read('skills', 'squad-init', 'SKILL.md'), /^---\nname: squad-init\n/);
+    assert.match(read('skills', 'squad-init', 'SKILL.md'), /^---\r?\nname: squad-init\r?\n/);
     assert.ok(read('agents', 'squad', 'vault-keeper-agent.md').includes(vault));
     assert.ok(!read('agents', 'squad', 'tech-lead-agent.md').includes(vault));
     assert.deepEqual(JSON.parse(read('squad', 'guard.config.json')), { vaultPath: vault });

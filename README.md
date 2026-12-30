@@ -35,9 +35,20 @@ O instalador mostra as mudanças e pede confirmação. Ele grava em `~/.claude`:
 | `squad/` | guard, configuração e modelos de nota |
 | `settings.json` | só a pasta do vault, em `permissions.additionalDirectories`, com cópia de segurança |
 
-Para atualizar, rode o mesmo comando. Arquivo que você editou em `~/.claude` é mantido e avisado.
-
 Para remover: `node scripts/install.mjs --uninstall`. Use `--target <pasta>` para instalar ou remover em outra pasta.
+
+## Atualizar o time global
+
+Depois de mudar algo neste repositório, feche as sessões que usam o time e rode no PowerShell:
+
+```powershell
+cd "$HOME\documents\dev\artificial-intelligence\agents-core-squad"
+node scripts/install.mjs --vault "$HOME\Documents\dev\obsidian\atlas-sinapse"
+```
+
+Responda `s` quando ele perguntar `Aplicar estas mudanças?`. No fim deve aparecer `Situação: instalado.` Para só ver o que mudaria, acrescente `--dry-run` ao segundo comando.
+
+Arquivo que você editou em `~/.claude` é mantido e avisado. A mudança vale em sessões novas.
 
 ## Usar
 
