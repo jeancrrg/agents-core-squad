@@ -22,7 +22,7 @@ export function createFixture() {
     put(project, 'config/.env', 'TOKEN=1\n');
     put(project, '.env', 'TOKEN=1\n');
     put(project, '.env.example', 'TOKEN=example\n');
-    put(vault, '00-home/projects-index.md');
+    put(vault, '00-INÍCIO/Índice de Projetos.md');
     put(base, 'outside/file.txt');
     git(project, 'init', '-q', '-b', 'main');
     git(project, 'config', 'user.email', 'test@example.com');

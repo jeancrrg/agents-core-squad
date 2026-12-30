@@ -4,12 +4,12 @@ projeto: <nome-do-projeto>
 status: planejado
 criado: <AAAA-MM-DD>
 atualizado: <AAAA-MM-DD>
-origem: <pasta-da-demanda, branch-da-correcao ou mapeamento-inicial>
+origem: <descricao-da-branch ou mapeamento-inicial>
 commits: []
 tags: []
 ---
 
-# Tarefas de <demanda>
+# Tarefas de <Demanda>
 
 | Tarefa | Dono | Módulo | Arquivos | Depende de | Critério | Commit previsto | Situação | Commit feito |
 |---|---|---|---|---|---|---|---|---|

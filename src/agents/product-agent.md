@@ -160,11 +160,11 @@ Use quando a delegação pedir o mapeamento inicial. Não escreva requisitos nem
 
 Intenção, público e prioridade raramente estão no código: em geral são perguntas.
 
-### Formato, um bloco por nota
+### Formato, um bloco por assunto
 
 ```
-NOTA: tipo e assunto
-CONTEÚDO: por seção
+ASSUNTO: informação e nome do assunto
+CONTEÚDO: o que foi levantado
 FONTE: arquivo que comprova cada informação
 PERGUNTAS: o que só o usuário pode responder
 LACUNAS: o que ficou sem informação

@@ -96,7 +96,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 |---|---|
 | Fluxo, aprovações, branches e commits | `tech-lead-agent` |
 | Regra de um projeto só | perfil, no vault |
-| Problema já resolvido e aprendizado | `02-shared/`, no vault |
+| Problema já resolvido e aprendizado | `02-COMPARTILHADO/`, no vault |
 
 **Limite:** a skill orienta e a revisão confere, mas não há trava técnica para estilo de código. O que uma ferramenta consegue verificar deve ir também para o lint do projeto.
 

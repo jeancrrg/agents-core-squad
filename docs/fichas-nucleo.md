@@ -103,7 +103,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 2. Confere git, alterações locais, remoto e [demanda aberta](plano-time-de-agentes.md#início-e-fim-da-demanda). Sem remoto, avisa que a entrega ficará em commits locais.
 3. Aciona a consulta ao vault, que informa a branch base; na primeira demanda do projeto, confirma a base com você. Atualiza a base a partir do remoto, quando houver; se não for possível o avanço direto, para e pergunta. Só então cria a branch `feature/` ou `hotfix/`. Conduz requisitos e desenho, repassando a cada agente só o necessário, com as skills de padrões da linguagem do módulo e dos temas da tarefa. Se a linguagem não tiver skill, avisa você.
 4. Divide o trabalho em tarefas com dono, módulo, arquivos, dependência, critério e commit previsto.
-5. Pede a aprovação 1, monta o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação), com todas as seções do modelo de cada nota nova, e aciona a 1ª gravação no vault.
+5. Pede a aprovação 1, monta o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação), com todas as informações pedidas em "O que reunir", e aciona a 1ª gravação no vault.
 6. Confere o [ambiente de teste](plano-time-de-agentes.md#ambiente-e-banco-de-teste): delega o `.env.example`, pede que você prepare o `.env` e confirme o banco. Depois, delega a linha de base e a implementação, com no máximo 3 agentes em paralelo e sem arquivos em comum. Em projeto vazio, a tarefa do esqueleto vem antes de tudo. Arquivo compartilhado tem um único dono por rodada, e a verificação completa roda quando todos terminam.
 7. Lista os arquivos alterados e, à parte, os novos, que o `git diff` não mostra antes do commit; compara com os previstos, aciona a revisão com as duas listas e conta os ciclos.
 8. Pede a aprovação 2, mostrando também os testes existentes ajustados e o motivo, e faz os commits da implementação.
@@ -159,7 +159,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 1. Lê o projeto, sem alterar nada, e levanta visão, escopo atual, funcionalidades, regras de negócio e termos.
 2. Registra o arquivo que comprova cada informação.
 3. Lista como pergunta o que o código não comprova e muda o entendimento; o restante sem prova vira lacuna.
-4. Devolve o levantamento ao `tech-lead-agent`, organizado por nota e seção do [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
+4. Devolve o levantamento ao `tech-lead-agent`, organizado por assunto, para o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
 
 **Saída (RESULTADO):** conteúdo pronto para o `requirements-template.md`; no mapeamento, levantamento de produto com a fonte de cada informação, perguntas e lacunas.
 
@@ -194,7 +194,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 1. Lê o projeto, sem alterar nada, e levanta perfil, visão geral, módulos, fluxos, regras técnicas, endpoints, eventos, dados, integrações, infra e decisões registradas no projeto.
 2. Registra o arquivo que comprova cada informação.
 3. Lista como pergunta o que o código não comprova e muda o entendimento; o restante sem prova vira lacuna.
-4. Devolve o levantamento ao `tech-lead-agent`, organizado por nota e seção do [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
+4. Devolve o levantamento ao `tech-lead-agent`, organizado por assunto, para o [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação).
 
 **Saída (RESULTADO):** conteúdo pronto para `profile-template.md`, `design-template.md` ou `adr-template.md`, conforme o acionamento; no mapeamento, levantamento técnico com a fonte de cada informação, perguntas e lacunas.
 
@@ -306,24 +306,24 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 
 **Entradas obrigatórias**
 - Para consulta: nome, caminho local e remoto git do projeto, mais o tema da demanda.
-- Para gravação: [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação) do `tech-lead-agent`, com aprovação dada, projeto, demanda, conteúdo por seção de cada nota, itens não informados e, na 2ª atualização, os commits de cada tarefa.
+- Para gravação: [pacote de gravação](plano-atlas-sinapse.md#pacote-de-gravação) do `tech-lead-agent`, com aprovação dada, projeto, demanda, informações por assunto, itens não informados e, na 2ª atualização, os commits de cada tarefa.
 
 **Passos na consulta**
-1. Localiza o projeto em `00-home/projects-index.md`. Sem correspondência segura, devolve `NEEDS_DECISION`.
-2. Lê a nota de entrada, o perfil e os catálogos; abre só as notas ligadas ao tema.
+1. Localiza o projeto em `00-INÍCIO/Índice de Projetos.md`. Sem correspondência segura, devolve `NEEDS_DECISION`.
+2. Lê a nota de entrada, o perfil e os catálogos; abre só as notas ligadas ao tema. Com a descrição da branch, acha a demanda pela `origem` das notas em `Entregas/`.
 3. Procura demanda `planejado` sem entrega e separa o que vale hoje do que ainda vai mudar. Avisa quando a `origem` de uma nota é uma entrega `cancelado`.
-4. Devolve um resumo com o `status` e o nome de cada nota usada.
+4. Devolve um resumo com o `status` de cada informação, sem citar nota nem pasta.
 
 **Passos na gravação**
 1. Confere se a delegação informa a aprovação correspondente. Sem ela, devolve `BLOCKED`.
-2. Compara o pacote com o modelo de cada nota. Se faltar, em nota nova, seção que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista e não grava nada.
-3. Na 1ª atualização, aceita só requisitos, desenho, tarefas, ADR novo, perfil novo e, em projeto novo, visão e escopo do MVP, além de marcar como `cancelado` uma demanda anterior que você cancelou ou que teve o PR recusado. Outra nota gera `BLOCKED`; índice, catálogos e nota de entrada são atualizados à parte.
-4. Lê as notas que serão alteradas e muda só as seções recebidas. Nelas, vale o pacote aprovado, mesmo sobre edição sua. Se o pacote contradisser uma nota existente que não esteja marcada para atualizar ou substituir, devolve `NEEDS_DECISION`.
-5. Usa o modelo de cada tipo, com cabeçalho completo e textos em português.
+2. Define as notas a partir das informações recebidas e compara com os modelos. Se faltar, em nota nova, conteúdo que não esteja em `NÃO INFORMADO`, devolve `BLOCKED` com a lista das informações e não grava nada.
+3. Na 1ª atualização, aceita só requisitos, desenho, tarefas, ADR novo, perfil novo e, em projeto novo, visão e escopo do MVP, mais a situação do projeto, além de marcar como `cancelado` uma demanda anterior que você cancelou ou que teve o PR recusado. Outra informação gera `BLOCKED`; índice e catálogos são atualizados à parte.
+4. Lê as notas que serão alteradas e muda só as seções ligadas às informações recebidas. Nelas, vale o pacote aprovado, mesmo sobre edição sua. Se o pacote contradisser uma nota existente, em assunto que ele não indique como alterado ou substituído, devolve `NEEDS_DECISION`.
+5. Usa o modelo de cada tipo, com cabeçalho completo e nome, título e textos em português, pelas [regras de nome](plano-atlas-sinapse.md#estrutura-de-pastas). Se a demanda já tiver pasta com a mesma `origem`, usa essa pasta.
 6. Atualiza catálogos, nota de entrada e índice.
 7. Relê o que gravou e confere links, `status` e ausência de segredos.
 
-**Saída (RESULTADO):** na consulta, resumo, lacunas e conflitos; na gravação, notas criadas e alteradas, para você conferir antes do commit.
+**Saída (RESULTADO):** na consulta, resumo, lacunas e conflitos; na gravação, assuntos registrados e quantidade de arquivos. Você confere os arquivos no vault antes do commit.
 
 **Limites**
 - Não acessa nada fora do vault; dados do projeto chegam pela delegação.
@@ -332,7 +332,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Não detecta nem avisa que sobrescreveu uma edição sua (risco aceito em L18).
 - Não registra suposição, segredo, dado pessoal, ciclo ou relatório em andamento.
 
-**Pronto quando:** na consulta, o projeto foi identificado ou a ausência declarada; na gravação, todo conteúdo aprovado está em nota com cabeçalho válido, os links funcionam e a lista de notas alteradas foi devolvida.
+**Pronto quando:** na consulta, o projeto foi identificado ou a ausência declarada; na gravação, todo conteúdo aprovado está em nota com cabeçalho válido, os links funcionam e a lista de assuntos registrados foi devolvida.
 
 ## 8. `frontend-agent`
 

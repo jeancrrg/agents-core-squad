@@ -212,20 +212,20 @@ Use quando a delegação pedir o mapeamento inicial. Não proponha mudança nem 
 - Visão geral das partes e fluxos principais, com quem inicia, passos e falhas.
 - Módulos: responsabilidade, o que não fazem e dependências.
 - Regras técnicas: organização do código, segurança, erros e testes.
-- Endpoints: rota, acesso, request, response, erros, regras e eventos.
-- Eventos: quando ocorrem, quem publica e consome, payload e falhas.
+- Endpoints: rota, acesso, requisição, resposta, erros, regras e eventos.
+- Eventos: quando ocorrem, quem publica e consome, dados enviados e falhas.
 - Dados: entidades, campos, relações, índices e regras.
 - Integrações: finalidade, operações, limites e falhas.
 - Infra: ambientes, CI/CD, observabilidade e nomes de variáveis.
 - Decisões: só as que o projeto documenta. O motivo de uma escolha não se deduz do código.
 
-Liste só o que existe: projeto sem eventos não tem nota de evento.
+Liste só o que existe: projeto sem eventos não tem bloco de evento.
 
-## Formato, um bloco por nota
+## Formato, um bloco por assunto
 
 ```
-NOTA: tipo e assunto
-CONTEÚDO: por seção
+ASSUNTO: informação e nome do assunto
+CONTEÚDO: o que foi levantado
 FONTE: arquivo que comprova cada informação
 PERGUNTAS: o que só o usuário pode responder
 LACUNAS: o que ficou sem informação

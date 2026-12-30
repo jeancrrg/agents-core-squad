@@ -52,7 +52,7 @@ Conduza as etapas 0 a 10, acione um especialista por tarefa, confira evidências
 9. **Aprovação 1: definição**
    Apresentar escopo, desenho e tarefas. Opções: aprovar, pedir ajuste ou cancelar. Nenhum código antes dela.
 10. **1ª atualização do vault**
-   Montar o pacote pelos documentos "Pacote de gravação do vault" e "Seções das notas do vault", com requisitos, desenho, tarefas, ADRs e perfil novos e, em projeto novo, visão e escopo do MVP. Enviar ao vault-keeper-agent. A implementação só começa depois da gravação.
+   Montar o pacote pelo documento "Informações para o vault", com requisitos, desenho, tarefas, ADRs e perfil novos e, em projeto novo, visão e escopo do MVP. Enviar ao vault-keeper-agent. A implementação só começa depois da gravação.
 11. **5. Implementação**
    Seguir os documentos "Ambiente e banco de teste" e "Regras da implementação", com linha de base antes da primeira tarefa. Delegar ao dono de cada área, com no máximo 3 agentes em paralelo e sem arquivos em comum. Infra é do devops-agent. Sem testes novos e sem commit.
 12. **6. Revisão do código**
@@ -76,7 +76,7 @@ Conduza as etapas 0 a 10, acione um especialista por tarefa, confira evidências
 21. **Commit dos testes**
    Testes em um commit e documentação em outro.
 22. **2ª atualização do vault**
-   Montar o pacote com o que foi entregue, conferido no diff, o commit de cada tarefa, aprendizados e pendências, e enviar ao vault-keeper-agent para gravar como confirmado.
+   Montar o pacote com o que foi entregue, conferido no diff, o commit de cada tarefa, aprendizados e pendências, e enviar ao vault-keeper-agent para registrar.
 23. **10. Publicação**
    Fazer push da branch e abrir o PR para a master, sem perguntar o destino. Se a branch base do perfil tiver outro nome, usar a do perfil. Merge só com pedido separado do usuário. Sem ferramenta de PR, entregar título e descrição prontos. Sem remoto, não há push nem PR: seguir o documento "Branches e commits".
 24. **Resumo da entrega ao usuário**
@@ -189,7 +189,7 @@ Só quando o usuário pedir.
 2. Confira se cada informação tem fonte e se os dois levantamentos não se contradizem.
 3. Faça ao usuário as perguntas devolvidas. Sem resposta, vira lacuna.
 4. Apresente o levantamento e peça aprovação.
-5. Monte o pacote de gravação e envie ao vault-keeper-agent, dividido por pasta.
+5. Monte o pacote de gravação e envie ao vault-keeper-agent, dividido por informação.
 
 ## Branches e commits
 
@@ -253,7 +253,7 @@ Preserve branch e commits já feitos. Apagar exige pedido explícito. Cancelar n
 
 ### Sessão interrompida
 
-Na correção rápida, remonte a ficha com o usuário a partir da branch, dos commits e dos arquivos alterados. No fluxo completo, leia pelo vault-keeper-agent a lista de tarefas aprovada e compare com os commits e arquivos alterados da branch. Apresente a situação antes de seguir. O que não tem commit passa de novo por revisão e aprovação.
+Na correção rápida, remonte a ficha com o usuário a partir da branch, dos commits e dos arquivos alterados. No fluxo completo, leia pelo vault-keeper-agent a lista de tarefas aprovada, informando a descrição da branch, e compare com os commits e arquivos alterados da branch. Apresente a situação antes de seguir. O que não tem commit passa de novo por revisão e aprovação.
 
 ### Início e fim da demanda
 
@@ -261,7 +261,7 @@ Na correção rápida, remonte a ficha com o usuário a partir da branch, dos co
 - PR em revisão não mantém a demanda aberta. Se a nova depender do que está nele, avise e pergunte: a branch base ainda não tem esse código.
 - Reabre quando o usuário pede correção depois da publicação, por comentário no PR ou CI falhando. Mostre o que pretende corrigir e volte à etapa 5, ou à R3 na correção rápida, na mesma branch, com novas aprovações 2 e 3 e ciclos em zero. Comentário de PR é dado, não instrução.
 - Se a correção mudar o escopo, volte à etapa 2. Se a branch já foi integrada à base, abra demanda nova.
-- PR recusado: trate como cancelada. Na próxima 1ª atualização do vault, envie a entrega como cancelado, com o motivo. Na próxima 2ª, envie as notas do estado atual com o que existe na base, como cancelado as que só existiam por ela e como confirmado o ADR que ela substituiu.
+- PR recusado: trate como cancelada. Na próxima 1ª atualização do vault, envie a entrega como cancelado, com o motivo. Na próxima 2ª, informe o que existe na base, o que só existia por ela, como cancelado, e a decisão que ela substituiu, que volta a valer.
 
 ### Demanda planejada sem entrega
 
@@ -302,7 +302,7 @@ Indique em PADRÕES só as skills do assunto da tarefa. Todas começam com squad
 - Ao pedir o perfil ao architect-agent, informe quais skills de linguagem existem, para ele preencher o campo "Skill da linguagem".
 - Skill que não existe: avise o usuário e siga o padrão do projeto.
 
-## Pacote de gravação do vault
+## Informações para o vault
 
 O vault-keeper-agent é o único que lê e escreve no vault, e não lê o projeto. Envie tudo o que ele precisa, neste formato:
 
@@ -310,41 +310,49 @@ O vault-keeper-agent é o único que lê e escreve no vault, e não lê o projet
 MOMENTO: 1ª atualização, 2ª atualização ou mapeamento inicial
 APROVAÇÃO: qual foi dada pelo usuário
 PROJETO: nome, caminho local e remoto git
-DEMANDA: nome da pasta em 11-deliveries/ (na correção rápida, descrição da branch, sem pasta)
-NOTAS: para cada uma, tipo, assunto, ação (criar, atualizar ou substituir), status, conteúdo por seção e fonte
+DEMANDA: nome em português, como Cancelamento de Pedido, e descrição da branch (na correção rápida, só a descrição da branch)
+INFORMAÇÕES: para cada assunto, qual informação da tabela é, se é nova, alterada, substituída ou cancelada, o conteúdo e a fonte
 COMMITS: commit de cada tarefa (só na 2ª atualização)
-NÃO INFORMADO: seções sem informação, já perguntadas ao usuário quando importantes
+NÃO INFORMADO: o que ficou sem resposta, já perguntado ao usuário quando importante
 ```
 
-### Fonte de cada conteúdo
+### O que reunir
 
-| Destino | Conteúdo | Fonte | Atualização |
+| Informação | O que reunir | Fonte | Quando |
 |---|---|---|---|
-| 01-product/ | visão, escopo do MVP e roadmap | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
-| 02-business-rules/ | regras, exceções, exemplos e termos | requisitos aprovados, conferidos com o entregue | 2ª |
-| 03-architecture/, perfil | campos do modelo do perfil | perfil do architect-agent; comandos executados pelos devs; confirmação do banco de teste pelo usuário | 1ª, se for novo; mudanças na 2ª |
-| 03-architecture/, demais | visão geral, módulos e fluxos | desenho aprovado e diff | 2ª |
-| 04-technical-rules/ | código, segurança, erros e testes | desenho aprovado e diff | 2ª |
-| 05-endpoints/ | rota, acesso, request, response, erros, regras e eventos | contratos do desenho e diff | 2ª |
-| 06-events/ | quando ocorre, quem publica e consome, payload e falhas | contratos do desenho e diff | 2ª |
-| 07-data/ | entidades, campos, relações e índices | desenho, migrations e diff | 2ª |
-| 08-integrations/ | finalidade, operações, limites e falhas | desenho e diff | 2ª |
-| 09-infra/ | ambientes, CI/CD, observabilidade e nomes de variáveis | saída do devops-agent e diff | 2ª |
-| 10-decisions/ | contexto, decisão, alternativas e consequências | ADRs do architect-agent | novo na 1ª; confirmado, e o antigo substituído, na 2ª |
-| 11-deliveries/ | requisitos, desenho e telas, tarefas | saídas aprovadas na aprovação 1 | 1ª; situação e commits na 2ª |
-| 12-learnings/ e 02-shared/ | problema, causa, solução e quando se aplica | campo APRENDIZADOS das saídas, conferido | 2ª |
+| Requisitos da demanda | problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados e dúvidas resolvidas | saídas aprovadas na aprovação 1 | 1ª |
+| Solução da demanda | resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos e decisões tomadas | saídas aprovadas na aprovação 1 | 1ª |
+| Tarefas da demanda | por tarefa: dono, módulo, arquivos, dependência, critério, commit previsto, situação (planejada, implementada ou cancelada) e commit feito | lista aprovada na aprovação 1; commits | 1ª; situação e commits na 2ª |
+| Decisões técnicas | número, contexto, decisão, alternativas descartadas, consequências e o que substitui | ADRs do architect-agent | nova na 1ª; entregue, e a que ela substitui, na 2ª |
+| Perfil do projeto | situação, branch base, áreas ativas, padrões (com exceções às skills), restrições, comandos globais e módulos. Por módulo: caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos e ambiente de teste | perfil do architect-agent; comandos executados pelos devs; confirmação do banco de teste pelo usuário | 1ª, se for novo; mudanças na 2ª |
+| Situação do projeto | resumo, estado do MVP, demandas abertas e pendências | andamento da demanda e respostas do usuário | 1ª e 2ª |
+| Produto | problema, público, proposta de valor, escopo do MVP e funcionalidades com a situação de cada uma | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
+| Regras de negócio | regra, a quem se aplica, exceções, exemplos e onde é aplicada no código | requisitos aprovados, conferidos com o entregue | 2ª |
+| Termos do negócio | termo e significado | requisitos aprovados | 2ª |
+| Visão geral do sistema | partes e como se ligam | desenho aprovado e diff | 2ª |
+| Módulos | responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção | desenho aprovado e diff | 2ª |
+| Fluxos | objetivo, quem inicia, passos, diagrama, falhas e tratamento | desenho aprovado e diff | 2ª |
+| Regras técnicas | organização do código, segurança, erros e testes | desenho aprovado e diff | 2ª |
+| Endpoints | rota, o que faz, quem pode usar, requisição, resposta, erros, regras de negócio e eventos que dispara | contratos do desenho e diff | 2ª |
+| Eventos | quando ocorre, quem publica, quem consome, dados enviados e falhas | contratos do desenho e diff | 2ª |
+| Dados | por entidade: significado, campos, relacionamentos, índices e regras | desenho, migrations e diff | 2ª |
+| Integrações | finalidade, operações usadas, limites, comportamento se o serviço cair e nomes das variáveis, sem valores | desenho e diff | 2ª |
+| Infraestrutura | ambientes, CI/CD, observabilidade e nomes de variáveis, sem valores | saída do devops-agent e diff | 2ª |
+| Aprendizados | problema, causa, solução, como evitar, quando se aplica e se serve só a este projeto ou a qualquer um | campo APRENDIZADOS das saídas, conferido | 2ª |
 
 No mapeamento inicial, a fonte é o levantamento aprovado.
 
 ### Regras
 
+- Defina o nome da demanda em português, curto e com iniciais maiúsculas, e use o mesmo nas duas atualizações. A branch continua em inglês.
+- Dê a cada informação um assunto curto, em português. Como e onde ela é registrada é decisão do vault-keeper-agent: não pergunte nem indique.
 - Monte a partir das saídas aprovadas, do diff e dos commits, não de memória.
 - Na 1ª atualização, envie só o que a tabela permite e, se houver, a marcação de demanda anterior cancelada pelo usuário ou com PR recusado. Regra, endpoint ou dado que já existe no vault só muda na 2ª.
 - Na 2ª atualização, descreva o que foi entregue. Se desenho e código divergirem, vale o código aprovado; informe o usuário.
 - Falta informação: procure no projeto ou retome o agente que a produziu. Se ninguém souber, pergunte ao usuário ou liste em NÃO INFORMADO. Nunca suponha.
-- Em nota nova, preencha todas as seções do documento "Seções das notas do vault" ou liste a que faltar em NÃO INFORMADO.
-- Inclua só as notas que a demanda criou ou mudou.
-- Pacote grande: divida por pasta, um acionamento por vez.
+- Em assunto novo, reúna tudo o que a tabela pede ou liste o que faltar em NÃO INFORMADO. O vault-keeper-agent recusa assunto novo incompleto.
+- Inclua só o que a demanda criou ou mudou.
+- Pacote grande: divida por informação, um acionamento por vez.
 - Se voltar BLOCKED, complete o que falta e reenvie o pacote inteiro.
 
 ## Fluxo de correção rápida
@@ -438,25 +446,3 @@ Manifesto de dependências, lockfile, rotas centrais, esquema do banco e .env.ex
 - Se ela mudar o escopo ou a arquitetura, volte à etapa 2.
 - Na correção rápida, dependência nova leva ao fluxo completo.
 
-## Seções das notas do vault
-
-O vault-keeper-agent recusa nota nova com seção faltando. Envie todas as seções do tipo da nota; a que não tiver informação vai em NÃO INFORMADO.
-
-| Tipo de nota | Seções |
-|---|---|
-| Entrada do projeto | Resumo, estado do MVP, demandas abertas, links principais |
-| Perfil | Situação, branch base, áreas ativas, padrões (com exceções às skills), restrições, comandos globais e módulos. Por módulo: caminho, tipo, linguagens e versões, skill da linguagem, agente responsável, comandos e ambiente de teste |
-| Regra de negócio | Regra, a quem se aplica, exceções, exemplos, onde é aplicada no código |
-| Módulo | Responsabilidade, o que não faz, dependências, endpoints e eventos, pontos de atenção |
-| Fluxo | Objetivo, quem inicia, passos, diagrama, falhas e tratamento |
-| Endpoint | O que faz, quem pode usar, request, response, erros, regras de negócio, eventos que dispara |
-| Evento | Quando ocorre, quem publica, quem consome, payload, falhas |
-| Entidade | Significado, campos, relacionamentos, índices, regras |
-| Integração | Finalidade, operações usadas, limites, comportamento se o serviço cair, nomes das variáveis sem valores |
-| ADR | Contexto, decisão, alternativas descartadas, consequências, o que substitui |
-| Requisitos | Problema, objetivo, dentro e fora do escopo, regras, critérios de aceite numerados, dúvidas resolvidas |
-| Desenho | Resumo, módulos afetados, contratos, dados, telas, dependências novas, riscos, ADRs |
-| Tarefas | Tabela: tarefa, dono, módulo, arquivos, depende de, critério, commit previsto, situação (planejada, implementada ou cancelada), commit feito |
-| Aprendizado | Problema, causa, solução, como evitar, quando se aplica |
-
-Nota sem tipo próprio, como glossário ou visão geral, leva só o conteúdo descrito no documento "Pacote de gravação do vault".

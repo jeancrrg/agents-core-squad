@@ -453,7 +453,7 @@ Ela substitui requisitos, desenho e tarefas para todos os agentes deste fluxo. O
 **Quando não é correção rápida:** regra de negócio, contrato ou arquitetura nova, mudança de esquema do banco ou dependência nova. Se isso surgir no meio, o time para, explica o motivo e, com seu acordo, segue para a etapa 2 do fluxo completo na mesma branch. O código já escrito fica sem commit até ser aprovado naquele fluxo.
 
 **Regras próprias**
-- **Vault:** é a única gravação deste fluxo, com as regras da 2ª atualização. O perfil novo entra como `confirmado` se os comandos foram executados com sucesso; caso contrário, como `rascunho`. A origem das notas é a descrição da branch, sem pasta em `11-deliveries/`.
+- **Vault:** é a única gravação deste fluxo, com as regras da 2ª atualização. O perfil novo entra como `confirmado` se os comandos foram executados com sucesso; caso contrário, como `rascunho`. A origem das notas é a descrição da branch, sem pasta em `Entregas/`.
 - **Sessão interrompida:** a ficha não fica no vault. A sessão nova a remonta com você, a partir da branch, dos commits e dos arquivos alterados, e mostra a situação antes de seguir.
 - Contador de 3 ciclos, cancelamento, git e teto de 15 acionamentos seguem as regras gerais.
 
@@ -545,7 +545,7 @@ Regras para o `tech-lead-agent`, único agente que cria branches e faz commits.
 | `hotfix/` | correção, seja pela correção rápida ou pelo fluxo completo | `hotfix/duplicated-refund` |
 
 - As duas partem da branch base registrada no perfil.
-- A descrição da branch dá nome à pasta da demanda em `11-deliveries/`. É assim que uma sessão nova liga a branch às notas.
+- A descrição da branch fica no campo `origem` das notas da demanda. É assim que uma sessão nova liga a branch às notas, porque a pasta em `Entregas/` tem nome em português.
 
 **Commit**
 - Padrão, seguindo o Conventional Commits: `<tipo>: <descricao-em-ingles>`, com espaço após os dois-pontos.
@@ -882,7 +882,7 @@ Decisões de 28/12/2026:
 | Fluxo próprio de correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida); critérios C2 e C3 |
 | Projeto sem remoto (L27) | [Publicação](#publicação); [Início e fim da demanda](#início-e-fim-da-demanda); Verificação 12 |
 | Branch criada depois da consulta ao vault (L28) | [Fluxo](#fluxo), etapas 0 e 1; [Fluxo de correção rápida](#fluxo-de-correção-rápida), R0 e R1; [Git](#git); Verificação 9 |
-| Seções das notas no pacote (L29) | [Plano do vault](plano-atlas-sinapse.md#pacote-de-gravação); template do `tech-lead-agent` |
+| Informações do pacote (L29) | [Plano do vault](plano-atlas-sinapse.md#pacote-de-gravação); template do `tech-lead-agent` |
 | Banco de teste no `docs-agent` (L30) | [Ambiente e banco de teste](#ambiente-e-banco-de-teste); Verificação 13 |
 | Prova do teste de regressão (L31) e arquivos novos na revisão (L32) | [Fluxo](#fluxo), regras gerais; Verificação 9 |
 | Revisão dos testes (L34) e teto de 15 acionamentos (L35) na correção rápida | [Fluxo de correção rápida](#fluxo-de-correção-rápida), R6; [Modelos, custo e limites](#modelos-custo-e-limites); Verificação 9 |

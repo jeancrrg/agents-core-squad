@@ -87,6 +87,55 @@ describe('repository', () => {
             for (const item of approved) assert.ok(source.includes(flatten(item)), `${name}: ${item.slice(0, 120)}`);
         }
     });
-    
+
+    test('agents do not mention the old vault folders', () => {
+        const old = /\b(?:00-home|01-projects|02-shared|99-templates|(?:0[1-9]|1[0-2])-(?:product|business-rules|architecture|technical-rules|endpoints|events|data|integrations|infra|decisions|deliveries|learnings))(?![\w-])|projects-index|pastas 01/;
+        for (const folder of ['src/agents', 'docs/templates-plataforma']) {
+            for (const file of readdirSync(`${ROOT}${folder}`)) assert.doesNotMatch(readFileSync(`${ROOT}${folder}/${file}`, 'utf8'), old, `${folder}/${file}`);
+        }
+    });
+
+    test('vault keeper lists every folder of the vault', () => {
+        const source = readFileSync(`${ROOT}src/agents/vault-keeper-agent.md`, 'utf8');
+        const folders = ['00-INÍCIO', '01-PROJETOS', '02-COMPARTILHADO', '99-TEMPLATES', 'Aprendizados', 'Arquitetura', 'Dados', 'Decisões', 'Endpoints', 'Entregas',
+            'Eventos', 'Infraestrutura', 'Integrações', 'Produto', 'Regras de Negócio', 'Regras Técnicas'];
+        for (const folder of folders) assert.ok(source.includes(`── ${folder}/`), folder);
+    });
+
+    test('only the vault keeper knows the vault folders', () => {
+        const folders = /\b(?:00-INÍCIO|01-PROJETOS|02-COMPARTILHADO|99-TEMPLATES)|(?:Aprendizados|Arquitetura|Dados|Decisões|Endpoints|Entregas|Eventos|Infraestrutura|Integrações|Produto|Regras de Negócio|Regras Técnicas)\//;
+        for (const folder of ['src/agents', 'docs/templates-plataforma']) {
+            for (const name of Object.keys(TEAM).filter((item) => item !== 'vault-keeper-agent')) {
+                assert.doesNotMatch(readFileSync(`${ROOT}${folder}/${name}.md`, 'utf8'), folders, `${folder}/${name}`);
+            }
+        }
+    });
+
+    test('only the vault keeper knows the vault notes', () => {
+        for (const folder of ['src/agents', 'docs/templates-plataforma']) {
+            for (const name of Object.keys(TEAM).filter((item) => item !== 'vault-keeper-agent')) {
+                assert.doesNotMatch(readFileSync(`${ROOT}${folder}/${name}.md`, 'utf8'), /\bnotas?\b/i, `${folder}/${name}`);
+            }
+        }
+    });
+
+    test('vault keeper has a destination for every information the lead gathers', () => {
+        const column = (name, header) => {
+            const lines = readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8').replace(/\r\n/g, '\n').split('\n');
+            const start = lines.findIndex((line) => line.startsWith(header));
+            assert.notEqual(start, -1, name);
+            const rows = lines.slice(start + 2);
+            return rows.slice(0, rows.findIndex((line) => !line.startsWith('|'))).map((line) => line.split('|')[1].trim());
+        };
+        const gathered = column('tech-lead-agent', '| Informação | O que reunir |');
+        assert.ok(gathered.length > 10);
+        assert.deepEqual(column('vault-keeper-agent', '| Informação recebida |'), gathered);
+    });
+
+    test('note templates use Portuguese sections', () => {
+        const folder = `${ROOT}src/shared/templates`;
+        for (const file of readdirSync(folder)) assert.doesNotMatch(readFileSync(`${folder}/${file}`, 'utf8'), /^## (?:Request|Response|Payload)$|pasta-da-demanda/m, file);
+    });
+
     test('has only the 14 agents', () => assert.deepEqual(readdirSync(`${ROOT}src/agents`).sort(), Object.keys(TEAM).map((name) => `${name}.md`).sort()));
 });

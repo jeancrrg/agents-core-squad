@@ -4,12 +4,12 @@ projeto: <nome-do-projeto>
 status: rascunho
 criado: <AAAA-MM-DD>
 atualizado: <AAAA-MM-DD>
-origem: <pasta-da-demanda ou mapeamento-inicial>
+origem: <descricao-da-branch ou mapeamento-inicial>
 commits: []
 tags: []
 ---
 
-# Perfil de <nome-do-projeto>
+# Perfil do <Projeto>
 
 ## Situação
 

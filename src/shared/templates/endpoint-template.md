@@ -4,12 +4,14 @@ projeto: <nome-do-projeto>
 status: confirmado
 criado: <AAAA-MM-DD>
 atualizado: <AAAA-MM-DD>
-origem: <pasta-da-demanda, branch-da-correcao ou mapeamento-inicial>
+origem: <descricao-da-branch ou mapeamento-inicial>
 commits: []
 tags: []
 ---
 
-# <MÉTODO rota>
+# <MÉTODO> <Ação>
+
+**Rota:** <MÉTODO rota>
 
 ## O que faz
 
@@ -19,11 +21,11 @@ Não informado
 
 Não informado
 
-## Request
+## Requisição
 
 Não informado
 
-## Response
+## Resposta
 
 Não informado
 

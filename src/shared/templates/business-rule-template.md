@@ -4,12 +4,12 @@ projeto: <nome-do-projeto>
 status: confirmado
 criado: <AAAA-MM-DD>
 atualizado: <AAAA-MM-DD>
-origem: <pasta-da-demanda, branch-da-correcao ou mapeamento-inicial>
+origem: <descricao-da-branch ou mapeamento-inicial>
 commits: []
 tags: []
 ---
 
-# <assunto da regra>
+# <Assunto da Regra>
 
 ## Regra
 

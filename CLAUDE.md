@@ -23,12 +23,13 @@ Rode os testes e a validação antes de dizer que algo está pronto.
 ## Regras
 
 - Os arquivos em `src/agents/` são a fonte de verdade. Mudança em um agente é repetida na ficha e no template dele, porque os testes comparam o agente com o template.
-- Mudança em modelo de nota é repetida no plano do vault, no documento "Seções das notas do vault" do `tech-lead-agent` e em `99-templates/` do vault.
+- Mudança em modelo de nota é repetida no plano do vault, nas informações que o `tech-lead-agent` reúne ("O que reunir"), em "Da informação à nota" do `vault-keeper-agent` e em `99-TEMPLATES/` do vault.
 - Mudança em permissão exige a tabela do plano, o `guard.mjs` e os testes. Escreva primeiro o teste que falha.
 - Não acrescente poder, ferramenta ou regra a um agente sem aprovação. Lacuna ou contradição é perguntada ao usuário.
 - Agentes não citam linguagem, framework ou produto fixo. Só as skills `squad-standards-*` podem.
 - Skills não citam o vault. Nos agentes, o caminho dele aparece só como `{{VAULT_PATH}}`, no `vault-keeper-agent`.
 - Não instale em `~/.claude` nem altere o vault sem pedido. Para testar, use `--target` com uma pasta temporária.
+- Só o `vault-keeper-agent` conhece pastas, notas e modelos do vault. Os demais tratam só de informações.
 
 ## Estilo
 

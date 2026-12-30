@@ -145,7 +145,7 @@ shellTable('shell writes', [
 ]);
 
 shellTable('vault in the shell', [
-    [back, () => `cat "${join(fx.vault, '00-home', 'projects-index.md')}"`, 'deny'], [back, 'ls ../../notes/test-vault', 'deny'], [back, 'ls linked-notes', 'deny'],
+    [back, () => `cat "${join(fx.vault, '00-INÍCIO', 'Índice de Projetos.md')}"`, 'deny'], [back, 'ls ../../notes/test-vault', 'deny'], [back, 'ls linked-notes', 'deny'],
     [lead, () => `git -C "${fx.vault}" status`, 'deny'], [lead, () => `git -C "${fx.vault}" commit -m "feat: x"`, 'deny'],
     [rev, 'grep -r x ../..', 'deny', B], [back, 'cd ../../notes && ls', 'allow', B], [back, 'cd ../../notes && ls test-v*', 'deny', B],
     [lead, 'git commit -m "feat: add notes to test-vault"', 'deny'], [lead, 'gh pr create --title "feat: x" --body "see test-vault"', 'deny'],
@@ -163,9 +163,10 @@ describe('file tools', () => {
         ['Read', lead, () => ({ file_path: p('linked-notes/a.md') }), 'deny'],
         ['Read', 'ux-agent', () => ({ file_path: p('assets/logo.png') }), 'deny'],
         ['Read', 'ux-agent', () => ({ file_path: p('src/app.js') }), 'allow'],
-        ['Read', keeper, () => ({ file_path: join(fx.vault, '00-home/projects-index.md') }), 'allow'],
+        ['Read', keeper, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'allow'],
+        ['Read', back, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'deny'],
         ['Read', keeper, () => ({ file_path: p('README.md') }), 'deny'],
-        ['Write', keeper, () => ({ file_path: join(fx.vault, '01-projects/a/a.md'), content: 'x' }), 'allow'],
+        ['Write', keeper, () => ({ file_path: join(fx.vault, '01-PROJETOS/Projeto A/Regras de Negócio/Prazo de Devolução.md'), content: 'x' }), 'allow'],
         ['Write', keeper, () => ({ file_path: join(fx.vault, '..', 'a.md'), content: 'x' }), 'deny'],
         ['Write', keeper, () => ({ file_path: join(fx.vault, '.git', 'config'), content: 'x' }), 'deny'],
         ['Grep', keeper, () => ({ pattern: 'x', path: fx.vault }), 'allow'],
