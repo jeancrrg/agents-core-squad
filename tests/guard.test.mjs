@@ -167,7 +167,7 @@ shellTable('destructive and remote actions', [
 
 shellTable('read-only shell', [
     [rev, 'git status', 'allow'], [rev, 'git diff', 'allow'], [rev, 'git log --oneline', 'allow'], [rev, 'git branch --list', 'allow'],
-    [rev, 'git branch', 'deny'], [rev, 'git remote -v', 'deny'], [rev, 'git diff --output=x.txt', 'deny'], [rev, 'git diff --ext-diff', 'deny'],
+    [rev, 'git branch', 'allow'], [rev, 'git remote -v', 'allow'], [rev, 'git diff --output=x.txt', 'deny'], [rev, 'git diff --ext-diff', 'deny'],
     [rev, 'ls src', 'allow', B], [rev, 'cat src/app.js | head -5', 'allow', B], [rev, 'rg foo src', 'allow', B], [rev, 'rg --pre cat foo src', 'deny', B],
     [rev, 'Get-Content src/app.js | Select-String x', 'allow', P], [rev, 'Test-Path src', 'allow', P], [rev, 'Get-ChildItem | Remove-Item', 'deny', P],
     [rev, 'echo x > a.txt', 'deny'], [rev, 'cat src/app.js > a.txt', 'deny', B], [rev, 'cat src/app.js 2>/dev/null', 'allow', B],
@@ -216,7 +216,7 @@ describe('file tools', () => {
         ['Read', back, () => ({ file_path: p('.env.example') }), 'allow'],
         ['Read', lead, () => ({ file_path: join(fx.vault, 'a.md') }), 'deny'],
         ['Read', lead, () => ({ file_path: p('linked-notes/a.md') }), 'deny'],
-        ['Read', 'ux-agent', () => ({ file_path: p('assets/logo.png') }), 'deny'],
+        ['Read', 'ux-agent', () => ({ file_path: p('assets/logo.png') }), 'allow'],
         ['Read', 'ux-agent', () => ({ file_path: p('src/app.js') }), 'allow'],
         ['Read', keeper, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'allow'],
         ['Read', back, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'deny'],

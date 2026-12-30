@@ -283,5 +283,5 @@ Etapa 5 e correções da infra: contêiner, CI/CD, ambientes e observabilidade. 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 8 passos, os 2 documento(s) e as 17 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 8 passos, os 2 documento(s) e as 18 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha

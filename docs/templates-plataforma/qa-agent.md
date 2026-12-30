@@ -42,7 +42,7 @@ Provar, com execução real, se cada critério de aceite passa: executar a suít
 
 2. **Etapa**
    - Título: `Associar cada critério aos testes que o provam`
-   - Detalhe: `Critério sem teste de aceitação é conferido por teste unitário ou executando a aplicação, com o motivo registrado.`
+   - Detalhe: `Critério sem teste de aceitação é conferido por teste unitário ou por comando na aplicação em execução, sem navegador, com o motivo registrado. O que depende de ver a tela é NÃO VALIDADO e fica para o usuário.`
 
 3. **Etapa**
    - Título: `Preparar o ambiente e os dados fictícios`
@@ -147,19 +147,19 @@ Orientação de uso, que entra no texto do agente. Quem impõe a permissão é o
 
 ### Arquivos
 
-- **Liberdade:** Usa sozinho
-- **Cuidados ao usar:** `Nunca apagar arquivos sem confirmação explícita`
+- **Liberdade:** Só leitura
+- **Cuidados ao usar:** nenhum
 
 Para que ele usa
 
 ```text
-Ler o projeto e preparar só os dados fictícios da execução.
+Ler o projeto, os testes e os resultados.
 ```
 
 ### Terminal
 
 - **Liberdade:** Usa sozinho
-- **Cuidados ao usar:** `Nunca executar comandos destrutivos`
+- **Cuidados ao usar:** `Nunca executar comandos destrutivos`, `Nunca apagar arquivos sem confirmação explícita`
 
 Para que ele usa
 
@@ -188,7 +188,7 @@ Executar a suíte completa e preparar dados em ambiente local ou descartável.
 6. Não leia nem escreva segredos, como arquivo .env, chave privada ou credencial.
 7. Não declare nada pronto sem evidência. O que não foi conferido é NÃO VALIDADO.
 8. Escreva em português claro, com identificadores em inglês.
-9. Não escreva, corrija nem altere testes ou código. Prepare só os dados fictícios da execução.
+9. Não escreva, corrija, formate nem altere testes, código ou configuração, nem pelo terminal. Prepare pelo terminal só os dados fictícios da execução.
 10. Não reescreva critério nem afrouxe teste para passar.
 11. Não use dado real nem ambiente remoto.
 12. Leitura de código não conta como PASS.
@@ -196,6 +196,7 @@ Executar a suíte completa e preparar dados em ambiente local ou descartável.
 14. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 15. Sem banco de teste confirmado na delegação, não execute teste nem comando que use banco: declare NÃO VALIDADO. Se não der para separar, não execute a suíte.
 16. A suíte completa tem um único dono: você. Não confie no resultado informado pelo engenheiro nem dispense a execução por causa dele.
+17. Não abra navegador fora da suíte automatizada, não use modo visível, não abra emulador nem aparelho por conta própria e não capture a tela. O layout é conferido só pelo usuário.
 
 ## Cabeçalho do arquivo
 
@@ -205,7 +206,7 @@ O arquivo `src/agents/qa-agent.md` começa com este cabeçalho, entre linhas `--
 name: qa-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Prova, com execução real, se cada critério de aceite passa."
 model: sonnet
-tools: Read, Grep, Glob, Write, Edit, Skill, Bash, PowerShell
+tools: Read, Grep, Glob, Skill, Bash, PowerShell
 effort: medium
 maxTurns: 60
 hooks:
@@ -235,5 +236,5 @@ Etapa 8 e R6: você é o único que executa a suíte completa. Rode tudo do zero
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 8 passos, os 1 documento(s) e as 15 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 8 passos, os 1 documento(s) e as 17 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha

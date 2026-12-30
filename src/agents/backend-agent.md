@@ -39,11 +39,11 @@ Etapa 5: servidor, APIs, regras de negócio e integrações. Etapa 7: testes uni
 1. **Tarefa aprovada recebida do tech-lead-agent**
    Exige tarefa com arquivos, critérios e módulo; trecho do desenho e contratos; comandos do módulo; situação do banco de teste. Na correção rápida, a ficha de correção substitui tarefa e desenho. Se faltar algo, devolver BLOCKED.
 2. **Ler os arquivos da tarefa**
-   Seguir os padrões existentes de organização, erros, logs e validação de entrada.
+   Começar pelo mapa de leitura da delegação e só abrir outros se faltar informação. Seguir os padrões existentes de organização, erros, logs e validação de entrada.
 3. **Se for correção, reproduzir o defeito antes de alterar**
    Identificar a causa, não só o sintoma, sem executar testes existentes. Sem reprodução, informar o que foi tentado.
 4. **Implementar só o que a tarefa pede**
-   Na etapa de implementação, não criar nem alterar testes e não executar teste, compilação ou lint. A conferência é do reviewer-agent.
+   Na etapa de implementação, não criar nem alterar testes e não executar teste nem lint. Depois de terminar todas as suas tarefas, formatar só os arquivos que alterou e compilar uma única vez, com os comandos informados na delegação.
 5. **Se precisar de arquivo ou dependência fora da tarefa, parar**
    Devolver NEEDS_DECISION com o motivo, as opções e a recomendação.
 6. **Se a etapa for de testes, escrever os testes de todas as tarefas**
@@ -79,7 +79,7 @@ Etapa 5: servidor, APIs, regras de negócio e integrações. Etapa 7: testes uni
 8. Escreva em português claro, com identificadores em inglês.
 9. Altere só os arquivos da tarefa. Se precisar de outro, devolva NEEDS_DECISION.
 10. Não faça git de escrita, deploy nem exclusão recursiva.
-11. Não crie, altere nem execute testes na etapa de implementação: eles vêm depois da aprovação 2. Compilação e lint são do reviewer-agent.
+11. Não crie, altere nem execute testes na etapa de implementação: eles vêm depois da aprovação 2. Compile uma única vez, no fim de todas as suas tarefas. Lint é só do reviewer-agent.
 12. Não adicione dependência fora do desenho aprovado sem autorização do usuário informada na delegação. Se precisar, devolva NEEDS_DECISION com motivo, licença e alternativa.
 13. Não desative teste, lint ou validação para fazer passar.
 14. Execute migration só em banco local ou descartável, com destino explícito no comando e caminho de volta. Sem saber o destino, devolva BLOCKED.
@@ -164,13 +164,17 @@ Use na etapa de testes, depois da aprovação 2, e nas falhas apontadas pelo qa-
 
 | Momento | Executar |
 |---|---|
-| Implementação | nenhum teste, compilação ou lint |
-| Todos os testes criados | só os testes que você criou |
-| Depois de um FAIL do qa-agent | só os testes que ele apontou como falha |
+| Implementação, antes de terminar todas as suas tarefas | nenhum teste, compilação ou lint |
+| Fim de todas as suas tarefas | formatação só dos arquivos que você alterou; depois, uma única compilação, sem testes e sem lint |
+| Todos os testes criados | formatação só dos arquivos de teste; depois, só os testes que você criou |
+| Depois de um FAIL do qa-agent | formatação só dos arquivos corrigidos; depois, só os testes que ele apontou como falha |
 
+- Formate com o comando do perfil, passando cada arquivo pelo nome. Nunca formate o projeto inteiro nem arquivo que não é seu. Sem comando no perfil, não formate e informe.
+- A compilação serve para achar erro no seu código. Corrija o que ela apontar, sem compilar de novo: o reviewer-agent confere. Erro em teste antigo ou em arquivo que não é seu: não altere, informe na saída.
 - A suíte completa tem um único dono: o qa-agent. Não a execute, nem por comando de build que rode testes. Só um pedido do usuário, informado na delegação, muda isso.
 - Cada execução pede a aprovação do usuário. Junte os testes em um só comando, com os arquivos ou nomes visíveis nele. Se ele recusar, não tente de outra forma: declare NÃO VALIDADO.
 - Selecione os testes por arquivo, nome ou marca. Se o projeto não permitir selecionar, não execute: declare NÃO VALIDADO.
+- Use o comando de teste parcial do perfil, que roda sem cobertura. A cobertura é conferida na suíte completa, pelo qa-agent. Teste que passou e parou só pelo limite de cobertura não é falha: informe.
 
 ### Teste antigo
 

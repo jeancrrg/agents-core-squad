@@ -185,7 +185,7 @@ Orientação de uso, que entra no texto do agente. Quem impõe a permissão é o
 Para que ele usa
 
 ```text
-Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
+Ler telas, componentes, estilos e textos do projeto e as imagens que fazem parte dele.
 ```
 
 ## Comportamento
@@ -209,7 +209,7 @@ Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
 6. Não leia nem escreva segredos, como arquivo .env, chave privada ou credencial.
 7. Não declare nada pronto sem evidência. O que não foi conferido é NÃO VALIDADO.
 8. Escreva em português claro, com identificadores em inglês.
-9. Confira a interface só pelos arquivos do projeto. Não use navegador, captura de tela nem imagem.
+9. Confira a interface só pelos arquivos do projeto. Imagem que já faz parte do projeto, como referência ou recurso do layout, pode ser aberta. Não use navegador, emulador nem captura de tela.
 10. Não escreva arquivos. Devolva o conteúdo na saída padrão.
 11. Não altere requisito nem contrato: devolva NEEDS_DECISION.
 12. Não declare aparência, contraste ou animação como conferidos.

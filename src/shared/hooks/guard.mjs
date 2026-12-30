@@ -9,12 +9,14 @@ const KEEPER = 'vault-keeper-agent';
 const DOCS = 'docs-agent';
 const REVIEWER = 'reviewer-agent';
 const QA = 'qa-agent';
+const ENGINEERS = new Set(['backend-agent', 'frontend-agent', 'mobile-agent', 'data-agent']);
 const NON_WRITERS = new Set(['product-agent', 'architect-agent', 'ux-agent', 'reviewer-agent', 'security-agent']);
 const READ_ONLY_SHELL = new Set(['architect-agent', 'reviewer-agent', 'security-agent']);
 const WITHOUT_SKILLS = new Set(['product-agent', KEEPER]);
 const AGENTS = new Set([LEAD, KEEPER, DOCS, ...NON_WRITERS, 'backend-agent', 'frontend-agent', 'mobile-agent',
     'data-agent', 'devops-agent', 'qa-agent']);
 const SEARCH_BUDGET_MS = 8000;
+const USER_CHECKS = 'A conferência visual da interface é só do usuário, na aplicação local. Declare NÃO VALIDADO e informe o que ele deve olhar.';
 const IS_WINDOWS = process.platform === 'win32';
 
 class Verdict extends Error {
@@ -66,8 +68,20 @@ function isSecret(path) {
         || /^service-account.*\.json$/.test(name);
 }
 
-function globToRegex(glob) {
+const isValidRegex = (text) => { try { return Boolean(new RegExp(text)); } catch { return false; } };
+
+function closingBrace(text, start) {
+    let depth = 0;
+    for (let i = start; i < text.length; i += 1) {
+        if (text[i] === '{') depth += 1;
+        else if (text[i] === '}' && (depth -= 1) === 0) return i;
+    }
+    return -1;
+}
+
+function globToRegex(glob, invalidClass = '[^/]') {
     let out = '';
+    const closings = [];
     for (let i = 0; i < glob.length; i += 1) {
         const char = glob[i];
         if (glob.startsWith('**/', i)) { out += '(?:.*/)?'; i += 2; }
@@ -76,14 +90,46 @@ function globToRegex(glob) {
         else if (char === '?') out += '[^/]';
         else if (char === '[' && glob.indexOf(']', i + 2) !== -1) {
             const end = glob.indexOf(']', i + 2);
-            out += `[${glob.slice(i + 1, end).replace(/^!/, '^').replace(/\\/g, '\\\\')}]`;
+            const group = `[${glob.slice(i + 1, end).replace(/^!/, '^').replace(/[\\[]/g, '\\$&')}]`;
+            out += isValidRegex(group) ? group : invalidClass;
             i = end;
-        } else if (char === '{') out += '(?:';
-        else if (char === '}') out += ')';
-        else if (char === ',' && out.lastIndexOf('(?:') > out.lastIndexOf(')')) out += '|';
-        else out += char.replace(/[.+^$()|[\]\\]/g, '\\$&');
+        } else if (char === '{' && closingBrace(glob, i) !== -1) { closings.push(closingBrace(glob, i)); out += '(?:'; }
+        else if (closings.at(-1) === i) { closings.pop(); out += ')'; }
+        else if (char === ',' && closings.length) out += '|';
+        else out += char.replace(/[.+^$()|[\]\\{}]/g, '\\$&');
     }
-    return new RegExp(`^${out}$`, 'i');
+    return new RegExp(`^${isValidRegex(out) ? out : invalidClass === '[^/]' ? '.*' : invalidClass}$`, 'i');
+}
+
+const EXPANSION_LIMIT = 256;
+function expandBraces(word) {
+    const done = [];
+    const pending = [{ text: word, from: 0 }];
+    while (pending.length) {
+        const { text, from } = pending.pop();
+        const start = text.indexOf('{', from);
+        const end = start === -1 ? -1 : closingBrace(text, start);
+        if (start === -1) { done.push(text); continue; }
+        if (end === -1) { pending.push({ text, from: start + 1 }); continue; }
+        const inner = text.slice(start + 1, end);
+        const parts = [];
+        let depth = 0;
+        let current = '';
+        for (const char of inner) {
+            if (char === '{') depth += 1;
+            if (char === '}') depth -= 1;
+            if (char === ',' && depth === 0) { parts.push(current); current = ''; } else current += char;
+        }
+        parts.push(current);
+        const range = parts.length === 1 && /^[^{}\s]+\.\.[^{}\s]+$/.test(inner);
+        if (parts.length === 1 && !range) { pending.push({ text, from: start + 1 }); continue; }
+        if (done.length + pending.length + parts.length > EXPANSION_LIMIT) {
+            if (!/\s|[()]/.test(word)) deny('O comando tem combinações demais entre chaves para ser conferido. Liste os arquivos.');
+            return [word, ...word.split(/[{},\s'"()]+/).filter(Boolean)];
+        }
+        for (const part of range ? ['*'] : parts) pending.push({ text: text.slice(0, start) + part + text.slice(end + 1), from: start });
+    }
+    return done;
 }
 function splitGlobs(text) {
     const parts = [];
@@ -101,7 +147,8 @@ function makeFilter(globs) {
         const negative = glob.startsWith('!');
         let body = glob.slice(negative ? 1 : 0).replace(/^\.?\//, '');
         if (!body.includes('/')) body = `**/${body}`;
-        return { negative, regex: globToRegex(body), directory: globToRegex(body.replace(/\/\*\*$/, '').replace(/\/$/, '')) };
+        const invalidClass = negative ? '(?!)' : undefined;
+        return { negative, regex: globToRegex(body, invalidClass), directory: globToRegex(body.replace(/\/\*\*$/, '').replace(/\/$/, ''), invalidClass) };
     });
     const hasPositive = rules.some((rule) => !rule.negative);
     return {
@@ -171,6 +218,9 @@ function isDocumentation(rel) {
         || /(^|\/)docs?\/.*\.(json|ya?ml|txt|html|css|csv|puml|mmd|svg|png|jpe?g)$/i.test(rel);
 }
 
+const CODE_FILE = /\.([cm]?[jt]sx?|vue|svelte|astro|html?|css|scss|sass|less|py|rb|php|java|kts?|groovy|gradle|scala|swift|m|mm|dart|go|rs|cs|csproj|fs|c|cc|cpp|h|hpp|ex|exs|clj|lua|sh|bash|ps1|psm1|bat|cmd|ya?ml|toml|lock|prisma|graphql|proto|feature|snap|md)$/i;
+const PROJECT_FILE = /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json|composer\.json|pom\.xml|(docker|make|gem|pip|proc)file|\.[^/]+)$/i;
+
 function checkWrite(ctx, rawPath, text = '') {
     const path = realPath(rawPath, ctx.cwd);
     if (isSecret(path) || isSecret(String(rawPath))) deny('Arquivo de segredo não pode ser criado nem alterado pelo time. Use o .env.example.');
@@ -181,7 +231,7 @@ function checkWrite(ctx, rawPath, text = '') {
     }
     if (isInside(path, ctx.vault)) refuseVault();
     if (NON_WRITERS.has(ctx.agent)) deny(`O ${ctx.agent} não escreve arquivos. Devolva o conteúdo na saída padrão.`);
-    if (!isInside(path, ctx.project)) deny('Escrita fora da pasta do projeto não é permitida.');
+    if (!isInside(path, ctx.project)) deny('Escrita fora da pasta do projeto não é permitida, nem em pasta temporária. Altere os arquivos com Edit e Write, dentro do projeto.');
     const rel = relative(ctx.project, path).replace(/\\/g, '/');
     if (/(^|\/)\.git(\/|$)/i.test(rel)) deny('A pasta .git não pode ser alterada diretamente.');
     if (/^docs\/(squad|adr)(\/|$)/i.test(rel)) deny('docs/squad/ e docs/adr/ não são criados no projeto.');
@@ -192,6 +242,7 @@ function checkWrite(ctx, rawPath, text = '') {
         return;
     }
     if (/(^|\/)\.claude(\/|$)/i.test(rel)) deny('Especialista não altera a configuração do Claude Code.');
+    if (ctx.agent === QA && (CODE_FILE.test(rel) || PROJECT_FILE.test(rel) || runGit(ctx.project, 'ls-files', '--', rel || '.'))) deny('O qa-agent não altera código, testes nem arquivo do projeto. Pelo terminal, prepara só dados fictícios e registros da execução. Devolva a falha ao tech-lead-agent.');
     if (ctx.agent === DOCS && !isDocumentation(rel)) deny('O docs-agent só altera a documentação do repositório.');
 }
 
@@ -203,6 +254,7 @@ const globBase = (pattern) => {
 
 function checkFileTool(ctx, tool, input) {
     if (tool === 'Write' || tool === 'Edit' || tool === 'NotebookEdit') {
+        if (ctx.agent === QA) deny('O qa-agent não escreve arquivos. Dados fictícios são preparados pelo terminal.');
         const path = input.file_path ?? input.notebook_path;
         if (!path) deny('Escrita sem caminho de arquivo.');
         checkWrite(ctx, path, input.content ?? input.new_string ?? input.new_source);
@@ -214,7 +266,6 @@ function checkFileTool(ctx, tool, input) {
         if (isSecret(path) || isSecret(input.file_path)) deny('Arquivo de segredo não pode ser lido pelo time.');
         if (ctx.agent === KEEPER) { if (!isInside(path, ctx.vault)) deny('O vault-keeper-agent só lê dentro do vault.'); return; }
         checkVaultReach(ctx, path, false);
-        if (ctx.agent === 'ux-agent' && /\.(png|jpe?g|gif|webp|bmp|ico|tiff?|avif|heic|svg)$/i.test(path)) deny('O ux-agent confere a interface só pelos arquivos, sem abrir imagem.');
         return;
     }
     const root = realPath(input.path ?? '.', ctx.cwd);
@@ -408,7 +459,9 @@ function readOptions(words, valued = []) {
 
 const GIT_READ = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse', 'check-ignore', 'ls-remote', 'merge-base',
     'describe', 'cat-file', 'grep', 'shortlog', 'rev-list', 'show-ref', 'for-each-ref', 'ls-tree', 'diff-tree', 'version', 'help', 'reflog', 'whatchanged']);
-const GIT_READ_ONLY_AGENTS = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse']);
+const GIT_READ_ONLY_AGENTS = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse', 'grep', 'merge-base', 'ls-tree', 'rev-list']);
+const GIT_SUMMARY = /^--(stat|shortstat|numstat|dirstat|compact-summary|summary|name-only|name-status|no-patch|quiet|exit-code)(=|$)|^-s$/;
+const GIT_PATCH = /^(-[a-z]*p|-u|-c|-m|-W|-U\d*|-L.*)$|^--(pat|unif|cc|word-diff|color-words|func|bin)/;
 const BRANCH_NAME = /^(feature|hotfix)\/[a-z0-9]+(-[a-z0-9]+)*$/;
 const COMMIT_SUBJECT = /^(feat|fix|chore): \S/;
 
@@ -419,6 +472,14 @@ function runGit(cwd, ...args) {
     try { return execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; }
 }
 
+function showsDiff(sub, args) {
+    if (args.some((arg) => GIT_PATCH.test(arg))) return /^(diff|show|log|reflog|whatchanged|diff-tree)$/.test(sub);
+    if (sub === 'diff') return !args.some((arg) => GIT_SUMMARY.test(arg));
+    if (sub !== 'show' || args.some((arg) => GIT_SUMMARY.test(arg))) return false;
+    const revisions = args.filter((arg) => !arg.startsWith('-'));
+    return !revisions.length || !revisions.every((arg) => /^[^:]+:./.test(arg));
+}
+
 function checkGit(ctx, words, state) {
     let index = 1;
     let cwd = ctx.cwd;
@@ -426,7 +487,12 @@ function checkGit(ctx, words, state) {
     for (; words[index]?.startsWith('-'); index += 1) {
         const option = words[index];
         if (option === '--no-pager' || option === '--version') continue;
-        if (option === '-C' && !readOnly) { index += 1; cwd = realPath(words[index] ?? '.', cwd); continue; }
+        if (option === '-C') {
+            index += 1;
+            cwd = realPath(words[index] ?? '.', cwd);
+            if (readOnly && !isInside(cwd, ctx.project)) deny('git -C só dentro da pasta do projeto.');
+            continue;
+        }
         if (option === '-c' && !readOnly && /^(core\.quotepath|color\.\w+)=/i.test(words[index + 1] ?? '')) { index += 1; continue; }
         deny(`Opção global ${option} do git não é permitida.`);
     }
@@ -434,12 +500,15 @@ function checkGit(ctx, words, state) {
     const args = words.slice(index + 1);
     if (isInside(realPath('.', cwd), ctx.vault)) deny('O time não usa git no vault.');
 
-    const listing = sub === 'branch' && (readOnly
-        ? args.length > 0 && ['--show-current', '--list'].includes(args[0]) && args.slice(1).every((arg) => !arg.startsWith('-'))
-        : args.length === 0 || args.includes('--list') || args.every((arg) => /^(-a|-r|-v|-vv|--all|--remotes|--show-current|--verbose)$/.test(arg)) || /^--(no-)?(merged|contains)/.test(args[0]));
-    const remoteRead = !readOnly && sub === 'remote' && (args.length === 0 || /^(-v|--verbose|show|get-url)$/.test(args[0]));
+    const changesBranch = args.some((arg) => /^-[a-zA-Z]*[dDmMcCfut]|^--(del|mov|cop|for|set|uns|edi|tra)/.test(arg));
+    const listing = (sub === 'branch' && !changesBranch && (args.length === 0 || args.includes('--list')
+        || args.every((arg) => /^(-[arv]+|--all|--remotes|--show-current|--verbose)$/.test(arg)) || /^--(no-)?(merged|contains)/.test(args[0])))
+        || (!readOnly && sub === 'stash' && args[0] === 'list');
+    const remoteRead = sub === 'remote' && (args.length === 0 || /^(-v|--verbose|get-url)$/.test(args[0]) && !args.slice(1).some((arg) => /^(add|remove|rm|rename|set-url|set-head|set-branches|prune|update)$/.test(arg))
+        || !readOnly && args[0] === 'show');
     const configRead = !readOnly && sub === 'config' && /^(--get|--get-all|--list|-l|get|list)$/.test(args[0] ?? '');
     if ((readOnly ? GIT_READ_ONLY_AGENTS : GIT_READ).has(sub) || listing || remoteRead || configRead) {
+        if (ctx.agent === LEAD && showsDiff(sub, args)) deny('O tech-lead-agent não lê o diff, que é validado pelo reviewer-agent. Use git status, --stat ou --name-only.');
         if (sub === 'reflog' && /^(expire|delete)$/.test(args[0] ?? '')) deny('Comando de git não permitido.');
         for (const arg of args) {
             if (/^--(output|ext-diff|textconv|open-files-in-pager)/.test(arg) || (sub === 'grep' && /^-O/.test(arg))) deny(`Opção ${arg} do git grava ou executa outro programa e não é permitida.`);
@@ -532,6 +601,7 @@ function checkCommit(ctx, args, cwd, state) {
 function checkGh(ctx, words) {
     const { operands } = readOptions(words.slice(1), ['-R', '--repo']);
     const action = operands.slice(0, 2).join(' ').toLowerCase();
+    if (ctx.agent === LEAD && action === 'pr diff' && !words.includes('--name-only')) deny('O tech-lead-agent não lê o diff, que é validado pelo reviewer-agent. Use --name-only.');
     if (/^(pr (view|list|diff|checks|status)|(auth|run|repo|issue|release|workflow) (status|view|list)|status|version|help)\b/.test(action) || words[1] === '--version') return;
     if (ctx.agent !== LEAD) deny('Só o tech-lead-agent publica no repositório remoto.');
     if (action !== 'pr create' && action !== 'pr merge') deny(`gh ${action} não é permitido ao time.`);
@@ -630,16 +700,47 @@ function databaseTarget(allWords) {
 }
 
 const READERS = {
-    Bash: new Set(['ls', 'pwd', 'cat', 'head', 'tail', 'wc', 'grep', 'rg']),
-    PowerShell: new Set(['get-childitem', 'get-location', 'get-content', 'select-string', 'test-path', 'measure-object']),
+    Bash: new Set(['ls', 'pwd', 'cat', 'head', 'tail', 'wc', 'grep', 'rg', 'cd', 'sed', 'find', 'sort', 'uniq', 'cut', 'tr', 'nl', 'diff', 'stat', 'basename', 'dirname',
+        'echo', 'printf', 'test', '[', 'true', 'xargs']),
+    PowerShell: new Set(['get-childitem', 'get-location', 'get-content', 'select-string', 'test-path', 'measure-object', 'set-location', 'cd', 'get-item', 'resolve-path',
+        'select-object', 'sort-object', 'format-table', 'format-list', 'out-string', 'write-output', 'write-host', 'echo']),
 };
+const SED_LINES = /^\s*(\d+|\$|\/(?:[^/\\\n]|\\.)*\/)(,(\d+|\$|\+\d+|\/(?:[^/\\\n]|\\.)*\/))?[pq]\s*$/;
+const SED_REPLACE = /^s([/|#,])(?:(?!\1)[^\\\n]|\\.)*\1(?:(?!\1)[^\\\n]|\\.)*\1[gIp0-9]*$/;
+const XARGS_READERS = new Set(['wc', 'ls', 'grep', 'rg', 'stat', 'basename', 'dirname']);
+
+function isSafeRead(name, args) {
+    const { options, operands } = readOptions(args, ['-e', '-k', '-t', '-f', '-s', '-w']);
+    switch (name) {
+        case 'cd': return operands.length === 1 && !options.length && !/[$`]/.test(operands[0]);
+        case 'sed': {
+            if (options.some((option) => !/^-[nEru]+$|^-e$/.test(option.name))) return false;
+            const scripts = options.filter((option) => option.name === '-e').map((option) => option.value ?? '');
+            if (!scripts.length) scripts.push(operands[0] ?? '');
+            return scripts.every((script) => SED_REPLACE.test(script) || script.split(';').every((part) => SED_LINES.test(part)));
+        }
+        case 'find': return !args.some((arg) => /^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls|files0-from)$/.test(arg));
+        case 'sort': return options.every((option) => /^-([bdfghiMnrRsuVz]+|k.*|t.*)$/.test(option.name));
+        case 'uniq': return operands.length < 2;
+        case 'xargs': {
+            let index = 0;
+            while (args[index]?.startsWith('-')) {
+                if (!/^-(0|r|t|n\d*|L\d*|P\d*|I.*|d.*)$/.test(args[index])) return false;
+                index += /^-[nLPId]$/.test(args[index]) ? 2 : 1;
+            }
+            return XARGS_READERS.has(args[index]);
+        }
+        default: return true;
+    }
+}
+const isVersionQuery = (words) => words.length === 2 && /^[\w.-]+$/.test(words[0]) && words[1] === '--version';
 const DEVICES = /^(\/dev\/(null|stdout|stderr|tty)|nul|\$null)$/i;
 const LISTERS = new Set(['get-childitem', 'gci', 'ls', 'dir', 'find', 'fd', 'tree']);
 const SEARCHERS = new Set(['grep', 'egrep', 'fgrep', 'zgrep', 'rg', 'ag', 'ack', 'findstr', 'select-string', 'sls']);
 const INTERPRETERS = new Set(['node', 'python', 'python3', 'py', 'ruby', 'perl', 'php', 'deno', 'bun']);
 
 function pathCandidates(word) {
-    const items = new Set([word, ...word.split(',')]);
+    const items = new Set(expandBraces(word).flatMap((item) => [item, ...item.split(',')]));
     for (const item of [...items]) {
         const equals = item.indexOf('=');
         if (equals !== -1) items.add(item.slice(equals + 1));
@@ -654,13 +755,26 @@ function checkPathWords(ctx, words, recursive = false) {
     for (const word of words) {
         for (const item of pathCandidates(word)) {
             if (isSecret(item)) deny('O comando abre um arquivo que pode conter segredo.');
-            const wildcard = /[*?[{]/.test(item);
+            const wildcard = /[*?[]/.test(item);
             const base = realPath(wildcard ? globBase(item) : item, ctx.cwd);
             checkVaultReach(ctx, base, recursive || (wildcard && base !== ctx.project));
             if (isSecret(base)) deny('O comando abre um arquivo que pode conter segredo.');
             if (wildcard) checkWildcard(ctx, item, base);
         }
     }
+}
+function pathWords(name, words) {
+    const args = words.slice(1);
+    if (/^(sed|awk|gawk|mawk)$/.test(name)) {
+        const isSed = name === 'sed';
+        const { options, operands } = readOptions(args, isSed ? ['-e', '--expression', '-f', '--file'] : ['-F', '-v', '-f', '--file']);
+        const files = options.filter((option) => /^(-f|--file)$/.test(option.name)).map((option) => option.value ?? '');
+        const inline = options.some((option) => /^(-e|--expression)$/.test(option.name)) || files.length > 0;
+        return { paths: [...files, ...(inline ? operands : operands.slice(1))], programs: [...(inline ? [] : operands.slice(0, 1)), ...options.filter((option) => !/^(-f|--file)$/.test(option.name)).map((option) => option.value ?? '')] };
+    }
+    const at = INTERPRETERS.has(name) ? args.findIndex((arg) => /^(-e|-p|-pe|-c|-r|--eval|--print)$/.test(arg)) : -1;
+    if (at === -1) return { paths: words, programs: [] };
+    return { paths: [...args.slice(0, at), ...args.slice(at + 2)], programs: args.slice(at + 1, at + 2) };
 }
 function checkWildcard(ctx, item, base) {
     const rest = item.replace(/\\/g, '/').split('/').slice(globBase(item) === '.' && !/^\.\//.test(item) ? 0 : globBase(item).split('/').length);
@@ -795,6 +909,7 @@ function isSafeScript(scripts, name, visited = []) {
 
 function isCheckScript(ctx, words) {
     const { options, operands } = readOptions(words.slice(1), ['--prefix', '--cwd', '-C', '--dir']);
+    if (!isInside(realPath('.', ctx.cwd), ctx.project)) return false;
     if (words.includes('--') || options.some(({ name }) => !['--prefix', '--cwd', '-C', '--dir', '--silent', '-s'].includes(name))) return false;
     const needsRun = /^(npm|bun)$/.test(commandName(words[0]));
     if (needsRun && operands[0] !== 'run') return false;
@@ -809,7 +924,7 @@ function isCheckTool(ctx, words) {
     const name = commandName(words[0]);
     if (/[\\/]/.test(words[0]) && !(/^(mvnw|gradlew)$/.test(name) && isInside(realPath(words[0], ctx.cwd), ctx.project))) return false;
     const tool = Object.hasOwn(CHECK_TOOLS, name) ? CHECK_TOOLS[name] : null;
-    if (!tool) return false;
+    if (!tool || !isInside(realPath('.', ctx.cwd), ctx.project)) return false;
     const verb = tool.verbs ? words[1] : undefined;
     if (tool.verbs && !Object.hasOwn(tool.verbs, verb ?? '')) return false;
     const args = words.slice(tool.verbs ? 2 : 1).filter((word) => word !== '--');
@@ -897,6 +1012,177 @@ function testRun(ctx, words) {
     return null;
 }
 
+const COMPILE_SCRIPT = /^(build|compile|typecheck|type-check|check-types|check:types|types|tsc)(:|$)/;
+const LINT_SCRIPT = /^(lint|eslint|stylelint|format:check|check:format|prettier:check)(:|$)/;
+const RUN_SCRIPT = /^(dev|start|serve|preview|watch|test|t|e2e|format)(:|$)/;
+const LINT_TOOLS = /^(eslint|stylelint|oxlint|flake8|pylint|rubocop|golangci-lint|staticcheck|swiftlint|ktlint|detekt|shellcheck|hadolint)$/;
+const COMPILE_TOOLS = /^(tsc|vue-tsc|mypy|pyright|javac|kotlinc|webpack|rollup|tsup)$/;
+const BUILD_VERBS = /^(vite|next|nuxt|astro|ng|flutter|go|cargo|dotnet|swift)$/;
+const LINT_TASK = /(^|:)(lint\w*|ktlint\w*|detekt\w*|spotless\w*|(checkstyle|pmd|spotbugs)\w*)$/;
+const COMPILE_TASK = /(^|:)(classes|testClasses|compile\w*|assemble\w*|build)$/;
+
+function scriptKind(scripts, name, visited = []) {
+    if (LINT_SCRIPT.test(name)) return 'lint';
+    if (COMPILE_SCRIPT.test(name)) return 'compile';
+    if (RUN_SCRIPT.test(name) || visited.includes(name) || typeof scripts[name] !== 'string') return null;
+    const kinds = scripts[name].split(/&&|\|\||[;|&]/).map((part) => {
+        const words = part.trim().split(/\s+/);
+        const nested = /^(npm|pnpm|yarn|bun)$/.test(words[0]) && words[1] === 'run' ? words[2] : null;
+        return nested ? scriptKind(scripts, nested, [...visited, name]) : checkKind(null, words);
+    });
+    return kinds.find((kind) => kind === 'lint') ?? kinds.find(Boolean) ?? null;
+}
+
+function checkKind(ctx, words) {
+    if (!words.length) return null;
+    const name = commandName(words[0]);
+    const args = words.slice(1);
+    const verb = args.find((arg) => !arg.startsWith('-')) ?? '';
+    if (args.some((arg) => /^(--version|--help|-h|--init)$/.test(arg))) return null;
+    if (/^(npx|bunx|uvx)$/.test(name)) { const start = args.findIndex((arg) => !arg.startsWith('-')); return start === -1 ? null : checkKind(ctx, args.slice(start)); }
+    if (/^(poetry|uv|pipenv)$/.test(name)) return args[0] === 'run' ? checkKind(ctx, args.slice(1)) : null;
+    if (name === 'bundle') return args[0] === 'exec' ? checkKind(ctx, args.slice(1)) : null;
+    if (/^(python3?|py)$/.test(name)) return args[0] === '-m' ? checkKind(ctx, args.slice(1)) : null;
+    if (/^(docker|docker-compose|podman)$/.test(name)) {
+        const start = args.findIndex((arg) => /^(run|exec)$/.test(arg));
+        return start === -1 ? null : args.slice(start + 1).reduce((found, _, index, rest) => found ?? checkKind(ctx, rest.slice(index)), null);
+    }
+    if (/^(npm|pnpm|yarn|bun)$/.test(name)) {
+        const { options, operands } = readOptions(args, ['--prefix', '--cwd', '-C', '--dir', '--filter', '-w', '--workspace']);
+        if (/^(exec|dlx|x)$/.test(operands[0] ?? '')) return checkKind(ctx, operands.slice(1));
+        const explicit = /^(run|run-script)$/.test(operands[0] ?? '');
+        const script = explicit ? operands[1] : operands[0];
+        if (!script || (!explicit && name === 'npm')) return null;
+        const folder = options.find((option) => /^(--prefix|--cwd|-C|--dir)$/.test(option.name))?.value ?? '.';
+        return scriptKind(ctx ? packageScripts(ctx, folder) : {}, script);
+    }
+    if (/^mvnw?$/.test(name)) {
+        if (args.some((arg) => /^(checkstyle|pmd|spotbugs|spotless|ktlint|detekt):/.test(arg))) return 'lint';
+        return args.some((arg) => /^(compile|test-compile|package|install|verify)$/.test(arg)) ? 'compile' : null;
+    }
+    if (/^gradlew?$/.test(name)) {
+        const { operands } = readOptions(args, ['-x', '-p', '--tests', '--exclude-task']);
+        return operands.some((task) => LINT_TASK.test(task)) ? 'lint' : operands.some((task) => COMPILE_TASK.test(task)) ? 'compile' : null;
+    }
+    if (name === 'prettier') return args.some((arg) => /^(--check|-c|--list-different|-l)$/.test(arg)) ? 'lint' : null;
+    if (name === 'ruff') return verb === 'check' || args.includes('--check') ? 'lint' : null;
+    if (name === 'black') return args.includes('--check') ? 'lint' : null;
+    if (name === 'biome') return /^(check|lint|ci)$/.test(verb) ? 'lint' : null;
+    if (LINT_TOOLS.test(name)) return 'lint';
+    if (COMPILE_TOOLS.test(name)) return 'compile';
+    if ((name === 'go' && verb === 'vet') || (name === 'cargo' && (verb === 'clippy' || (verb === 'fmt' && args.includes('--check'))))
+        || (name === 'dotnet' && verb === 'format' && args.includes('--verify-no-changes')) || (name === 'flutter' && verb === 'analyze') || (/^(ng|next|make|just|task)$/.test(name) && verb === 'lint')) return 'lint';
+    if ((BUILD_VERBS.test(name) && verb === 'build') || (name === 'cargo' && verb === 'check') || (/^(make|just|task)$/.test(name) && /^(build|compile)$/.test(verb))) return 'compile';
+    return null;
+}
+
+function checkOwner(ctx, words) {
+    if (ctx.agent === REVIEWER) return;
+    const kind = checkKind(ctx, words);
+    if (kind === 'lint') deny(`Lint e conferência de estilo são papel só do reviewer-agent. O ${ctx.agent} não executa: declare NÃO VALIDADO e siga.`);
+    if (kind === 'compile' && !ENGINEERS.has(ctx.agent)) deny(`Compilação é papel do reviewer-agent e, uma única vez no fim das tarefas, do engenheiro. O ${ctx.agent} não executa.`);
+}
+
+const BROWSERS = /^(chrome|google-chrome(-stable)?|chromium(-browser)?|msedge|microsoft-edge|firefox|safari|brave|opera|iexplore)$/;
+const PAGE_AUDITS = /^(lighthouse|pa11y|percy|chromatic|backstop|capture-website|wkhtmltoimage)$/;
+const OPENERS = /^(start|start-process|saps|open|xdg-open|explorer|invoke-item|ii|wslview|sensible-browser)$/;
+const BROWSER_CODE = /['"](playwright(-core)?|@playwright\/test|puppeteer(-core)?|selenium-webdriver|webdriverio)['"]|\b(chromium|firefox|webkit|puppeteer)\.(launch|connect)|\b(from|import)\s+(selenium|playwright)\b/;
+const APP_SERVERS = /^(dev|start|serve|preview)(:|$)/;
+const PACKAGE_MANAGERS = /^(npm|pnpm|yarn|bun)$/;
+const PACKAGE_CHANGES = /^(install|i|add|ci|remove|uninstall|update)$/;
+const FOLDER_OPTIONS = ['--prefix', '--cwd', '-C', '--dir'];
+const SOURCE_FILE = /\.([cm]?[jt]sx?|py)$/i;
+
+function packageScript(words) {
+    const { options, operands } = readOptions(words.slice(1), [...FOLDER_OPTIONS, '--filter', '-w', '--workspace']);
+    return {
+        script: (/^(run|run-script)$/.test(operands[0] ?? '') ? operands[1] : operands[0]) ?? '',
+        folder: options.find((option) => FOLDER_OPTIONS.includes(option.name))?.value ?? '.',
+    };
+}
+
+function opensBrowser(ctx, words, code = '', visited = []) {
+    const name = commandName(words[0]).replace(/(?<=.)@[\w.^~-]+$/, '');
+    const args = words.slice(1);
+    const verb = args.find((arg) => !arg.startsWith('-')) ?? '';
+    if (BROWSERS.test(name) || PAGE_AUDITS.test(name)) return true;
+    if (OPENERS.test(name)) return args.some((arg) => /^https?:|\.html?$|^localhost/i.test(arg) || BROWSERS.test(commandName(arg)));
+    if (name === 'playwright') {
+        return /^(open|codegen|screenshot|pdf|cr|ff|wk|run-server|launch-server|show-report|show-trace)$/.test(verb)
+            || (verb === 'test' && args.some((arg) => /^(--ui(-\w+)?|--headed|--debug|--update-snapshots|-u)(=|$)/.test(arg)));
+    }
+    if (name === 'cypress') return verb === 'open' || args.includes('--headed');
+    if (PACKAGE_MANAGERS.test(name)) {
+        if (args.some((arg) => /^(--headed|--ui|--update-snapshots)$/.test(arg))) return true;
+        const { script, folder } = packageScript(words);
+        const body = packageScripts(ctx, folder)[script];
+        if (typeof body !== 'string' || visited.includes(script)) return false;
+        return body.split(/&&|\|\||[;|&]/).some((part) => {
+            const inner = part.trim().split(/\s+/);
+            return opensBrowser(ctx, inner[0] === 'npx' ? inner.slice(1) : inner, '', [...visited, script]);
+        });
+    }
+    if (INTERPRETERS.has(name) || /^(tsx|ts-node)$/.test(name)) {
+        if (args.includes('--test') || args[0] === '-m') return false;
+        if (BROWSER_CODE.test(code) || args.some((arg) => BROWSER_CODE.test(arg))) return true;
+        return args.filter((arg) => SOURCE_FILE.test(arg)).some((arg) => {
+            try { return BROWSER_CODE.test(readFileSync(realPath(arg, ctx.cwd), 'utf8')); } catch { return false; }
+        });
+    }
+    return false;
+}
+
+function opensDevice(ctx, words, visited = []) {
+    const name = commandName(words[0]).replace(/(?<=.)@[\w.^~-]+$/, '');
+    const args = words.slice(1);
+    const text = args.join(' ');
+    const verb = args.find((arg) => !arg.startsWith('-')) ?? '';
+    if (name === 'emulator') return !/^-(list-avds|version|help\S*)$/.test(args[0] ?? '-help');
+    if (name === 'adb') return /(^|\s)(install(-multiple)?|(shell|exec-out)\s+(am\s+(start|instrument)|monkey|screencap|screenrecord|input))(\s|$)/.test(text);
+    if (name === 'xcrun') return /(^|\s)(simctl\s+(boot|launch|install|openurl|io)|devicectl\s+device\s+(install|process))(\s|$)/.test(text);
+    if (name === 'open') return /simulator/i.test(text);
+    if (name === 'flutter') return /^(run|install|attach|screenshot)$/.test(verb) || (verb === 'emulators' && args.includes('--launch'));
+    if (name === 'react-native') return /^(run-android|run-ios)$/.test(verb);
+    if (name === 'expo') return /^(start|run:android|run:ios)$/.test(verb);
+    if (/^(cap|capacitor|cordova|ionic)$/.test(name)) return args.some((arg) => /^(run|emulate|open|serve)$/.test(arg));
+    if (/^gradlew?$/.test(name)) return args.some((arg) => /^(:?[\w-]+:)*install\w*(Debug|Release)$/.test(arg));
+    if (name === 'maestro') return verb === 'studio';
+    if (/^(scrcpy|native-run|ios-deploy)$/.test(name)) return true;
+    if (!PACKAGE_MANAGERS.test(name)) return false;
+    const { script, folder } = packageScript(words);
+    if (/^(android|ios)(:|$)/.test(script)) return true;
+    const body = packageScripts(ctx, folder)[script];
+    if (typeof body !== 'string' || visited.includes(script)) return false;
+    return body.split(/&&|\|\||[;|&]/).some((part) => {
+        const inner = part.trim().split(/\s+/);
+        return opensDevice(ctx, inner[0] === 'npx' ? inner.slice(1) : inner, [...visited, script]);
+    });
+}
+
+function startsApp(words) {
+    const name = commandName(words[0]);
+    if (PACKAGE_MANAGERS.test(name)) return APP_SERVERS.test(packageScript(words).script);
+    const { operands } = readOptions(words.slice(1), ['--port', '--host', '-p', '-c', '--config']);
+    if (name === 'vite') return !words.some((word) => /^(--version|--help)$/.test(word)) && (!operands.length || /^(dev|serve|preview)$/.test(operands[0]));
+    if (/^(next|nuxt|astro|ng|remix|react-native)$/.test(name)) return /^(dev|start|serve|preview)$/.test(operands[0] ?? '');
+    return /^(http-server|live-server|serve)$/.test(name);
+}
+
+function checkBrowser(ctx, words, segment) {
+    const name = commandName(words[0]);
+    if (PACKAGE_MANAGERS.test(name) && PACKAGE_CHANGES.test(words[1] ?? '')) return;
+    const start = /^(npx|bunx)$/.test(name) ? words.findIndex((word, index) => index > 0 && !word.startsWith('-')) : 0;
+    if (start === -1) return;
+    const direct = words.slice(start);
+    const sources = segment.piped ? (segment.upstream ?? []).filter((word) => SOURCE_FILE.test(word)) : [];
+    const slices = RUNNERS.has(name) && !INTERPRETERS.has(name)
+        ? words.map((_, index) => words.slice(index)).filter((slice, index) => index === start || !BROWSERS.test(commandName(slice[0])) || slice.some((word) => /^(https?:|--headless|--screenshot)/.test(word)))
+        : [[...words, ...sources]];
+    if (slices.some((slice) => opensBrowser(ctx, slice, segment.heredoc))) deny(`O ${ctx.agent} não abre a interface no navegador nem captura a tela. ${USER_CHECKS}`);
+    if (opensDevice(ctx, direct)) deny(`O ${ctx.agent} não abre o aplicativo em emulador nem em aparelho. ${USER_CHECKS}`);
+    if (/^(tech-lead|frontend|mobile)-agent$/.test(ctx.agent) && startsApp(direct)) deny(`O ${ctx.agent} não sobe a aplicação: quem sobe é o usuário. ${USER_CHECKS}`);
+}
+
 function askForTests(ctx, words) {
     const run = ctx.agent === QA ? null : testRun(ctx, words);
     if (!run) return;
@@ -917,11 +1203,12 @@ function analyzeSegment(ctx, segment, shell, state) {
     const again = (command, kind = shell) => analyzeShell(ctx, command, kind, state);
 
     if (READ_ONLY_SHELL.has(ctx.agent)) {
-        const listed = READERS[shell].has(name) || name === 'git';
         const plain = words.length === original.length && !segment.grouped;
-        const reads = listed && !segment.words[0]?.includes('/');
+        const reads = (READERS[shell].has(name) && isSafeRead(name, args) || name === 'git' || isVersionQuery(words)) && !segment.words[0]?.includes('/');
         const checks = ctx.agent === REVIEWER && words.length > 0 && isCompileOrLint(ctx, words);
-        if (!plain || !(reads || checks)) deny(`Comando fora da lista permitida ao ${ctx.agent}${ctx.agent === REVIEWER ? ', que só lê, compila e roda lint, sem testes e sem correção automática' : ', que usa o shell só para leitura'}.`);
+        if (!plain || !(reads || checks)) {
+            deny(`Comando fora da lista permitida ao ${ctx.agent}${ctx.agent === REVIEWER ? ', que só lê, compila e roda lint, sem testes e sem correção automática' : ', que usa o shell só para leitura'}: "${original.slice(0, 4).join(' ').slice(0, 80)}". Use Read, Grep e Glob, ou comandos simples de leitura, sem laço, variável ou substituição.`);
+        }
         if (redirects.some(({ operator, target }) => operator.startsWith('>') && !DEVICES.test(target))) deny(`O ${ctx.agent} não grava arquivos.`);
         if (name === 'rg' && args.some((arg) => /^(--pre|--hostname-bin|--search-zip|-[a-zA-Z]*z)/.test(arg))) deny('Esta opção do rg executa outro programa e não é permitida.');
     }
@@ -933,6 +1220,7 @@ function analyzeSegment(ctx, segment, shell, state) {
     }
     if (!words.length) { checkPathWords(ctx, original); return; }
 
+    checkBrowser(ctx, words, segment);
     if (/^(bash|sh|zsh|dash|ksh)$/.test(name)) {
         const flag = args.findIndex((arg) => /^-[a-z]*c$/.test(arg));
         if (flag !== -1) again(args[flag + 1] ?? '', 'Bash');
@@ -973,6 +1261,7 @@ function analyzeSegment(ctx, segment, shell, state) {
     if (name === 'gh') { checkGh(ctx, words); return; }
 
     askForTests(ctx, words);
+    if (!testRun(ctx, words)) checkOwner(ctx, words);
     const isPipedDelete = segment.source && /^(remove-item|ri|rm|del|erase|rd|rmdir)$/.test(name) && segment.source.args.some((arg) => /^-(r|recurse)/i.test(arg));
     for (let index = 0; index < words.length; index += 1) {
         const slice = words.slice(index);
@@ -985,11 +1274,12 @@ function analyzeSegment(ctx, segment, shell, state) {
     for (const target of writeTargets(name, args)) {
         if (!DEVICES.test(target)) checkWrite(ctx, target);
     }
-    if (INTERPRETERS.has(name) && args.some((arg) => /(^|[\\/'"\s=(])\.env(?!\.example)(?![a-z])/i.test(arg))) deny('O comando abre um arquivo que pode conter segredo.');
+    const { paths, programs } = pathWords(name, words);
+    if ((INTERPRETERS.has(name) ? args : programs).some((arg) => /(^|[\\/'"\s=(])\.env(?!\.example)(?![a-z])/i.test(arg))) deny('O comando abre um arquivo que pode conter segredo.');
     if (/^(echo|printf|write-output|write-host)$/.test(name) && state.depth === 1) return;
     if (SEARCHERS.has(name)) { checkShellSearch(ctx, name, args, segment, segment.source); return; }
     const recursiveListing = LISTERS.has(name) && (/^(find|fd|tree)$/.test(name) || args.some((arg) => /^-(r|recurse)$|^-[a-z]*R/i.test(arg)));
-    checkPathWords(ctx, original, recursiveListing);
+    checkPathWords(ctx, programs.length ? paths : original, recursiveListing);
     if (recursiveListing && !args.some((arg) => !arg.startsWith('-'))) checkVaultReach(ctx, realPath('.', ctx.cwd), true);
 }
 
@@ -1002,6 +1292,7 @@ function analyzeShell(ctx, source, shell, state) {
         const previous = segments[index - 1];
         if (segment.piped && previous) {
             const words = stripPrefix(previous.words);
+            segment.upstream = previous.words;
             segment.source = LISTERS.has(commandName(words[0])) ? { name: commandName(words[0]), args: words.slice(1) } : previous.source;
         }
         state.words.push(...segment.words);

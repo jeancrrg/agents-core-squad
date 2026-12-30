@@ -34,11 +34,13 @@ function buildFiles(root, target, vault) {
     const files = new Map();
     const source = (...parts) => readFileSync(join(root, 'src', ...parts), 'utf8');
     const guard = slashes(join(target, 'squad', 'hooks', 'guard.mjs'));
+    const guides = slashes(join(target, 'squad', 'guides'));
     for (const file of listFiles(join(root, 'src', 'agents'))) {
-        files.set(`agents/squad/${file}`, source('agents', file).replaceAll('{{GUARD_PATH}}', () => guard).replaceAll('{{VAULT_PATH}}', () => vault));
+        files.set(`agents/squad/${file}`, source('agents', file).replaceAll('{{GUARD_PATH}}', () => guard).replaceAll('{{VAULT_PATH}}', () => vault).replaceAll('{{GUIDES_PATH}}', () => guides));
     }
     for (const file of listFiles(join(root, 'src', 'skills'))) files.set(`skills/${file}`, source('skills', file));
     for (const file of listFiles(join(root, 'src', 'shared', 'templates'))) files.set(`squad/templates/${file}`, source('shared', 'templates', file));
+    for (const file of listFiles(join(root, 'src', 'shared', 'guides'))) files.set(`squad/guides/${file}`, source('shared', 'guides', file));
     files.set('squad/hooks/guard.mjs', source('shared', 'hooks', 'guard.mjs'));
     files.set('squad/guard.config.json', toJson({ vaultPath: vault }));
     return files;

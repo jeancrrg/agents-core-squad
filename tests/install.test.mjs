@@ -43,6 +43,9 @@ test('installs the 14 agents with real paths, the guard and the vault access', a
     assert.match(read('skills', 'squad-init', 'SKILL.md'), /^---\r?\nname: squad-init\r?\n/);
     assert.ok(read('agents', 'squad', 'vault-keeper-agent.md').includes(vault));
     assert.ok(!read('agents', 'squad', 'tech-lead-agent.md').includes(vault));
+    const guides = [...read('agents', 'squad', 'tech-lead-agent.md').matchAll(/`([^`]*\/squad\/guides\/[a-z-]+\.md)`/g)].map((match) => match[1]);
+    assert.equal(guides.length, 3);
+    for (const guide of guides) assert.ok(existsSync(guide), guide);
     assert.deepEqual(JSON.parse(read('squad', 'guard.config.json')), { vaultPath: vault });
     assert.deepEqual(settings(), { permissions: { additionalDirectories: [vault] } });
 });

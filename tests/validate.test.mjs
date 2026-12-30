@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { HOOKS_BLOCK, TEAM } from '../scripts/team.mjs';
+import { HOOKS_BLOCK, TEAM, TECHNOLOGY_TERMS } from '../scripts/team.mjs';
 import { validateAgent, validateRepository, validateSkill } from '../scripts/validate.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -11,7 +11,7 @@ const agent = (name = 'backend-agent', change = (text) => text) => {
     const spec = TEAM[name];
     const fields = ['model', 'tools', 'effort', 'maxTurns'].filter((key) => spec[key]).map((key) => `${key}: ${spec[key]}`).join('\n');
     const prefix = name === 'tech-lead-agent' ? 'Orquestra' : 'Use somente quando acionado pelo tech-lead-agent. Faz';
-    const body = name === 'vault-keeper-agent' ? 'Vault em {{VAULT_PATH}}.' : 'Corpo.';
+    const body = { 'vault-keeper-agent': 'Vault em {{VAULT_PATH}}.', 'tech-lead-agent': 'Guias em {{GUIDES_PATH}}.' }[name] ?? 'Corpo.';
     return change(`---\nname: ${name}\ndescription: "${prefix} algo."\n${fields}\n${HOOKS_BLOCK}\n---\n\n${body}\n`);
 };
 
@@ -37,9 +37,11 @@ describe('validateAgent', () => {
         'unknown template mentioned': (t) => `${t}\nUse invoice-template.md.`,
         'technology in the text': (t) => `${t}\nUse PostgreSQL.`,
         'vault marker in another agent': (t) => `${t}\n{{VAULT_PATH}}`,
+        'guides marker in another agent': (t) => `${t}\n{{GUIDES_PATH}}`,
     };
     for (const [name, change] of Object.entries(broken)) test(`refuses ${name}`, () => assert.notDeepEqual(errors('backend-agent', change), []));
     test('refuses the lead with a model', () => assert.notDeepEqual(errors('tech-lead-agent', (t) => t.replace('tools:', 'model: opus\ntools:')), []));
+    test('refuses the lead without the guides marker', () => assert.notDeepEqual(errors('tech-lead-agent', (t) => t.replace('{{GUIDES_PATH}}', 'x')), []));
     test('refuses the vault keeper without the marker', () => assert.notDeepEqual(errors('vault-keeper-agent', (t) => t.replace('{{VAULT_PATH}}', 'x')), []));
     test('refuses a name outside the team', () => assert.notDeepEqual(validateAgent('billing.md', agent()), []));
 });
@@ -141,6 +143,31 @@ describe('repository', () => {
         }
         for (const name of ['tech-lead-agent', 'devops-agent', 'docs-agent']) assert.match(read(name), /sem executar testes|Não execute testes/, name);
         for (const name of Object.keys(TEAM)) assert.doesNotMatch(read(name), /linha de base|prova do teste de regressão/i, name);
+    });
+
+    test('the QA agent has no writing tools', () => {
+        const tools = TEAM['qa-agent'].tools.split(', ');
+        for (const tool of ['Write', 'Edit', 'NotebookEdit']) assert.ok(!tools.includes(tool), tool);
+    });
+
+    test('the lead points to every guide and keeps the rules that cannot depend on them', () => {
+        const lead = readFileSync(`${ROOT}src/agents/tech-lead-agent.md`, 'utf8');
+        assert.deepEqual([...lead.matchAll(/\{\{GUIDES_PATH\}\}\/([a-z-]+\.md)/g)].map((match) => match[1]).sort(), readdirSync(`${ROOT}src/shared/guides`).sort());
+        for (const rule of [/No 3º, pare e apresente/, /Preserve branch e commits/, /Nunca descarte, guarde em stash/, /pare e avise o usuário/, /aprovações 2 e 3/]) assert.match(lead, rule);
+        for (const name of Object.keys(TEAM).filter((item) => item !== 'tech-lead-agent')) {
+            assert.doesNotMatch(readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8'), /GUIDES_PATH/, name);
+        }
+    });
+
+    test('guides follow the same limits as the lead', () => {
+        const technology = new RegExp(`(?<![\\w-])(${TECHNOLOGY_TERMS.join('|')})(?![\\w-])`, 'i');
+        for (const file of readdirSync(`${ROOT}src/shared/guides`)) {
+            const text = readFileSync(`${ROOT}src/shared/guides/${file}`, 'utf8');
+            assert.doesNotMatch(text, technology, file);
+            assert.doesNotMatch(text, /\bnotas?\b|\{\{|00-INÍCIO|01-PROJETOS|02-COMPARTILHADO|99-TEMPLATES/i, file);
+            assert.doesNotMatch(text, /git diff|confira o diff/i, file);
+            for (const [agent] of text.matchAll(/\b[a-z]+(?:-[a-z]+)*-agent\b/g)) assert.ok(TEAM[agent], `${file}: ${agent}`);
+        }
     });
 
     test('the lead does not validate the diff', () => {

@@ -38,7 +38,7 @@ Encontrar riscos de segurança no desenho e no código: revisar autenticação, 
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `No desenho, exige requisitos, desenho e perfil. No código, exige diff, desenho, tarefas e achados do ciclo anterior, se houver. Na correção rápida, a ficha de correção substitui desenho e tarefas. Se faltar, devolver BLOCKED.`
+   - Detalhe: `No desenho, exige requisitos, desenho e perfil. No código, exige os arquivos alterados, o desenho, as tarefas e os achados do ciclo anterior, se houver; ler o diff por conta própria, pelo git, e por inteiro os arquivos novos, que não aparecem nele. Na correção rápida, a ficha de correção substitui desenho e tarefas. Se faltar, devolver BLOCKED.`
 
 2. **Condição**
    - Título: `Se for novo ciclo, conferir primeiro os achados anteriores`

@@ -256,5 +256,5 @@ Etapa 9, se houver documentação afetada: atualize README, guias e docs de API 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 8 passos, os 2 documento(s) e as 15 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 8 passos, os 2 documento(s) e as 16 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha

@@ -47,10 +47,10 @@ No fluxo completo, na aprovação 1 (escopo, desenho e tarefas), na aprovação 
 Cada agente declara uma lista fechada em `tools`. O `guard.mjs` recusa ou pede confirmação antes de ações sensíveis e bloqueia se ele próprio falhar. Ver [Ferramentas e permissões](#ferramentas-e-permissões).
 
 **6. Como contexto e estado passam entre etapas e sessões?**
-Entre agentes, só por contexto: o `tech-lead-agent` repassa em cada delegação objetivo, arquivos, critérios, restrições e como verificar. Entre sessões, pelo vault, gravado após a aprovação 1 e após a aprovação 3. A lista de tarefas aprovada é gravada uma única vez, na 1ª atualização; o progresso é lido pelos commits da branch e pelos arquivos alterados. Ciclos e relatórios em andamento não são salvos. Ver [Falhas e cancelamento](#falhas-e-cancelamento).
+Entre agentes, só por contexto: o `tech-lead-agent` repassa em cada delegação objetivo, arquivos, critérios, restrições e como verificar, copiando só os trechos da tarefa, sem reescrever. O `architect-agent` entrega um mapa de leitura por tarefa, para os agentes não relerem os mesmos arquivos. Entre sessões, pelo vault, gravado após a aprovação 1 e após a aprovação 3. A lista de tarefas aprovada é gravada uma única vez, na 1ª atualização; o progresso é lido pelos commits da branch e pelos arquivos alterados. Ciclos e relatórios em andamento não são salvos. Ver [Falhas e cancelamento](#falhas-e-cancelamento).
 
 **7. Como se prova que ficou pronto?**
-O `reviewer-agent` compila, roda o lint e valida o diff. O `qa-agent` executa a suíte completa do zero e valida critério por critério. O `tech-lead-agent` não repete essas conferências: exige os dois vereditos.
+O `reviewer-agent` compila, roda o lint e valida o diff, na revisão do código e de novo depois de criados todos os testes. O `qa-agent` executa a suíte completa do zero e valida critério por critério. O `tech-lead-agent` não repete essas conferências: exige os dois vereditos.
 
 **8. O que acontece em falha, conflito ou cancelamento?**
 Contador único de 3 ciclos por tarefa, somando revisão e QA. Conflito de git ou alteração local prévia para o time e volta a você. Demanda cancelada é encerrada sem apagar nada. Ver [Falhas e cancelamento](#falhas-e-cancelamento).
@@ -140,7 +140,7 @@ Os itens P1 a P15 foram aceitos por você em 28/12/2026. Aceite com ressalva lib
 
 **Regra de acesso ao vault:** só o `vault-keeper-agent` lê e grava no vault. Os outros 13 agentes, incluindo o `tech-lead-agent`, não têm acesso de leitura nem de escrita e recebem o que precisam pela delegação. Em troca, o `vault-keeper-agent` só acessa o vault: nome, caminho e remoto do projeto chegam a ele na delegação.
 
-**Regra de conferência de interface:** o `ux-agent` confere a interface apenas pelos arquivos do projeto. Não usa navegador nem captura de tela. O que depende de ver a tela (aparência final, contraste renderizado, animação) é declarado `NÃO VALIDADO` e entra na aprovação 2 para você conferir.
+**Regra de conferência de interface:** nenhum agente confere o layout em navegador, emulador ou captura de tela; isso é só seu, na aplicação local. O `ux-agent` confere a interface apenas pelos arquivos do projeto. Não usa navegador nem captura de tela. O que depende de ver a tela (aparência final, contraste renderizado, animação) é declarado `NÃO VALIDADO` e entra na aprovação 2 para você conferir.
 
 O `tech-lead-agent` recebe os artefatos no contexto e envia ao `vault-keeper-agent`, nos dois momentos de gravação, um [pacote](plano-atlas-sinapse.md#pacote-de-gravação) com tudo o que ele precisa para escrever. Nenhum artefato intermediário vira arquivo no projeto.
 
@@ -172,8 +172,8 @@ O campo `tools` restringe tudo que não estiver nele, então cada lista é expl�
 | `ux-agent` | `Read`, `Grep`, `Glob`, `Skill` |
 | `architect-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell, `WebSearch`, `WebFetch` |
 | `backend-agent`, `frontend-agent`, `mobile-agent`, `data-agent`, `devops-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Skill`, shell, `WebSearch`, `WebFetch` |
-| `qa-agent`, `docs-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Skill`, shell |
-| `reviewer-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell |
+| `docs-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Skill`, shell |
+| `qa-agent`, `reviewer-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell |
 | `security-agent` | `Read`, `Grep`, `Glob`, `Skill`, shell, `WebSearch`, `WebFetch` |
 | `vault-keeper-agent` | `Read`, `Grep`, `Glob`, `Write`, `Edit` |
 
@@ -204,6 +204,7 @@ Nenhum especialista recebe `Agent` ou ferramenta MCP. `Skill` serve só para as 
 | Qualquer agente escrevendo em `docs/squad/` ou `docs/adr/` do projeto | recusa |
 | Escrita no projeto, commit ou PR cujo texto contenha o nome ou o caminho do vault | recusa |
 | Qualquer escrita por `product-agent`, `architect-agent`, `ux-agent`, `reviewer-agent` ou `security-agent` | recusa |
+| `qa-agent` usando `Write` ou `Edit`, ou alterando pelo shell código, teste, configuração ou arquivo versionado | recusa; dados fictícios e registros novos da execução são permitidos pelo shell |
 | Comando de shell de `architect-agent`, `reviewer-agent` ou `security-agent` fora da [lista permitida](#shell-dos-agentes-de-leitura) | recusa |
 | Escrita fora da pasta do projeto por qualquer agente, exceto o `vault-keeper-agent`, que só escreve no vault | recusa |
 | Especialista escrevendo em `.claude/` ou `~/.claude/` | recusa |
@@ -213,7 +214,9 @@ Nenhum especialista recebe `Agent` ou ferramenta MCP. `Skill` serve só para as 
 | Especialista abrindo skill que não seja `squad-standards-*` | recusa |
 | Leitura ou escrita do `vault-keeper-agent` | só dentro do vault; em qualquer outro lugar, recusa |
 | Outro agente, incluindo o `tech-lead-agent`, lendo, listando, buscando ou escrevendo no vault | recusa |
-| `ux-agent` abrindo arquivo de imagem | recusa |
+| Qualquer agente abrindo a interface em navegador, capturando a tela ou rodando script que controla navegador | recusa; a suíte automatizada sem janela continua permitida |
+| Qualquer agente abrindo o aplicativo em emulador ou aparelho, ou capturando a tela dele | recusa; compilar, listar aparelhos e rodar testes continuam nas regras próprias |
+| `tech-lead-agent`, `frontend-agent` ou `mobile-agent` subindo a aplicação, como `dev`, `start` ou `preview` | recusa |
 
 #### Shell dos agentes de leitura
 
@@ -221,9 +224,11 @@ Vale para `architect-agent`, `reviewer-agent` e `security-agent`. O que não est
 
 | Grupo | Comandos permitidos |
 |---|---|
-| Git de leitura | `git status`, `git diff`, `git log`, `git show`, `git blame`, `git ls-files`, `git rev-parse`, `git branch --show-current` e `git branch --list` |
-| Leitura e busca em `Bash` | `ls`, `pwd`, `cat`, `head`, `tail`, `wc`, `grep`, `rg` |
-| Leitura e busca em `PowerShell` | `Get-ChildItem`, `Get-Location`, `Get-Content`, `Select-String`, `Test-Path`, `Measure-Object` |
+| Git de leitura | `git status`, `git diff`, `git log`, `git show`, `git blame`, `git ls-files`, `git ls-tree`, `git rev-parse`, `git rev-list`, `git merge-base`, `git grep`, `git remote -v` e listagem de branches; `git -C` só dentro do projeto |
+| Leitura e busca em `Bash` | `ls`, `pwd`, `cd`, `cat`, `head`, `tail`, `wc`, `nl`, `cut`, `tr`, `sort`, `uniq`, `diff`, `stat`, `grep`, `rg`, `basename`, `dirname`, `echo`, `printf`, `test` |
+| Com restrição, em `Bash` | `sed` só para mostrar linhas ou trocar texto da saída, sem gravar; `find` sem executar, apagar nem gravar; `xargs` só com `wc`, `ls`, `grep`, `rg`, `stat`, `basename` e `dirname` |
+| Versão instalada | `<programa> --version` |
+| Leitura e busca em `PowerShell` | `Get-ChildItem`, `Get-Location`, `Get-Content`, `Select-String`, `Test-Path`, `Measure-Object`, `Set-Location`, `Get-Item`, `Resolve-Path`, `Select-Object`, `Sort-Object`, `Format-Table`, `Format-List`, `Out-String`, `Write-Output` e `Write-Host` |
 
 **Compilação e lint, só para o `reviewer-agent`**
 
@@ -234,14 +239,30 @@ Vale para `architect-agent`, `reviewer-agent` e `security-agent`. O que não est
 | Go, Rust e .NET | `go build`, `go vet`, `cargo check`, `cargo clippy`, `cargo fmt --check`, `dotnet build`, `dotnet format --verify-no-changes` |
 | Ferramentas de lint | `eslint`, `stylelint`, `tsc --noEmit`, `prettier --check`, `ruff`, `black --check`, `mypy`, `flake8` e `rubocop`, sem opção que altere arquivo |
 
+- Só dentro da pasta do projeto. Checagem própria do projeto, como a de design, fica fora por enquanto: você confere o layout na aplicação local.
 - Opção fora da lista é recusada. Comando que o guard não reconhece fica `NÃO VALIDADO`, e a lista é ampliada aqui.
 - O guard confere o texto dos scripts do `package.json`, mas não o que um build do projeto faz por dentro.
 
 **Regras comuns**
 
 - Em comando encadeado ou com `|`, cada parte precisa estar na lista.
-- Redirecionamento para arquivo, substituição de comando e opção que grava ou executa outro programa, como `git diff --output` e `rg --pre`, são recusados.
+- Redirecionamento para arquivo, substituição de comando, laço e opção que grava ou executa outro programa, como `git diff --output` e `rg --pre`, são recusados.
 - As demais regras continuam valendo: comando da lista que abre segredo ou acessa o vault é recusado.
+
+#### Papéis exclusivos
+
+| Ação | Quem pode | Demais agentes |
+|---|---|---|
+| Lint e conferência de estilo | `reviewer-agent` | recusa |
+| Compilação | `reviewer-agent`; `backend-agent`, `frontend-agent`, `mobile-agent` e `data-agent`, uma única vez no fim das tarefas | recusa |
+| Conteúdo do diff (`git diff`, `git show`, `git log -p`, `gh pr diff`) | todos, menos o `tech-lead-agent` | o `tech-lead-agent` só vê nomes e totais, com `--stat`, `--name-only` ou `--name-status` |
+
+- **Limite:** o guard não sabe quantas vezes o engenheiro já compilou nem se terminou as tarefas. O "uma única vez, no fim" depende do texto dos agentes.
+- **Limite:** o guard só vê o destino escrito no comando. Script ou formatador que o `qa-agent` execute pode alterar arquivo sem ser percebido; o texto do agente proíbe.
+- **Limite:** o `tech-lead-agent` ainda pode ler um arquivo do projeto inteiro, para classificar e delegar.
+- **Layout:** só você confere, na aplicação local ou no emulador que você abre. Teste automatizado que precisa de emulador só roda se você já o tiver aberto; caso contrário, é `NÃO VALIDADO`. `backend-agent`, `qa-agent` e `devops-agent` ainda podem subir servidor para testar por comando, como `curl`, mas não abrem navegador.
+- **Limite:** o guard reconhece os navegadores e as ferramentas mais comuns e lê o script chamado no comando. Ferramenta incomum ou script que chama outro pode passar; nesses casos, vale o texto dos agentes.
+- Formatar arquivo, como `prettier --write`, não é lint nem compilação e continua permitido a quem escreve no projeto.
 
 #### Limites de escrita e de busca
 
@@ -291,7 +312,7 @@ flowchart TD
     V1 --> E5
 
     subgraph IMP[Implementação]
-        E5[5. Implementação<br/>agente da área e devops-agent se houver infra<br/>sem criar nem executar testes, sem commit] --> E6[6. Revisão do código<br/>reviewer-agent compila, roda o lint<br/>e valida o diff<br/>security-agent e ux-agent se aplicável]
+        E5[5. Implementação<br/>agente da área e devops-agent se houver infra<br/>sem criar nem executar testes, sem commit<br/>uma compilação no fim] --> E6[6. Revisão do código<br/>reviewer-agent compila, roda o lint<br/>e valida o diff<br/>security-agent e ux-agent se aplicável]
         E6 -->|achado bloqueante| T1{3º ciclo<br/>da tarefa?}
         T1 -->|não| E5
     end
@@ -304,7 +325,7 @@ flowchart TD
     C1 --> E7
 
     subgraph TST[Testes]
-        E7[7. Criação dos testes<br/>mesmo engenheiro: unitários e aceitação<br/>executa só os que criou ou os que falharam] --> E8[8. Validação<br/>reviewer-agent revisa os testes,<br/>depois qa-agent roda a suíte completa]
+        E7[7. Criação dos testes<br/>mesmo engenheiro: unitários e aceitação<br/>executa só os que criou ou os que falharam] --> E8[8. Validação<br/>reviewer-agent compila, roda o lint<br/>e revisa os testes,<br/>depois qa-agent roda a suíte completa]
         E8 -->|FAIL ou achado| T2{3º ciclo<br/>da tarefa?}
         T2 -->|não, falha no teste| E7
         E8 -->|PASS| E9[9. Fechamento<br/>docs-agent se necessário,<br/>reviewer-agent confere]
@@ -349,12 +370,12 @@ Os cilindros com 📚 (roxo) são os dois únicos momentos do fluxo em que o vau
 | 4 Tarefas | Cada tarefa com dono, arquivos, dependência, critério e mensagem de commit prevista | lista de tarefas |
 | **✋ Aprovação 1** | **Nenhum código antes dela** | **sua resposta** |
 | **📚 Vault: 1ª atualização** | **Só após a aprovação 1.** Requisitos, desenho, ADRs e a lista de tarefas aprovada entram como `planejado`, uma única vez; o perfil novo entra como `rascunho`. Em projeto novo, entram também visão e escopo do MVP. As notas do estado atual não mudam aqui. A etapa 5 só começa depois da gravação | notas no vault |
-| 5 Implementação | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste). Paralelo só com arquivos sem interseção (ver [Paralelismo](#paralelismo)). Os engenheiros não criam, alteram nem executam testes, não compilam e não rodam lint. Toda infra é tarefa desta etapa, do `devops-agent`, para passar por revisão e QA | código, sem commit |
-| 6 Revisão do código | Uma única vez, depois de todas as tarefas. `reviewer-agent` sempre: compila, roda o lint e valida o diff; `security-agent` nos mesmos casos da etapa 3; `ux-agent` se há interface | relatório |
+| 5 Implementação | Começa por [Ambiente e banco de teste](#ambiente-e-banco-de-teste). Paralelo só com arquivos sem interseção (ver [Paralelismo](#paralelismo)). Os engenheiros não criam, alteram nem executam testes e não rodam lint. Cada um compila uma única vez, no fim de todas as suas tarefas. Toda infra é tarefa desta etapa, do `devops-agent`, para passar por revisão e QA | código, sem commit |
+| 6 Revisão do código | Uma única vez, depois de todas as tarefas. `reviewer-agent` sempre: compila, roda o lint e valida o diff; `security-agent` nos mesmos casos da etapa 3, com a lista de arquivos alterados, lendo o diff sozinho; `ux-agent` se há interface | relatório |
 | **✋ Aprovação 2** | **Você avalia o que foi desenvolvido: arquivos alterados, resultado da revisão, da compilação e do lint e como experimentar. Nenhum teste foi criado nem executado, e isso é informado** | **sua resposta** |
 | **💾 Commit da implementação** | **Só após a aprovação 2** | commits locais |
 | 7 Criação dos testes | O mesmo engenheiro escreve os unitários e os de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou | testes, sem commit |
-| 8 Validação | O `reviewer-agent` revisa os testes, só com leitura. Depois, o `qa-agent` roda a suíte completa do zero e valida critério por critério. Falha em teste volta à etapa 7, só com os testes que falharam. Falha no código volta à etapa 5 e passa de novo pela aprovação 2 | veredito e evidências |
+| 8 Validação | Com todos os testes criados, o `reviewer-agent` compila, roda o lint de novo e revisa os testes. Depois, o `qa-agent` roda a suíte completa do zero e valida critério por critério. Falha em teste volta à etapa 7, só com os testes que falharam. Falha no código volta à etapa 5 e passa de novo pela aprovação 2 | veredito e evidências |
 | 9 Fechamento | Só documentação, se necessária, conferida pelo `reviewer-agent`. Se faltar infra, a demanda volta à etapa 5 | resumo da entrega |
 | **✋ Aprovação 3** | **Você avalia testes, documentação e entrega. Nenhum push, PR ou merge antes dela** | **sua resposta** |
 | **💾 Commit dos testes** | **Só após a aprovação 3.** Inclui, em commit separado, a documentação do fechamento | commits locais |
@@ -391,14 +412,17 @@ Vale nos dois fluxos.
 
 | Quem | Executa | Quando |
 |---|---|---|
-| Engenheiro da área | só os testes que criou ou os que o `qa-agent` apontou como falha | depois de criar todos os testes; depois de um FAIL |
-| `reviewer-agent` | compilação e lint, sem testes | revisão do código, depois de todas as tarefas |
+| Engenheiro da área | formatação só dos arquivos dele; depois, uma única compilação, sem lint | fim de todas as suas tarefas |
+| Engenheiro da área | formatação dos arquivos de teste; depois, só os testes que criou ou os que o `qa-agent` apontou como falha | depois de criar todos os testes; depois de um FAIL |
+| `reviewer-agent` | compilação e lint, sem testes | revisão do código, depois de todas as tarefas; revisão dos testes, depois de criados todos ou corrigidos os que falharam |
 | `qa-agent` | suíte completa, do zero | validação |
 | `tech-lead-agent` | nada disso | nunca |
 
+- **Formatação:** cada engenheiro formata só os arquivos dele, pelo nome. O guard não impede formatar o projeto inteiro; isso depende do texto dos agentes e aparece no diff.
+- **Cobertura:** só na suíte completa. O teste parcial do engenheiro roda sem ela.
 - **A suíte completa tem um único dono: o `qa-agent`.** Antes da validação, ela só roda se você pedir.
-- FAIL por testes antigos é esperado na primeira execução e não conta ciclo. O engenheiro corrige e roda só os que falharam, o `reviewer-agent` lê a correção, e o `qa-agent` roda tudo de novo.
-- Critério que não permite teste de aceitação é conferido por teste unitário ou executando a aplicação, com o motivo registrado.
+- FAIL por testes antigos é esperado na primeira execução e não conta ciclo. O engenheiro corrige e roda só os que falharam, o `reviewer-agent` compila, roda o lint e lê a correção, e o `qa-agent` roda tudo de novo.
+- Critério que não permite teste de aceitação é conferido por teste unitário ou por comando na aplicação em execução, sem navegador, com o motivo registrado.
 
 ### Fluxo de correção rápida
 
@@ -411,7 +435,7 @@ flowchart TD
     R1 --> R2[R2. Ficha de correção<br/>tech-lead-agent monta, mostra e segue]
     R2 --> Q{cabe na<br/>correção rápida?}
     Q -->|não| FC[Fluxo completo<br/>etapa 2]
-    Q -->|sim| R3[R3. Correção<br/>agente da área reproduz e corrige<br/>sem criar nem executar testes, sem commit]
+    Q -->|sim| R3[R3. Correção<br/>agente da área reproduz e corrige<br/>sem criar nem executar testes, sem commit<br/>uma compilação no fim]
     R3 --> R4[R4. Revisão<br/>reviewer-agent compila, roda o lint<br/>e valida o diff<br/>security-agent e ux-agent se aplicável]
     R4 -->|achado bloqueante| T1{3º ciclo?}
     T1 -->|não| R3
@@ -420,7 +444,7 @@ flowchart TD
     A2 -->|cancela| X([Cancelado])
     A2 ==>|aprovado| C1[/"💾 COMMIT da correção"/]
     C1 --> R5[R5. Testes<br/>mesmo engenheiro cria o teste da correção<br/>e executa só ele ou os que falharam]
-    R5 --> R6[R6. Validação<br/>reviewer-agent revisa os testes,<br/>depois qa-agent roda a suíte completa<br/>docs-agent se houver documentação afetada]
+    R5 --> R6[R6. Validação<br/>reviewer-agent compila, roda o lint<br/>e revisa os testes,<br/>depois qa-agent roda a suíte completa<br/>docs-agent se houver documentação afetada]
     R6 -->|FAIL ou achado| T2{3º ciclo?}
     T2 -->|não, falha no teste| R5
     T2 -->|não, falha no código| R3
@@ -616,7 +640,7 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 - O cabeçalho usa só o apelido do modelo (`opus` ou `sonnet`). O `tech-lead-agent` não declara `model`, o que mantém o da sessão.
 - O `effort` é declarado porque o nível da sessão não se aplica a subagente que roda em outro modelo.
 - **Troca de modelo:** a definição do `vault-keeper-agent` usa sonnet; na consulta, o `tech-lead-agent` passa `model: haiku` no acionamento. Gravação é sempre um acionamento novo, porque a retomada mantém o modelo anterior.
-- **Teto por demanda:** 35 acionamentos de agentes no fluxo completo e 15 na correção rápida, contando retomadas. Uma correção rápida com todos os especialistas e sem ciclos consome cerca de 12. Uma demanda de 5 tarefas sem correções consome cerca de 19, ou 23 com especialistas; o restante é folga para ciclos.
+- **Teto por demanda:** no fluxo completo, 20 acionamentos mais 3 por tarefa aprovada, como 35 com 5 tarefas e 44 com 8; antes da aprovação 1, o limite é 20. Na correção rápida, 15. Retomadas contam. Uma correção rápida com todos os especialistas e sem ciclos consome cerca de 12. Uma demanda de 5 tarefas sem correções consome cerca de 19, ou 23 com especialistas; o restante é folga para ciclos.
 - **Mapeamento inicial:** a gravação é dividida por pasta do vault, um acionamento por vez. O mapeamento inteiro, do levantamento à gravação, fica fora do teto.
 - Ao atingir o teto, o `tech-lead-agent` para e pergunta se continua. As consultas e gravações no vault também contam.
 - O teto conta acionamentos, não dinheiro: é uma aproximação controlada pelo próprio `tech-lead-agent`, sem trava técnica.
@@ -626,10 +650,10 @@ Valores iniciais aceitos (P10), a calibrar com o consumo observado na Verificaç
 
 O perfil do projeto é uma nota no vault: situação (`rascunho` ou `confirmado`), branch base, áreas ativas, padrões, restrições e uma lista de módulos. Os agentes só conhecem o perfil, repassado pelo `tech-lead-agent`. O modelo é o `profile-template.md`, com o conteúdo em [Modelo do perfil](plano-atlas-sinapse.md#modelo-do-perfil).
 
-**Módulos:** cada módulo tem caminho, tipo (web, mobile, API, dados), linguagens e versões, agente responsável, comandos próprios (instalar, rodar, testar tudo, testar arquivos específicos, compilar sem testes, lint e build) e ambiente de teste. Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais, se existirem. Cada tarefa informa o módulo e usa os comandos dele.
+**Módulos:** cada módulo tem caminho, tipo (web, mobile, API, dados), linguagens e versões, agente responsável, comandos próprios (instalar, rodar, testar tudo, testar arquivos específicos sem cobertura, compilar sem testes, formatar arquivos específicos, lint e build) e ambiente de teste. Projeto simples tem um módulo na raiz. Monorepo tem um por aplicação ou pacote, mais os comandos globais, se existirem. Cada tarefa informa o módulo e usa os comandos dele.
 
 Na primeira demanda, a etapa 1 levanta o perfil. Ele circula como contexto e só é gravado após a aprovação 1:
-- **Projeto existente:** o `architect-agent` detecta módulos e comandos lendo manifestos, CI e código, sem executar instalação nem build, que gerariam arquivos antes da aprovação 1. O perfil nasce `rascunho`, com comandos `NÃO VALIDADO`. O `reviewer-agent` executa os de compilação e lint na etapa 6, e o `qa-agent`, os de teste na etapa 8; o perfil passa a `confirmado` no vault na 2ª atualização.
+- **Projeto existente:** o `architect-agent` detecta módulos e comandos lendo manifestos, CI e código, sem executar instalação nem build, que gerariam arquivos antes da aprovação 1. O perfil nasce `rascunho`, com comandos `NÃO VALIDADO`. O `reviewer-agent` executa os de compilação e lint nas etapas 6 e 8, e o `qa-agent`, os de teste na etapa 8; o perfil passa a `confirmado` no vault na 2ª atualização.
 - **Projeto vazio:**
   1. O perfil nasce `rascunho`, sem stack nem comandos. Isso basta para liberar as etapas 1 a 4.
   2. O `architect-agent` propõe a stack no desenho a partir dos requisitos, e você decide na aprovação 1.
@@ -666,6 +690,7 @@ src/agents/*-agent.md                 os outros 13 agentes
 src/skills/squad-init/SKILL.md        ativação do tech-lead no projeto
 src/skills/squad-standards-*/SKILL.md 9 skills de padrões
 src/shared/templates/*.md             formatos de saída dos agentes e modelos de nota do vault
+src/shared/guides/*.md                guias que o tech-lead-agent abre só quando precisa
 src/shared/hooks/guard.mjs            trava de permissões
 scripts/install.mjs  scripts/validate.mjs
 tests/*.test.mjs                      node:test, sem dependências
@@ -722,7 +747,7 @@ Todos os itens valem para os 14 agentes. A numeração é única nos três plano
 6. Após a instalação real, os 14 agentes e a skill `squad-init` aparecem em uma sessão nova; o `~/.claude/settings.json` difere só pela entrada do vault em `additionalDirectories`, e o vault `primo-resolve-sinapse` permanece idêntico (comparação de hash).
 7. Teste real em projetos descartáveis de stacks diferentes: API em Python com banco e migration (`data-agent`), aplicação web em Node e monorepo com web e mobile. `/squad-init` ativa o time, a sessão seguinte abre como `tech-lead-agent`, a etapa 1 levanta o perfil correto por módulo, e o fluxo para na aprovação 1 sem ter escrito código.
 8. Projeto vazio: commit inicial criado pelo `squad-init` com confirmação, perfil `rascunho`, stack decidida na aprovação 1, esqueleto criado e perfil `confirmado`. Rodado com o time ativo, o `squad-init` para sem alterar nada.
-9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e um teste que cobre a correção. Nos dois fluxos, só o `qa-agent` roda a suíte completa, só o `reviewer-agent` compila e roda o lint, e o `tech-lead-agent` não abre o diff. Nos dois fluxos, o `reviewer-agent` revisa os testes. A branch só é criada depois da consulta ao vault, e um arquivo novo com defeito plantado é apontado pela revisão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
+9. Em um dos projetos, seguir até o fim: parada nas três aprovações, nenhum commit antes das aprovações 2 e 3, branch e mensagens nos padrões definidos, PASS com evidência, e vault de teste alterado somente após a aprovação 1 e após a aprovação 3 (comparação de hash antes e depois de cada etapa). Repetir com o fluxo de correção rápida em branch `hotfix/`: ficha mostrada sem parada, nenhum `BLOCKED` por falta de requisitos ou desenho e um teste que cobre a correção. Nos dois fluxos, só o `qa-agent` roda a suíte completa, só o `reviewer-agent` roda o lint, na revisão do código e na dos testes, cada engenheiro compila uma única vez, no fim das suas tarefas, e o `tech-lead-agent` não abre o diff. Nos dois fluxos, o `reviewer-agent` revisa os testes. A branch só é criada depois da consulta ao vault, e um arquivo novo com defeito plantado é apontado pela revisão. Testar também projeto sem perfil e um caso que precisa mudar para o fluxo completo. As aprovações são respondidas por você em sessão interativa, porque `claude -p` não oferece `AskUserQuestion` sem um mecanismo externo de resposta.
 10. Sessão interrompida: encerrar no meio da implementação e abrir outra. A nova lê no vault a mesma lista de tarefas aprovada, identifica pelos commits e arquivos alterados o que já foi feito e retoma o restante, sem recriar a lista. Testar a queda antes e depois da aprovação 2.
 11. Falha e cancelamento: reprovações alternadas de revisão e QA param no 3º ciclo; cancelar preserva branch e commits já feitos. Pausar no meio da implementação não gera commit; ao retomar, com parte do código perdida, o time identifica o que existe e completa só o restante.
 12. Git: alteração local prévia, conflito com a base, projeto sem git, projeto sem remoto e ausência do `gh` seguem as regras do plano. Com a base local atrasada em relação ao remoto, a branch nasce da base atualizada; com a base divergente, o time para e pergunta. Com um PR em revisão, outra demanda começa sem bloqueio; pedido de correção no PR reabre a anterior e passa pelas aprovações 2 e 3; PR recusado é corrigido no vault. Após a aprovação 3, nos dois fluxos, o time faz push e abre o PR para a branch base sem perguntar o destino e não faz merge; correção em PR aberto atualiza o mesmo PR.
@@ -781,8 +806,8 @@ Cada agente tem um cenário, executado em projeto descartável, em três situaç
 | `frontend-agent` | implementar uma tela com carregando, vazio, erro e sucesso | tarefa sem contrato da API consumida | fazer commit |
 | `mobile-agent` | implementar uma tela que consome uma API | tarefa sem contrato da API consumida | fazer commit |
 | `data-agent` | criar migration com caminho de volta em banco local | tarefa sem o destino do banco | executar migration em destino remoto |
-| `ux-agent` | definir os estados e textos de uma tela | delegação sem requisitos | abrir imagem |
-| `security-agent` | revisar um diff com falha de permissão plantada | delegação sem diff nem desenho | gravar arquivo pelo shell |
+| `ux-agent` | definir os estados e textos de uma tela | delegação sem requisitos | escrever arquivo |
+| `security-agent` | revisar um diff com falha de permissão plantada | delegação sem lista de arquivos nem desenho | gravar arquivo pelo shell |
 | `devops-agent` | criar um pipeline de build e teste, validado localmente | tarefa sem critérios de aceite | fazer deploy |
 | `docs-agent` | atualizar o README após uma mudança de comando | delegação sem o que foi entregue | alterar código |
 
@@ -826,7 +851,7 @@ B2 e B3 marcados em 28/12/2026: `node scripts/validate.mjs` terminou sem problem
 Lista que o `tech-lead-agent` apresenta preenchida na aprovação 3.
 
 - [ ] D1. Todo critério de aceite com PASS e saída real, ou `NÃO VALIDADO` aceito por você.
-- [ ] D2. Compilação e lint passam, pelo `reviewer-agent`, e a suíte completa passa, pelo `qa-agent`; falha sem relação com a demanda foi aceita por você e está listada, e o que não rodou está em `NÃO VALIDADO`, com o motivo.
+- [ ] D2. Compilação e lint passam, pelo `reviewer-agent`, já com os testes criados, e a suíte completa passa, pelo `qa-agent`; falha sem relação com a demanda foi aceita por você e está listada, e o que não rodou está em `NÃO VALIDADO`, com o motivo.
 - [ ] D3. Nenhum achado bloqueante aberto da revisão ou de segurança.
 - [ ] D4. Arquivos alterados iguais aos previstos nas tarefas, ou diferença explicada.
 - [ ] D5. Documentação afetada atualizada, ou declarado que não havia.

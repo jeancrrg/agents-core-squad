@@ -26,6 +26,7 @@ export function createFixture() {
         build: 'vite build', lint: 'eslint src test', typecheck: 'tsc --noEmit', test: 'vitest run', format: 'prettier --write .',
         'build:api': 'npm run test && tsc', 'build:all': 'npm run build:api', 'lint:fix': 'eslint --fix .', 'lint:web': 'eslint --fix web',
         compile: 'tsc', precompile: 'jest', 'format:check': 'prettier --check .', 'build:deploy': 'vercel deploy',
+        dev: 'npm run build && vite', check: 'tsc && eslint .', 'design:check': 'node scripts/design-check.mjs', 'db:generate': 'prisma generate', e2e: 'npm run build && playwright test', shots: 'node src/shot.mjs', start: 'node server.js', phone: 'npm run build && flutter run', preview: 'vite preview',
     } }));
     put(project, 'web/package.json', JSON.stringify({ scripts: { build: 'vite build' } }));
     put(project, 'mvnw');

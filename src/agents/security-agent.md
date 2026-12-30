@@ -37,7 +37,7 @@ Etapas 3 e 6, quando houver autenticação, dado sensível, entrada externa ou d
 ## Passos
 
 1. **Delegação do tech-lead-agent recebida**
-   No desenho, exige requisitos, desenho e perfil. No código, exige diff, desenho, tarefas e achados do ciclo anterior, se houver. Na correção rápida, a ficha de correção substitui desenho e tarefas. Se faltar, devolver BLOCKED.
+   No desenho, exige requisitos, desenho e perfil. No código, exige os arquivos alterados, o desenho, as tarefas e os achados do ciclo anterior, se houver; ler o diff por conta própria, pelo git, e por inteiro os arquivos novos, que não aparecem nele. Na correção rápida, a ficha de correção substitui desenho e tarefas. Se faltar, devolver BLOCKED.
 2. **Se for novo ciclo, conferir primeiro os achados anteriores**
 3. **Identificar o que precisa de proteção**
    Dados, operações sensíveis, quem acessa e por onde entram dados externos.

@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOOKS_BLOCK, LEAD, NOTE_TEMPLATES, SPECIALIST_PREFIX, TEAM, TECHNOLOGY_TERMS, VAULT_KEEPER } from './team.mjs';
+import { GUIDES, HOOKS_BLOCK, LEAD, NOTE_TEMPLATES, SPECIALIST_PREFIX, TEAM, TECHNOLOGY_TERMS, VAULT_KEEPER } from './team.mjs';
 
 const GUARD_MARKER = '{{GUARD_PATH}}';
 const VAULT_MARKER = '{{VAULT_PATH}}';
+const GUIDES_MARKER = '{{GUIDES_PATH}}';
 const readText = (file) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
 function parseHeader(text) {
@@ -49,6 +50,7 @@ export function validateAgent(fileName, source) {
     const text = `${fields.description ?? ''}\n${body}`;
     const hasMarker = source.includes(VAULT_MARKER);
     if (hasMarker !== (name === VAULT_KEEPER)) fail(name === VAULT_KEEPER ? `falta o marcador ${VAULT_MARKER}.` : `${VAULT_MARKER} só pode aparecer no ${VAULT_KEEPER}.`);
+    if (source.includes(GUIDES_MARKER) !== (name === LEAD)) fail(name === LEAD ? `falta o marcador ${GUIDES_MARKER}.` : `${GUIDES_MARKER} só pode aparecer no ${LEAD}.`);
     for (const mentioned of new Set(text.match(/\b[a-z]+(?:-[a-z]+)*-agent\b/g))) if (!TEAM[mentioned]) fail(`cita agente inexistente: ${mentioned}.`);
     for (const mentioned of new Set(text.match(/\b[a-z-]+-template\.md\b/g))) if (!NOTE_TEMPLATES.includes(mentioned)) fail(`cita modelo inexistente: ${mentioned}.`);
     const technology = new RegExp(`(?<![\\w-])(${TECHNOLOGY_TERMS.join('|')})(?![\\w-])`, 'gi');
@@ -79,6 +81,7 @@ export function validateRepository(root) {
     for (const file of agents) errors.push(...validateAgent(file, readText(join(agentsFolder, file))));
     for (const name of Object.keys(TEAM)) if (!agents.includes(`${name}.md`)) errors.push(`${name}.md: arquivo ausente em src/agents.`);
     for (const file of NOTE_TEMPLATES) if (!existsSync(join(root, 'src', 'shared', 'templates', file))) errors.push(`${file}: modelo ausente em src/shared/templates.`);
+    for (const file of GUIDES) if (!existsSync(join(root, 'src', 'shared', 'guides', file))) errors.push(`${file}: guia ausente em src/shared/guides.`);
     const skillsFolder = join(root, 'src', 'skills');
     for (const folder of existsSync(skillsFolder) ? readdirSync(skillsFolder) : []) {
         const file = join(skillsFolder, folder, 'SKILL.md');
@@ -93,9 +96,9 @@ export function validateInstalled(target) {
         const file = join(target, 'agents', 'squad', `${name}.md`);
         if (!existsSync(file)) { errors.push(`${name}.md: agente não instalado.`); continue; }
         const text = readText(file);
-        for (const marker of [GUARD_MARKER, VAULT_MARKER]) if (text.includes(marker)) errors.push(`${name}.md: sobrou o marcador ${marker}.`);
+        for (const marker of [GUARD_MARKER, VAULT_MARKER, GUIDES_MARKER]) if (text.includes(marker)) errors.push(`${name}.md: sobrou o marcador ${marker}.`);
     }
-    for (const file of ['hooks/guard.mjs', 'guard.config.json']) if (!existsSync(join(target, 'squad', file))) errors.push(`squad/${file}: ausente.`);
+    for (const file of ['hooks/guard.mjs', 'guard.config.json', ...GUIDES.map((guide) => `guides/${guide}`)]) if (!existsSync(join(target, 'squad', file))) errors.push(`squad/${file}: ausente.`);
     return errors;
 }
 

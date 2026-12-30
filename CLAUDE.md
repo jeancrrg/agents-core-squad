@@ -16,6 +16,7 @@ Rode os testes e a validação antes de dizer que algo está pronto.
 - `src/skills/`: `squad-init` e as skills `squad-standards-*`
 - `src/shared/hooks/guard.mjs`: permissões impostas ao time
 - `src/shared/templates/`: modelos de nota do vault
+- `src/shared/guides/`: guias que o `tech-lead-agent` abre só quando precisa; o texto deles fica só aqui
 - `scripts/team.mjs`: ferramentas, modelo, esforço e turnos de cada agente
 - `docs/plano-time-de-agentes.md`: fluxo, permissões e critérios de pronto
 - `docs/auditoria.md`: decisões já tomadas; consulte antes de propor mudança

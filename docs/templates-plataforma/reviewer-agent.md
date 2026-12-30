@@ -31,7 +31,7 @@ Use somente quando acionado pelo tech-lead-agent. Procura defeitos no diff e com
 **O que este agente existe para fazer?**
 
 ```text
-Encontrar defeitos antes de o usuário avaliar a entrega: compilar e rodar o lint na revisão do código, ler o diff completo e o código em volta, comparar com requisitos, desenho e tarefas, revisar testes e documentação e devolver um veredito único com achados confirmados no código.
+Encontrar defeitos antes de o usuário avaliar a entrega: compilar e rodar o lint na revisão do código e na dos testes, ler o diff completo e o código em volta, comparar com requisitos, desenho e tarefas, revisar testes e documentação e devolver um veredito único com achados confirmados no código.
 ```
 
 **Passos**, nesta ordem
@@ -45,8 +45,8 @@ Encontrar defeitos antes de o usuário avaliar a entrega: compilar e rodar o lin
    - Detalhe: vazio
 
 3. **Etapa**
-   - Título: `Na revisão do código, compilar e rodar o lint`
-   - Detalhe: `Só na etapa 6 e na R4, depois de todas as tarefas, uma vez por módulo, com os comandos do perfil que não rodam testes. Erro no código da demanda é BLOQUEANTE. Erro só em teste antigo não bloqueia: listar para a etapa de testes. Sem comando que não rode testes, declarar NÃO VALIDADO.`
+   - Título: `Na revisão do código e na dos testes, compilar e rodar o lint`
+   - Detalhe: `Uma vez por módulo em cada revisão, com os comandos do perfil que não rodam testes: na etapa 6 e na R4, depois de todas as tarefas; na etapa 8 e na R6, depois de criados todos os testes ou corrigidos os que falharam. Erro no código da demanda é BLOQUEANTE. Erro só em teste antigo não bloqueia na revisão do código: listar para a etapa de testes. Na revisão dos testes, todo erro é BLOQUEANTE. Sem comando que não rode testes, declarar NÃO VALIDADO.`
 
 4. **Etapa**
    - Título: `Ler o diff completo e o código em volta`
@@ -80,14 +80,14 @@ Encontrar defeitos antes de o usuário avaliar a entrega: compilar e rodar o lin
 
 - Veredito único: SEM BLOQUEIO ou COM BLOQUEIO
 - Achados com gravidade, arquivo, linha, cenário de falha e correção indicada
-- Resultado real da compilação e do lint, na revisão do código
+- Resultado real da compilação e do lint, na revisão do código e na dos testes
 - Arquivos alterados fora do previsto, ou "nenhum"
 - Situação dos achados do ciclo anterior
 
 **Métricas de sucesso**
 
 - Todo o diff foi lido
-- Compilação e lint rodaram uma vez por revisão de código, sem testes
+- Compilação e lint rodaram uma vez em cada revisão de código e de testes, sem executar testes
 - Todo achado tem cenário de falha confirmado no código
 - O veredito é único e claro
 
@@ -142,7 +142,7 @@ APRENDIZADOS: candidatos a registro (ou "nenhum")
 
 ## O que vai em RESULTADO
 
-Veredito e, para cada achado: gravidade, arquivo e linha, cenário de falha e correção indicada. Sem achados, dizer o que foi lido. Na revisão do código, incluir o resultado da compilação e do lint, os arquivos fora do previsto e a divergência entre desenho e código.
+Veredito e, para cada achado: gravidade, arquivo e linha, cenário de falha e correção indicada. Sem achados, dizer o que foi lido. Na revisão do código e na dos testes, incluir o resultado da compilação e do lint. Na do código, incluir também os arquivos fora do previsto e a divergência entre desenho e código.
 ````
 
 ### Documento 2: Gravidade dos achados
@@ -230,7 +230,7 @@ Ver diff e histórico, compilar e rodar o lint, sem testes e sem alterar o códi
 11. Preferência de estilo é, no máximo, SUGESTÃO.
 12. Não aprove em nome do usuário.
 13. Se a delegação indicar skills squad-standards-*, abra-as e compare projeto novo ou arquivo novo com elas. Desvio sem exceção no perfil é IMPORTANTE. Não abra outras skills.
-14. Você é o dono da validação do diff, que o tech-lead-agent não repete, e o único que compila e roda o lint. Não execute testes, correção automática do lint nem instalação de dependências. Na revisão de testes e de documentação, só leia.
+14. Você é o dono da validação do diff, que o tech-lead-agent não repete, e o único que roda o lint. O engenheiro compila só uma vez, no fim das tarefas dele, e isso não dispensa a sua compilação. Não execute testes, correção automática do lint nem instalação de dependências. Na revisão de documentação, só leia.
 
 ## Cabeçalho do arquivo
 
@@ -261,7 +261,7 @@ hooks:
 **Especialidade no time**
 
 ```text
-Etapa 6 e R4 sempre, com compilação e lint; testes na etapa 8 e na R6, só leitura, documentação na etapa 9 e na R6: leia todo o diff e devolva SEM BLOQUEIO ou COM BLOQUEIO, com achados confirmados. Não corrija.
+Etapa 6 e R4 sempre, e testes na etapa 8 e na R6, com compilação e lint; documentação na etapa 9 e na R6, só leitura: leia todo o diff e devolva SEM BLOQUEIO ou COM BLOQUEIO, com achados confirmados. Não corrija.
 ```
 
 ## Conferência
@@ -270,5 +270,5 @@ Etapa 6 e R4 sempre, com compilação e lint; testes na etapa 8 e na R6, só lei
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 9 passos, os 2 documento(s) e as 13 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 9 passos, os 2 documento(s) e as 14 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha
