@@ -47,7 +47,9 @@ tags: []
 |---|---|---|
 | Instalar | <comando> | NÃO VALIDADO |
 | Rodar | <comando> | NÃO VALIDADO |
-| Testar | <comando> | NÃO VALIDADO |
+| Testar tudo | <comando> | NÃO VALIDADO |
+| Testar arquivos específicos | <comando> | NÃO VALIDADO |
+| Compilar, sem testes | <comando> | NÃO VALIDADO |
 | Lint | <comando> | NÃO VALIDADO |
 | Build | <comando> | NÃO VALIDADO |
 

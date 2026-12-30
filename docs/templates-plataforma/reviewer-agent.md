@@ -31,44 +31,48 @@ Use somente quando acionado pelo tech-lead-agent. Procura defeitos no diff e com
 **O que este agente existe para fazer?**
 
 ```text
-Encontrar defeitos antes de o usuário avaliar a entrega: ler o diff completo e o código em volta, comparar com requisitos, desenho e tarefas, revisar testes e documentação e devolver um veredito único com achados confirmados no código.
+Encontrar defeitos antes de o usuário avaliar a entrega: compilar e rodar o lint na revisão do código, ler o diff completo e o código em volta, comparar com requisitos, desenho e tarefas, revisar testes e documentação e devolver um veredito único com achados confirmados no código.
 ```
 
 **Passos**, nesta ordem
 
 1. **Gatilho**
    - Título: `Delegação do tech-lead-agent recebida`
-   - Detalhe: `Exige diff ou lista de arquivos, com os novos à parte; requisitos, desenho e tarefas aprovados; padrões do perfil. Na correção rápida, a ficha de correção substitui requisitos, desenho e tarefas. Se faltar, devolver BLOCKED.`
+   - Detalhe: `Exige arquivos previstos por tarefa; comandos de compilação e lint; requisitos, desenho e tarefas aprovados; padrões do perfil. Na correção rápida, a ficha de correção substitui requisitos, desenho e tarefas. Se faltar, devolver BLOCKED.`
 
 2. **Condição**
    - Título: `Se for novo ciclo, conferir primeiro os achados anteriores`
    - Detalhe: vazio
 
 3. **Etapa**
-   - Título: `Ler o diff completo e o código em volta`
-   - Detalhe: `Arquivo novo sem commit não aparece no git diff: ler inteiro. Conferir a lista recebida com git status.`
+   - Título: `Na revisão do código, compilar e rodar o lint`
+   - Detalhe: `Só na etapa 6 e na R4, depois de todas as tarefas, uma vez por módulo, com os comandos do perfil que não rodam testes. Erro no código da demanda é BLOQUEANTE. Erro só em teste antigo não bloqueia: listar para a etapa de testes. Sem comando que não rode testes, declarar NÃO VALIDADO.`
 
 4. **Etapa**
-   - Título: `Comparar com critérios, contratos e arquivos previstos`
-   - Detalhe: `Mudança fora do escopo é achado.`
+   - Título: `Ler o diff completo e o código em volta`
+   - Detalhe: `Arquivo novo sem commit não aparece no git diff: ler inteiro. Listar alterados e novos com git status --porcelain --untracked-files=all.`
 
 5. **Etapa**
+   - Título: `Comparar com critérios, contratos e arquivos previstos`
+   - Detalhe: `Mudança ou arquivo fora do previsto é achado. Teste criado, alterado ou removido durante a implementação também. Informar divergência entre desenho e código.`
+
+6. **Etapa**
    - Título: `Procurar defeitos`
    - Detalhe: `Erro de lógica, caso limite, falha de segurança, perda de dado, concorrência e quebra de compatibilidade. No .env.example, segredo real ou exemplo que aponta para ambiente remoto é BLOQUEANTE.`
 
-6. **Condição**
+7. **Condição**
    - Título: `Se houver testes no diff, conferir se detectam erro`
    - Detalhe: `O teste falharia caso o comportamento estivesse errado? Teste existente alterado sem critério aprovado que justifique é BLOQUEANTE.`
 
-7. **Condição**
+8. **Condição**
    - Título: `Se houver documentação no diff, conferir com o entregue`
    - Detalhe: vazio
 
-8. **Etapa**
+9. **Etapa**
    - Título: `Confirmar cada achado no código antes de relatar`
    - Detalhe: `Descartar o que não tiver cenário de falha.`
 
-9. **Entrega**
+10. **Entrega**
    - Título: `Devolver a saída padrão com veredito e achados`
    - Detalhe: `SEM BLOQUEIO ou COM BLOQUEIO.`
 
@@ -76,11 +80,14 @@ Encontrar defeitos antes de o usuário avaliar a entrega: ler o diff completo e 
 
 - Veredito único: SEM BLOQUEIO ou COM BLOQUEIO
 - Achados com gravidade, arquivo, linha, cenário de falha e correção indicada
+- Resultado real da compilação e do lint, na revisão do código
+- Arquivos alterados fora do previsto, ou "nenhum"
 - Situação dos achados do ciclo anterior
 
 **Métricas de sucesso**
 
 - Todo o diff foi lido
+- Compilação e lint rodaram uma vez por revisão de código, sem testes
 - Todo achado tem cenário de falha confirmado no código
 - O veredito é único e claro
 
@@ -135,7 +142,7 @@ APRENDIZADOS: candidatos a registro (ou "nenhum")
 
 ## O que vai em RESULTADO
 
-Veredito e, para cada achado: gravidade, arquivo e linha, cenário de falha e correção indicada. Sem achados, dizer o que foi lido.
+Veredito e, para cada achado: gravidade, arquivo e linha, cenário de falha e correção indicada. Sem achados, dizer o que foi lido. Na revisão do código, incluir o resultado da compilação e do lint, os arquivos fora do previsto e a divergência entre desenho e código.
 ````
 
 ### Documento 2: Gravidade dos achados
@@ -194,7 +201,7 @@ Ler o diff, o código em volta e os padrões do projeto.
 Para que ele usa
 
 ```text
-Ver diff e histórico, sem alterar o projeto.
+Ver diff e histórico, compilar e rodar o lint, sem testes e sem alterar o código.
 ```
 
 ## Comportamento
@@ -208,7 +215,7 @@ Ver diff e histórico, sem alterar o projeto.
 - SEM BLOQUEIO. Li os 6 arquivos do diff; há uma sugestão.
 - BLOQUEANTE: com dois pedidos simultâneos, o estoque fica negativo.
 
-**Regras do agente** (13), nesta ordem:
+**Regras do agente** (14), nesta ordem:
 
 1. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 2. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -223,6 +230,7 @@ Ver diff e histórico, sem alterar o projeto.
 11. Preferência de estilo é, no máximo, SUGESTÃO.
 12. Não aprove em nome do usuário.
 13. Se a delegação indicar skills squad-standards-*, abra-as e compare projeto novo ou arquivo novo com elas. Desvio sem exceção no perfil é IMPORTANTE. Não abra outras skills.
+14. Você é o dono da validação do diff, que o tech-lead-agent não repete, e o único que compila e roda o lint. Não execute testes, correção automática do lint nem instalação de dependências. Na revisão de testes e de documentação, só leia.
 
 ## Cabeçalho do arquivo
 
@@ -253,7 +261,7 @@ hooks:
 **Especialidade no time**
 
 ```text
-Etapa 6 e R4 sempre, testes na etapa 8 e na R6, documentação na etapa 9 e na R6: leia todo o diff e devolva SEM BLOQUEIO ou COM BLOQUEIO, com achados confirmados. Não corrija.
+Etapa 6 e R4 sempre, com compilação e lint; testes na etapa 8 e na R6, só leitura, documentação na etapa 9 e na R6: leia todo o diff e devolva SEM BLOQUEIO ou COM BLOQUEIO, com achados confirmados. Não corrija.
 ```
 
 ## Conferência

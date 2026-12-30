@@ -298,7 +298,9 @@ tags: []
 |---|---|---|
 | Instalar | <comando> | NÃO VALIDADO |
 | Rodar | <comando> | NÃO VALIDADO |
-| Testar | <comando> | NÃO VALIDADO |
+| Testar tudo | <comando> | NÃO VALIDADO |
+| Testar arquivos específicos | <comando> | NÃO VALIDADO |
+| Compilar, sem testes | <comando> | NÃO VALIDADO |
 | Lint | <comando> | NÃO VALIDADO |
 | Build | <comando> | NÃO VALIDADO |
 
@@ -342,14 +344,14 @@ O `tech-lead-agent` não conhece notas, modelos nem pastas: no texto dele, a tab
 | nota de entrada | resumo, estado do MVP, demandas abertas e pendências | andamento da demanda e suas respostas | 1ª e 2ª |
 | Produto/ | visão, escopo do MVP e roteiro | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
 | Regras de Negócio/ | regras, exceções, exemplos e termos | requisitos aprovados, conferidos com o entregue | 2ª |
-| Arquitetura/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelos devs; sua confirmação do banco de teste | 1ª, se for novo; mudanças na 2ª |
-| Arquitetura/, demais | visão geral, módulos e fluxos | desenho aprovado e diff | 2ª |
-| Regras Técnicas/ | código, segurança, erros e testes | desenho aprovado e diff | 2ª |
-| Endpoints/ | rota, acesso, requisição, resposta, erros, regras e eventos | contratos do desenho e diff | 2ª |
-| Eventos/ | quando ocorre, quem publica e consome, dados enviados e falhas | contratos do desenho e diff | 2ª |
-| Dados/ | entidades, campos, relações e índices | desenho, migrations e diff | 2ª |
-| Integrações/ | finalidade, operações, limites e falhas | desenho e diff | 2ª |
-| Infraestrutura/ | ambientes, CI/CD, observabilidade e nomes de variáveis | saída do `devops-agent` e diff | 2ª |
+| Arquitetura/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelo `reviewer-agent` e pelo `qa-agent`; sua confirmação do banco de teste | 1ª, se for novo; mudanças na 2ª |
+| Arquitetura/, demais | visão geral, módulos e fluxos | desenho aprovado e saídas dos engenheiros | 2ª |
+| Regras Técnicas/ | código, segurança, erros e testes | desenho aprovado e saídas dos engenheiros | 2ª |
+| Endpoints/ | rota, acesso, requisição, resposta, erros, regras e eventos | contratos do desenho e saídas dos engenheiros | 2ª |
+| Eventos/ | quando ocorre, quem publica e consome, dados enviados e falhas | contratos do desenho e saídas dos engenheiros | 2ª |
+| Dados/ | entidades, campos, relações e índices | desenho e saídas dos engenheiros | 2ª |
+| Integrações/ | finalidade, operações, limites e falhas | desenho e saídas dos engenheiros | 2ª |
+| Infraestrutura/ | ambientes, CI/CD, observabilidade e nomes de variáveis | desenho e saída do `devops-agent` | 2ª |
 | Decisões/ | contexto, decisão, alternativas e consequências | ADRs do `architect-agent` | novo na 1ª; confirmado, e o antigo substituído, na 2ª |
 | Entregas/ | requisitos, desenho e telas, tarefas | saídas aprovadas na aprovação 1 | 1ª; situação e commits na 2ª |
 | Aprendizados/ e 02-COMPARTILHADO/ | problema, causa, solução e quando se aplica | campo APRENDIZADOS das saídas, conferido | 2ª |
@@ -357,7 +359,7 @@ O `tech-lead-agent` não conhece notas, modelos nem pastas: no texto dele, a tab
 O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
 
 **Regras do `tech-lead-agent`**
-1. Monta o pacote a partir das saídas aprovadas, do diff e dos commits, não de memória. Define em português o nome da demanda e o assunto de cada informação.
+1. Monta o pacote a partir das saídas aprovadas e dos commits, não de memória nem lendo o diff. Define em português o nome da demanda e o assunto de cada informação.
 2. Na 2ª atualização, descreve o que foi entregue. Se o desenho e o código divergirem, vale o código aprovado, e a diferença é informada a você.
 3. Se faltar informação, procura nos arquivos do projeto ou retoma o agente que a produziu. Se ninguém souber, pergunta a você ou lista em `NÃO INFORMADO`. Nunca supõe.
 4. Em assunto novo, reúne tudo o que a tabela "O que reunir" do seu [template](templates-plataforma/tech-lead-agent.md) pede ou lista o que falta em `NÃO INFORMADO`. Mudança em um modelo de nota é repetida nessa tabela, na forma de informação.

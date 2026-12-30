@@ -22,6 +22,14 @@ export function createFixture() {
     put(project, 'config/.env', 'TOKEN=1\n');
     put(project, '.env', 'TOKEN=1\n');
     put(project, '.env.example', 'TOKEN=example\n');
+    put(project, 'package.json', JSON.stringify({ scripts: {
+        build: 'vite build', lint: 'eslint src test', typecheck: 'tsc --noEmit', test: 'vitest run', format: 'prettier --write .',
+        'build:api': 'npm run test && tsc', 'build:all': 'npm run build:api', 'lint:fix': 'eslint --fix .', 'lint:web': 'eslint --fix web',
+        compile: 'tsc', precompile: 'jest', 'format:check': 'prettier --check .', 'build:deploy': 'vercel deploy',
+    } }));
+    put(project, 'web/package.json', JSON.stringify({ scripts: { build: 'vite build' } }));
+    put(project, 'mvnw');
+    put(project, 'gradlew');
     put(vault, '00-INÍCIO/Índice de Projetos.md');
     put(base, 'outside/file.txt');
     git(project, 'init', '-q', '-b', 'main');

@@ -132,6 +132,23 @@ describe('repository', () => {
         assert.deepEqual(column('vault-keeper-agent', '| Informação recebida |'), gathered);
     });
 
+    test('only the QA agent owns the full test suite', () => {
+        const read = (name) => readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8');
+        assert.match(read('qa-agent'), /A suíte completa tem um único dono: você/);
+        for (const name of ['backend-agent', 'frontend-agent', 'mobile-agent', 'data-agent']) {
+            assert.match(read(name), /Nunca execute a suíte completa: ela é só do qa-agent/, name);
+            assert.match(read(name), /## Testes da área/, name);
+        }
+        for (const name of ['tech-lead-agent', 'devops-agent', 'docs-agent']) assert.match(read(name), /sem executar testes|Não execute testes/, name);
+        for (const name of Object.keys(TEAM)) assert.doesNotMatch(read(name), /linha de base|prova do teste de regressão/i, name);
+    });
+
+    test('the lead does not validate the diff', () => {
+        const lead = readFileSync(`${ROOT}src/agents/tech-lead-agent.md`, 'utf8');
+        assert.match(lead, /Não leia nem valide o diff/);
+        assert.doesNotMatch(lead, /git diff|confira o diff|conferir o diff|conferido no diff/i);
+    });
+
     test('note templates use Portuguese sections', () => {
         const folder = `${ROOT}src/shared/templates`;
         for (const file of readdirSync(folder)) assert.doesNotMatch(readFileSync(`${folder}/${file}`, 'utf8'), /^## (?:Request|Response|Payload)$|pasta-da-demanda/m, file);

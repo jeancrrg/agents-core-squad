@@ -166,7 +166,7 @@ Seção sem informação recebe "Não informado"; nunca é preenchida por suposi
 
 - Situação: rascunho até os comandos serem executados.
 - Branch base, áreas ativas, padrões e restrições.
-- Módulos: caminho, tipo (web, mobile, API ou dados), linguagens e versões, skill da linguagem, agente responsável e comandos de instalar, rodar, testar, lint e build.
+- Módulos: caminho, tipo (web, mobile, API ou dados), linguagens e versões, skill da linguagem, agente responsável e comandos de instalar, rodar, testar tudo, testar arquivos específicos, compilar sem testes, lint e build.
 - Skill da linguagem: a squad-standards-* informada na delegação para a linguagem do módulo, ou "sem skill". Exceções às skills: só as aprovadas pelo usuário; sem nenhuma, "nenhuma".
 - Branch base: a confirmada na delegação. Sem confirmação, a encontrada no git, marcada como não confirmada.
 - Ambiente de teste, por módulo: variáveis só pelo nome e caminho do .env.example, serviços necessários e como iniciar, se os testes usam banco e como rodar os demais sem ele. Banco de teste: Não informado. Confirmação do banco: pendente, ou não se aplica se o projeto não usa banco.

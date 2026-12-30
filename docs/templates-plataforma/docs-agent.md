@@ -199,7 +199,7 @@ Conferir localmente os comandos e exemplos documentados.
 - O README citava um comando que não existe mais. Corrigi e executei o novo.
 - Nenhum documento é afetado por esta demanda.
 
-**Regras do agente** (15), nesta ordem:
+**Regras do agente** (16), nesta ordem:
 
 1. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 2. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -216,6 +216,7 @@ Conferir localmente os comandos e exemplos documentados.
 13. Não faça git de escrita nem exclusão recursiva.
 14. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 15. Sem banco de teste confirmado na delegação, não execute comando nem exemplo que use banco: declare NÃO VALIDADO. Na dúvida se usa, não execute.
+16. Não execute testes. Comando de teste documentado é conferido pela saída do qa-agent ou fica em NÃO VALIDADO.
 
 ## Cabeçalho do arquivo
 

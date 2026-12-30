@@ -25,11 +25,11 @@ São 10: a `squad-init`, que liga o time em um projeto, e 9 de padrões.
 | Skill | Tipo | O que define | Prioridade |
 |---|---|---|---|
 | [`squad-init`](#skill-squad-init) | Ativação | liga o `tech-lead-agent` em um projeto | 1 |
-| `squad-standards-java` | Linguagem | padrões de projeto, camadas, nomes, tratamento de erro e testes em Java | 1 |
+| `squad-standards-java` | Linguagem | padrões de projeto, camadas, nomes, tratamento de erro e testes em Java, com os de aceitação em Cucumber | 1 |
 | `squad-standards-api` | Tema | rotas, formato de erro, paginação e versionamento | 1 |
 | `squad-standards-database` | Tema | nomes de tabelas e colunas, chaves, auditoria e migrations | 1 |
 | `squad-standards-security` | Tema | login, permissões, senhas e dados pessoais | 1 |
-| `squad-standards-testing` | Tema | nomes, estrutura, dados fictícios e o que cobrir | 2 |
+| `squad-standards-testing` | Tema | nomes, estrutura, dados fictícios e o que cobrir nos dois tipos de teste do time: unitário e de aceitação | 2 |
 | `squad-standards-ui` | Tema | componentes, textos, mensagens de erro e acessibilidade | 2 |
 | `squad-standards-observability` | Tema | formato de log, o que nunca registrar, métricas e alertas | 2 |
 | `squad-standards-infra` | Tema | contêiner, etapas do CI/CD e nomes de variáveis | 3 |
@@ -37,7 +37,7 @@ São 10: a `squad-init`, que liga o time em um projeto, e 9 de padrões.
 
 A prioridade é a ordem sugerida para definir o conteúdo com você. As de prioridade 1 vêm antes porque são as decisões mais caras de mudar depois. Todas são criadas antes da validação do time.
 
-Outra linguagem ganha a própria skill quando você pedir, com o mesmo formato.
+Outra linguagem ganha a própria skill quando você pedir, com o mesmo formato. A de Kotlin também define Cucumber para os testes de aceitação.
 
 ## Skills de padrões
 

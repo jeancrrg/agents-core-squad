@@ -32,6 +32,61 @@ function shellTable(name, rows) {
 const lead = 'tech-lead-agent', back = 'backend-agent', rev = 'reviewer-agent', keeper = 'vault-keeper-agent';
 const B = ['Bash'], P = ['PowerShell'];
 
+shellTable('reviewer compiles and lints', [
+    ...['npm run build', 'npm run lint', 'npm run typecheck', 'npm run format:check', 'yarn build', 'pnpm lint', 'npm --prefix web run build',
+        'npx tsc --noEmit', 'npx eslint src --max-warnings 0', 'npx prettier --check .', './mvnw -q compile', 'mvn -B -DskipTests test-compile',
+        'mvn -pl api checkstyle:check', './gradlew classes', 'gradle :api:compileKotlin detekt', 'go build ./...', 'go vet ./...',
+        'cargo check', 'cargo clippy -- -D warnings', 'cargo fmt --check', 'dotnet build --no-restore', 'dotnet format --verify-no-changes',
+        'ruff check .', 'ruff format --check .', 'python -m mypy src', 'poetry run ruff check src', 'npm run lint 2>&1',
+    ].map((command) => [rev, command, 'allow']),
+    [rev, 'npm run build && npm run lint', 'allow', B], [rev, 'npm run lint | tail -20', 'allow', B], [rev, 'npm run build; npm run lint', 'allow', P],
+    ...['npm test', 'npm run test', 'npm run format', 'npm run lint:fix', 'npm run lint:web', 'npm run build:api', 'npm run build:all', 'npm run compile',
+        'npm run build:deploy', 'npm run build -- --outDir ../x', 'npm run missing', 'npm run build --prefix ../../outside', 'npm install', 'npx eslint --fix .',
+        'npx eslint -o out.txt .', 'npx tsc', 'npx prettier .', 'npx prettier --write .', 'npx cowsay hi', 'mvn verify', 'mvn package', 'mvn test',
+        'mvn compile test', 'mvn -Dexec.executable=x compile', 'mvn deploy', 'gradle build', 'gradle check', 'gradle test', './gradlew classes test',
+        'gradle lintFix', '../../outside/mvnw compile', 'go test ./...', 'go vet -vettool=x ./...', 'go build -o x .', 'cargo test', 'cargo fmt',
+        'cargo clippy --fix', 'dotnet test', 'dotnet format', 'ruff check --fix .', 'ruff format .', 'python -m pytest', 'python build.py',
+        'npm run lint > out.txt', 'eslint .env', 'npx tsc --noEmit false', 'mvn -f ../../outside/pom.xml compile', 'gradle -p ../../outside classes',
+    ].map((command) => [rev, command, 'deny']),
+    [rev, 'npm run build && npm test', 'deny', B], [rev, 'CI=1 npm run build', 'deny', B],
+    ...['architect-agent', 'security-agent'].flatMap((agent) => [[agent, 'npm run lint', 'deny'], [agent, 'mvn compile', 'deny']]),
+]);
+
+const SELECTED = ['npm test -- tests/order.test.js', 'npx jest src/order.test.js', 'npx vitest run -t "cancels order"', 'mvn -Dtest=OrderTest test',
+    './mvnw verify -Dcucumber.filter.tags=@order', 'gradle test --tests OrderTest', 'python -m pytest tests/test_order.py -q', 'pytest -k order',
+    'go test ./orders', 'go test -run TestOrder ./...', 'cargo test cancels_order', 'dotnet test --filter OrderTests', 'node --test tests/order.test.mjs',
+    'npx playwright test tests/order.spec.ts', 'yarn test src/order.test.js'];
+const FULL = ['npm test', 'npm t', 'npm run test', 'npm run build:api', 'npm run build:all', 'yarn test', 'pnpm test', 'npm test -- --watch=false', 'npx jest', 'npx vitest run',
+    'mvn test', 'mvn clean verify -B', './mvnw package', 'mvn install', 'gradle build', './gradlew check', 'gradle :api:test', 'python -m pytest tests -q', 'poetry run pytest',
+    'go test ./...', 'cargo test', 'dotnet test', 'node --test', 'docker compose exec app npm test', 'bash -c "npm test"', 'make test'];
+const NOT_TESTS = ['npm run build', 'npm install -D vitest', 'python -m pip install pytest', 'mvn -DskipTests package', 'mvn test-compile', 'gradle build -x test',
+    'npx playwright install', 'git log --grep test', 'grep -rn jest src', 'ls src'];
+
+describe('test runs need approval', () => {
+    const run = (agent, command) => decide({ agent_type: agent, tool_name: 'Bash', tool_input: { command }, cwd: fx.project }, fx.config, fx.project);
+    for (const command of SELECTED) {
+        test(`asks about created tests: ${command}`, () => {
+            const { decision, reason } = run(back, command);
+            assert.equal(decision, 'ask');
+            assert.match(reason, /^Aprova a execução dos testes criados\?/);
+        });
+    }
+    for (const command of FULL) {
+        test(`warns about the full suite: ${command}`, () => {
+            for (const agent of [back, lead, 'devops-agent']) {
+                const { decision, reason } = run(agent, command);
+                assert.equal(decision, 'ask');
+                assert.match(reason, /SUÍTE COMPLETA/);
+                assert.ok(reason.includes(agent));
+            }
+        });
+    }
+    for (const command of NOT_TESTS) test(`does not ask: ${command}`, () => assert.equal(run(back, command).decision, 'allow'));
+    for (const command of [...SELECTED, ...FULL]) test(`QA runs freely: ${command}`, () => assert.equal(run('qa-agent', command).decision, 'allow'));
+    test('asks only once for repeated runs', () => assert.equal(run(back, 'npm test; npm test').reason.match(/SUÍTE COMPLETA/g).length, 1));
+    test('still refuses what is forbidden', () => assert.equal(run(back, 'npm test && git push').decision, 'deny'));
+});
+
 describe('agent identity', () => {
     for (const agent of [undefined, '', 'general-purpose']) {
         test(`refuses unknown agent ${agent}`, () => assert.equal(call(agent, 'Read', { file_path: 'src/app.js' }), 'deny'));
@@ -97,7 +152,7 @@ shellTable('destructive and remote actions', [
     ['devops-agent', 'terraform apply', 'deny'], ['devops-agent', 'terraform validate', 'allow'], ['devops-agent', 'kubectl apply -f x.yml', 'deny'],
     ['devops-agent', 'kubectl get pods', 'allow'], ['devops-agent', 'npm publish', 'deny'], ['devops-agent', 'docker push a/b', 'deny'],
     ['devops-agent', 'docker build -t a .', 'allow'], ['devops-agent', 'docker buildx build --push .', 'deny'], ['devops-agent', 'mvn deploy', 'deny'],
-    ['devops-agent', 'npx vercel --prod', 'deny'], ['devops-agent', 'npm run deploy', 'deny'], [back, 'npm run build', 'allow'], [back, 'npm test', 'allow'],
+    ['devops-agent', 'npx vercel --prod', 'deny'], ['devops-agent', 'npm run deploy', 'deny'], [back, 'npm run build', 'allow'], [back, 'npm test', 'ask'],
     ['data-agent', 'npx prisma migrate dev', 'ask'], ['data-agent', 'alembic upgrade head', 'ask'], ['data-agent', 'alembic history', 'allow'],
     ['data-agent', 'flyway -url=jdbc:postgresql://localhost:5432/app_test migrate', 'allow'],
     ['data-agent', 'flyway -url=jdbc:postgresql://db.example.com/app migrate', 'deny'],
@@ -130,14 +185,14 @@ shellTable('secrets in the shell', [
     [back, 'grep -r --exclude=".env*" TOKEN .', 'allow', B], [back, 'rg TOKEN', 'deny', B], [back, 'rg -g "!**/.env*" TOKEN', 'allow', B], [back, 'rg TOKEN -t js', 'allow', B],
     [back, 'Get-ChildItem -Recurse | Select-String TOKEN', 'deny', P], [back, 'Get-ChildItem -Recurse src | Select-String TOKEN', 'allow', P],
     [back, 'find . -type f | xargs grep TOKEN', 'deny', B], [back, 'cd config && grep -r TOKEN .', 'deny', B],
-    [back, 'npm test | grep passed', 'allow', B],
+    [back, 'npm test | grep passed', 'ask', B],
 ]);
 
 shellTable('shell writes', [
     [back, 'echo x > src/new.js', 'allow'], [back, 'echo x > ../out.txt', 'deny'], [back, () => `echo x > "${join(fx.base, 'outside', 'a.txt')}"`, 'deny'],
     [back, () => `echo x > "${toPosix(join(fx.base, 'outside', 'a.txt'))}"`, 'deny', B], [back, 'echo x > linked/a.txt', 'deny'], [back, 'echo x | tee ../a.txt', 'deny', B],
     [back, 'cp src/app.js ../a.js', 'deny', B], [back, 'Set-Content -Path ../a.txt -Value x', 'deny', P], [back, 'Set-Content src/a.txt x', 'allow', P],
-    [back, 'npm test 2>&1', 'allow'], [back, 'npm test > /dev/null', 'allow', B], [back, 'npm test > $null', 'allow', P],
+    [back, 'npm test 2>&1', 'ask'], [back, 'npm test > /dev/null', 'ask', B], [back, 'npm test > $null', 'ask', P],
     [back, 'echo x > .claude/settings.json', 'deny'], [back, 'cd .. && echo x > a.txt', 'deny', B], [back, 'mkdir docs/adr', 'deny'],
     [lead, 'echo x > src/app.js', 'deny'], [lead, "sed -i 's/a/b/' src/app.js", 'deny', B], [lead, 'echo x >> .gitignore', 'ask'],
     ['docs-agent', 'echo x > src/app.js', 'deny'], ['docs-agent', 'echo x > README.md', 'allow'],

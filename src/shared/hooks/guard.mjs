@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 const LEAD = 'tech-lead-agent';
 const KEEPER = 'vault-keeper-agent';
 const DOCS = 'docs-agent';
+const REVIEWER = 'reviewer-agent';
+const QA = 'qa-agent';
 const NON_WRITERS = new Set(['product-agent', 'architect-agent', 'ux-agent', 'reviewer-agent', 'security-agent']);
 const READ_ONLY_SHELL = new Set(['architect-agent', 'reviewer-agent', 'security-agent']);
 const WITHOUT_SKILLS = new Set(['product-agent', KEEPER]);
@@ -748,6 +750,163 @@ function checkShellSearch(ctx, name, args, segment, source) {
     }
 }
 
+const CHECK_SCRIPT = /^(build|compile|lint|eslint|stylelint|typecheck|type-check|check-types|check:types|types|tsc|format:check|check:format|prettier:check)(:[\w-]+)*$/;
+const UNSAFE_SCRIPT_NAME = /(^|[:-])(fix|write|test|tests|e2e|watch|dev|deploy|release|publish)($|[:-])/;
+const SCRIPT_RUNS_TESTS = /(^|[\s;&|"'(])(vitest|jest|mocha|ava|cypress|playwright|karma|pytest)(\s|$)|\b(npm|pnpm|yarn|bun|ng|react-scripts|turbo|nx|lerna)\s+(run\s+|-\S+\s+)*(\S*:)?(test|e2e)\b|\s--test\b/;
+const SCRIPT_CHANGES_FILES = /\s(--fix|--write|-w)\b/;
+const CHECK_TOOLS = {
+    eslint: { flags: ['--quiet', '--no-warn-ignored'], valued: ['--ext', '--max-warnings'] },
+    stylelint: { flags: ['--quiet'], valued: ['--max-warnings'] },
+    tsc: { flags: ['--noEmit', '--pretty'], valued: ['-p', '--project'], required: '--noEmit' },
+    prettier: { flags: ['--check', '-c'], valued: [], required: '--check' },
+    ruff: { verbs: { check: {}, format: { required: '--check' } }, flags: ['--check', '-q', '--quiet', '--no-cache'], valued: [] },
+    black: { flags: ['--check', '-q', '--quiet'], valued: [], required: '--check' },
+    mypy: { flags: ['--strict'], valued: [] },
+    flake8: { flags: [], valued: [] },
+    rubocop: { flags: ['--parallel'], valued: [] },
+    go: { verbs: { build: {}, vet: {} }, flags: ['-v'], valued: ['-tags'] },
+    cargo: {
+        verbs: { check: {}, build: {}, clippy: {}, fmt: { required: '--check' } },
+        flags: ['--check', '--all', '--workspace', '--all-targets', '--all-features', '--locked', '--offline', '--release', '-q'], valued: ['-p', '--package', '-D', '-W'],
+    },
+    dotnet: { verbs: { build: {}, format: { required: '--verify-no-changes' } }, flags: ['--no-restore', '--nologo', '--verify-no-changes'], valued: ['-c', '--configuration'] },
+    mvn: {
+        operand: /^(compile|test-compile|(checkstyle|pmd|spotbugs|spotless|ktlint|detekt):check)$/,
+        flags: ['-q', '-B', '-o', '-ntp', '-am', '--batch-mode', '--quiet', '-DskipTests', '-DskipITs', '-Dmaven.test.skip=true'], valued: ['-pl', '-f'],
+    },
+    gradle: {
+        operand: /^(:?[\w-]+:)*:?(classes|testClasses|compile\w*|lint(?!\w*Fix)\w*|ktlintCheck|detekt|spotlessCheck|(checkstyle|pmd|spotbugs)(Main|Test))$/,
+        flags: ['-q', '--quiet', '--offline', '--no-daemon', '--console=plain', '--stacktrace'], valued: ['-p', '-x'],
+    },
+};
+CHECK_TOOLS.mvnw = CHECK_TOOLS.mvn;
+CHECK_TOOLS.gradlew = CHECK_TOOLS.gradle;
+
+function isSafeScript(scripts, name, visited = []) {
+    if (typeof scripts[name] !== 'string') return false;
+    if (visited.includes(name)) return true;
+    return [`pre${name}`, name, `post${name}`].every((key) => {
+        const body = scripts[key];
+        if (typeof body !== 'string') return true;
+        if (SCRIPT_RUNS_TESTS.test(body) || SCRIPT_CHANGES_FILES.test(body) || isDeploy(body.split(/\s+/))) return false;
+        return [...body.matchAll(/\b(?:npm|pnpm|yarn|bun)\s+run\s+([\w:-]+)/g)].every((match) => isSafeScript(scripts, match[1], [...visited, name]));
+    });
+}
+
+function isCheckScript(ctx, words) {
+    const { options, operands } = readOptions(words.slice(1), ['--prefix', '--cwd', '-C', '--dir']);
+    if (words.includes('--') || options.some(({ name }) => !['--prefix', '--cwd', '-C', '--dir', '--silent', '-s'].includes(name))) return false;
+    const needsRun = /^(npm|bun)$/.test(commandName(words[0]));
+    if (needsRun && operands[0] !== 'run') return false;
+    const [script, ...extra] = operands[0] === 'run' ? operands.slice(1) : operands;
+    if (extra.length || !CHECK_SCRIPT.test(script ?? '') || UNSAFE_SCRIPT_NAME.test(script)) return false;
+    const folder = realPath(options.findLast(({ value }) => value)?.value ?? '.', ctx.cwd);
+    if (!isInside(folder, ctx.project)) return false;
+    try { return isSafeScript(JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')).scripts ?? {}, script); } catch { return false; }
+}
+
+function isCheckTool(ctx, words) {
+    const name = commandName(words[0]);
+    if (/[\\/]/.test(words[0]) && !(/^(mvnw|gradlew)$/.test(name) && isInside(realPath(words[0], ctx.cwd), ctx.project))) return false;
+    const tool = Object.hasOwn(CHECK_TOOLS, name) ? CHECK_TOOLS[name] : null;
+    if (!tool) return false;
+    const verb = tool.verbs ? words[1] : undefined;
+    if (tool.verbs && !Object.hasOwn(tool.verbs, verb ?? '')) return false;
+    const args = words.slice(tool.verbs ? 2 : 1).filter((word) => word !== '--');
+    const { options, operands } = readOptions(args, tool.valued);
+    if (options.some(({ name: option }) => !tool.flags.includes(option) && !tool.valued.includes(option) && !tool.flags.includes(args.find((arg) => arg.startsWith(`${option}=`))))) return false;
+    if (operands.includes('false') || options.some(({ value }) => value && !isInside(realPath(value, ctx.cwd), ctx.project))) return false;
+    const required = tool.verbs?.[verb].required ?? tool.required;
+    if (required && !args.includes(required)) return false;
+    return !tool.operand || (operands.length > 0 && operands.every((operand) => tool.operand.test(operand)));
+}
+
+function isCompileOrLint(ctx, words) {
+    const name = commandName(words[0]);
+    if (/^(npm|pnpm|yarn|bun)$/.test(name)) return !/[\\/]/.test(words[0]) && isCheckScript(ctx, words);
+    if (name === 'npx') return isCheckTool(ctx, words.slice(1));
+    if (/^(poetry|uv)$/.test(name) && words[1] === 'run' || name === 'bundle' && words[1] === 'exec') return words.length > 2 && isCheckTool(ctx, words.slice(2));
+    if (/^(python3?|py)$/.test(name) && words[1] === '-m') return /^(ruff|mypy|flake8|black)$/.test(words[2] ?? '') && isCheckTool(ctx, words.slice(2));
+    return isCheckTool(ctx, words);
+}
+
+const TEST_RUNNERS = /^(jest|vitest|mocha|ava|karma|pytest|tox|nox|rspec|phpunit|pest|behave|cucumber|cucumber-js|ctest)$/;
+const TEST_VERBS = /^(go|cargo|dotnet|flutter|dart|mix|deno|bun|ng|make|just|task|rake|artisan|turbo|nx|lerna|swift|sbt|react-scripts|playwright|detox|maestro)$/;
+const TEST_SCRIPT = /(^|[:-])(t|tests?|e2e|spec)($|[:-])/;
+const TEST_SELECTOR = /^(-t|-k|-m|-g|-run|--run|--grep|--filter|--testPathPatterns?|--testNamePattern|--test-name-pattern|--spec|--include|--plain-name|--name|--tags|--example)(=|$)/;
+const MAVEN_SELECTOR = /^-D(test|it\.test|cucumber\.[\w.]+)=/;
+const isTestFile = (word) => !word.startsWith('-') && !word.includes('...') && !word.includes('**') && /::|[^./\\][/\\][^/\\]|^\.[/\\][^/\\]|\.\w+$/.test(word);
+
+function packageScripts(ctx, folder) {
+    try { return JSON.parse(readFileSync(join(realPath(folder, ctx.cwd), 'package.json'), 'utf8')).scripts ?? {}; } catch { return {}; }
+}
+
+function scriptRunsTests(scripts, name, visited = []) {
+    if (visited.includes(name)) return false;
+    return [`pre${name}`, name, `post${name}`].some((key) => typeof scripts[key] === 'string' && (SCRIPT_RUNS_TESTS.test(scripts[key])
+        || [...scripts[key].matchAll(/\b(?:npm|pnpm|yarn|bun)\s+run\s+([\w:-]+)/g)].some((match) => scriptRunsTests(scripts, match[1], [...visited, name]))));
+}
+
+function testRun(ctx, words) {
+    if (!words.length) return null;
+    const name = commandName(words[0]);
+    const args = words.slice(1);
+    const scope = (rest) => (rest.some((word) => TEST_SELECTOR.test(word) || isTestFile(word)) ? 'selected' : 'full');
+    if (/^(npx|bunx|uvx)$/.test(name)) return testRun(ctx, args.slice(args.findIndex((arg) => !arg.startsWith('-'))));
+    if (/^(poetry|uv|pipenv)$/.test(name)) return args[0] === 'run' ? testRun(ctx, args.slice(1)) : null;
+    if (name === 'bundle') return args[0] === 'exec' ? testRun(ctx, args.slice(1)) : null;
+    if (name === 'php') return testRun(ctx, args);
+    if (/^(python3?|py)$/.test(name)) return args[0] === '-m' && /^(pytest|unittest|tox|nox|behave)$/.test(args[1] ?? '') ? scope(args.slice(2)) : null;
+    if (/^(docker|docker-compose|podman)$/.test(name)) {
+        const start = args.findIndex((arg) => /^(run|exec)$/.test(arg));
+        if (start === -1) return null;
+        return args.slice(start + 1).reduce((found, _, index, rest) => found ?? testRun(ctx, rest.slice(index)), null);
+    }
+    if (/^(npm|pnpm|yarn|bun)$/.test(name)) {
+        const { options, operands } = readOptions(args, ['--prefix', '--cwd', '-C', '--dir', '--filter', '-w', '--workspace']);
+        if (/^(exec|dlx|x)$/.test(operands[0] ?? '')) return testRun(ctx, operands.slice(1));
+        const script = /^(run|run-script)$/.test(operands[0] ?? '') ? operands[1] : operands[0];
+        if (!script) return null;
+        if (/^(pnpm|yarn)$/.test(name) && TEST_RUNNERS.test(script)) return testRun(ctx, args.slice(args.indexOf(script)));
+        const direct = script === operands[0];
+        const known = direct && name === 'npm' ? /^(t|tst|test)$/.test(script) : TEST_SCRIPT.test(script);
+        const folder = options.find((option) => /^(--prefix|--cwd|-C|--dir)$/.test(option.name))?.value ?? '.';
+        if (!known && ((direct && name === 'npm') || !scriptRunsTests(packageScripts(ctx, folder), script))) return null;
+        return scope(args.slice(args.indexOf(script) + 1));
+    }
+    if (/^mvnw?$/.test(name)) {
+        if (args.some((arg) => /^-D(skipTests|maven\.test\.skip)(=true)?$/.test(arg))) return null;
+        if (!args.some((arg) => /^(test|integration-test|package|verify|install|deploy|(surefire|failsafe):.*)$/.test(arg))) return null;
+        return args.some((arg) => MAVEN_SELECTOR.test(arg)) ? 'selected' : 'full';
+    }
+    if (/^gradlew?$/.test(name)) {
+        const { operands, options } = readOptions(args, ['-x', '-p', '--tests', '--exclude-task']);
+        const skipped = options.some((option) => /^(-x|--exclude-task)$/.test(option.name) && /(^|:)(test|check)$/.test(option.value ?? ''));
+        if (skipped || !operands.some((task) => /(^|:)(test|check|build|\w*Test|test\w*UnitTest)$/.test(task))) return null;
+        return options.some((option) => option.name === '--tests') ? 'selected' : 'full';
+    }
+    if (name === 'node') return args.includes('--test') ? scope(args) : null;
+    if (name === 'cypress') return /^(run|open)$/.test(args[0] ?? '') ? scope(args.slice(1)) : null;
+    if (TEST_RUNNERS.test(name)) return scope(args);
+    if (TEST_VERBS.test(name)) {
+        const verb = args.findIndex((arg) => /^test(:|$)/.test(arg));
+        if (verb === -1) return null;
+        const rest = args.slice(verb + 1);
+        return name === 'cargo' && rest[0] && !rest[0].startsWith('-') ? 'selected' : scope(rest);
+    }
+    return null;
+}
+
+function askForTests(ctx, words) {
+    const run = ctx.agent === QA ? null : testRun(ctx, words);
+    if (!run) return;
+    const command = words.join(' ');
+    const question = run === 'selected'
+        ? `Aprova a execução dos testes criados? O ${ctx.agent} vai rodar só os testes indicados no comando: ${command}`
+        : `ATENÇÃO, SUÍTE COMPLETA: o ${ctx.agent} quer rodar todos os testes, o que é papel só do qa-agent. Aprova mesmo assim? Comando: ${command}`;
+    if (!ctx.asks.includes(question)) ctx.asks.push(question);
+}
+
 function analyzeSegment(ctx, segment, shell, state) {
     const { redirects } = segment;
     const words = stripPrefix(shell === 'PowerShell' ? stripVariable(segment.words) : segment.words);
@@ -759,7 +918,10 @@ function analyzeSegment(ctx, segment, shell, state) {
 
     if (READ_ONLY_SHELL.has(ctx.agent)) {
         const listed = READERS[shell].has(name) || name === 'git';
-        if (words.length !== original.length || segment.grouped || !listed || segment.words[0]?.includes('/')) deny(`Comando fora da lista permitida ao ${ctx.agent}, que usa o shell só para leitura.`);
+        const plain = words.length === original.length && !segment.grouped;
+        const reads = listed && !segment.words[0]?.includes('/');
+        const checks = ctx.agent === REVIEWER && words.length > 0 && isCompileOrLint(ctx, words);
+        if (!plain || !(reads || checks)) deny(`Comando fora da lista permitida ao ${ctx.agent}${ctx.agent === REVIEWER ? ', que só lê, compila e roda lint, sem testes e sem correção automática' : ', que usa o shell só para leitura'}.`);
         if (redirects.some(({ operator, target }) => operator.startsWith('>') && !DEVICES.test(target))) deny(`O ${ctx.agent} não grava arquivos.`);
         if (name === 'rg' && args.some((arg) => /^(--pre|--hostname-bin|--search-zip|-[a-zA-Z]*z)/.test(arg))) deny('Esta opção do rg executa outro programa e não é permitida.');
     }
@@ -810,6 +972,7 @@ function analyzeSegment(ctx, segment, shell, state) {
     if (name === 'git') { checkGit(ctx, words, state); return; }
     if (name === 'gh') { checkGh(ctx, words); return; }
 
+    askForTests(ctx, words);
     const isPipedDelete = segment.source && /^(remove-item|ri|rm|del|erase|rd|rmdir)$/.test(name) && segment.source.args.some((arg) => /^-(r|recurse)/i.test(arg));
     for (let index = 0; index < words.length; index += 1) {
         const slice = words.slice(index);
