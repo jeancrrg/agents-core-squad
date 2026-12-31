@@ -14,7 +14,7 @@ Só para corrigir defeito. Substitui as etapas 0 a 10. Não há aprovação de r
 8. R6: reviewer-agent compila, roda o lint de novo e revisa os testes; depois, quality-agent executa a suíte completa do zero. FAIL ou achado bloqueante conta ciclo: falha no teste volta à R5, só com os testes que falharam; falha no código volta à R3. docs-agent, se houver documentação afetada, com conferência do reviewer-agent.
 9. Aprovação 3: testes, evidências e lista de pronto. Depois, commit dos testes e, separado, da documentação.
 10. Vault: gravar só se mudou algo registrado, gerou aprendizado ou o perfil é novo.
-11. R7: push da branch hotfix/ e entrega do título e da descrição do PR, que o usuário abre, como na etapa 10. Sem remoto, encerrar com os commits locais. Sem merge.
+11. R7: push da branch hotfix/ e entrega do título e da descrição do PR, os dois em português, que o usuário abre, como na etapa 10. Sem remoto, encerrar com os commits locais. Sem merge.
 
 ## Ficha de correção
 

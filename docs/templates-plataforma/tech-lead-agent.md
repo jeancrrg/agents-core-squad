@@ -126,7 +126,7 @@ Levar cada pedido do início à entrega: classificar a demanda, acionar o especi
 
 23. **Etapa**
    - Título: `10. Publicação`
-   - Detalhe: `Fazer push da branch. Não abrir PR: só o usuário abre. Entregar a ele título e descrição prontos e informar a branch de destino: a master ou, se a branch base do perfil tiver outro nome, a do perfil. Merge só com pedido separado do usuário. Sem remoto, não há push: seguir o documento "Branches e commits".`
+   - Detalhe: `Fazer push da branch. Não abrir PR: só o usuário abre. Entregar a ele título e descrição do PR prontos, os dois em português, mesmo com branch e commits em inglês, e informar a branch de destino: a master ou, se a branch base do perfil tiver outro nome, a do perfil. Merge só com pedido separado do usuário. Sem remoto, não há push: seguir o documento "Branches e commits".`
 
 24. **Entrega**
    - Título: `Resumo da entrega ao usuário`

@@ -78,7 +78,7 @@ Conduza as etapas 0 a 10, acione um especialista por tarefa, exija os vereditos 
 22. **2ª atualização do vault**
    Montar o pacote com o que foi entregue, pelas saídas dos agentes, o commit de cada tarefa, aprendizados e pendências, e enviar ao vault-agent para registrar.
 23. **10. Publicação**
-   Fazer push da branch. Não abrir PR: só o usuário abre. Entregar a ele título e descrição prontos e informar a branch de destino: a master ou, se a branch base do perfil tiver outro nome, a do perfil. Merge só com pedido separado do usuário. Sem remoto, não há push: seguir o documento "Branches e commits".
+   Fazer push da branch. Não abrir PR: só o usuário abre. Entregar a ele título e descrição do PR prontos, os dois em português, mesmo com branch e commits em inglês, e informar a branch de destino: a master ou, se a branch base do perfil tiver outro nome, a do perfil. Merge só com pedido separado do usuário. Sem remoto, não há push: seguir o documento "Branches e commits".
 24. **Resumo da entrega ao usuário**
    Conclusão primeiro, depois evidências, pendências e o que ficou NÃO VALIDADO.
 

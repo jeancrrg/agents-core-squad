@@ -72,7 +72,7 @@ Para desativar em um projeto, remova a linha `agent` de `.claude/settings.local.
 | Aprovação 2: o que foi desenvolvido | sim | sim |
 | Aprovação 3: testes e entrega; autoriza commit e push | sim | sim |
 
-O time faz o push e entrega título e descrição, mas o PR é sempre aberto por você. O merge só acontece com um pedido seu, separado. Deploy é sempre seu.
+O time faz o push e entrega título e descrição em português, mas o PR é sempre aberto por você. O merge só acontece com um pedido seu, separado. Deploy é sempre seu.
 
 ## Agentes
 

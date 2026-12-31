@@ -535,7 +535,7 @@ Vale nos dois fluxos. A aprovação 3 autoriza a sequência inteira:
 1. Commit dos testes e, separado, da documentação.
 2. Gravação no vault, quando houver.
 3. Push da branch da demanda.
-4. Entrega do título e da descrição do PR, com a branch de destino: a `master` ou, se a branch base registrada no perfil tiver outro nome, ela.
+4. Entrega do título e da descrição do PR, os dois em português, mesmo com branch e commits em inglês, com a branch de destino: a `master` ou, se a branch base registrada no perfil tiver outro nome, ela.
 
 O PR é aberto só por você, no GitHub. Nenhum agente abre, e o guard recusa.
 

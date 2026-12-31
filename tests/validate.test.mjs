@@ -176,6 +176,12 @@ describe('repository', () => {
         assert.doesNotMatch(lead, /git diff|confira o diff|conferir o diff|conferido no diff/i);
     });
 
+    test('the lead writes the pull request title and description in Portuguese', () => {
+        const read = (path) => readFileSync(`${ROOT}src/${path}`, 'utf8');
+        assert.match(read('agents/tech-lead-agent.md'), /título e descrição do PR prontos, os dois em português, mesmo com branch e commits em inglês/);
+        assert.match(read('shared/guides/quick-fix.md'), /título e da descrição do PR, os dois em português/);
+    });
+
     test('note templates live only in the vault', () => assert.ok(!existsSync(`${ROOT}src/shared/templates`)));
 
     test('vault agent reads the vault template before creating or updating a note', () => {

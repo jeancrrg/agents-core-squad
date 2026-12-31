@@ -108,7 +108,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 7. Depois de todas as tarefas, aciona a revisão uma única vez, com os arquivos previstos e os comandos de compilação e lint, e conta os ciclos. Não lê nem valida o diff.
 8. Pede a aprovação 2, informando que nenhum teste foi criado nem executado, e faz os commits da implementação.
 9. Conduz a criação dos testes pelo mesmo engenheiro, a revisão deles pelo `reviewer-agent`, com nova compilação e lint, a suíte completa pelo `quality-agent` e a documentação. Em FAIL, devolve ao engenheiro só a lista de testes que falharam; pede a aprovação 3 com a lista de pronto preenchida.
-10. Faz os commits dos testes, monta o pacote com o que foi entregue, pelas saídas dos agentes, aciona a 2ª gravação no vault, faz o push e entrega título e descrição para você abrir o PR, conforme a [Publicação](plano-time-de-agentes.md#publicação). Sem remoto, não há push. Com isso, a demanda encerra.
+10. Faz os commits dos testes, monta o pacote com o que foi entregue, pelas saídas dos agentes, aciona a 2ª gravação no vault, faz o push e entrega título e descrição, em português, para você abrir o PR, conforme a [Publicação](plano-time-de-agentes.md#publicação). Sem remoto, não há push. Com isso, a demanda encerra.
 11. Se você pedir correção depois da publicação, reabre a demanda na etapa 5 (R3 na correção rápida), com novas aprovações 2 e 3. Se o PR for recusado, inclui a correção nas próximas gravações do vault.
 
 **Passos na correção rápida**
@@ -117,7 +117,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 3. Confere o ambiente de teste, como no fluxo completo, delega a correção ao agente da área e aciona a revisão.
 4. Pede a aprovação 2 e faz o commit da correção.
 5. Aciona o teste que cobre a correção, a revisão dele pelo `reviewer-agent`, com nova compilação e lint, e a suíte completa pelo `quality-agent`; pede a aprovação 3 com a lista de pronto preenchida.
-6. Faz o commit dos testes, aciona a gravação no vault se necessária, faz o push e entrega título e descrição para você abrir o PR, se houver remoto.
+6. Faz o commit dos testes, aciona a gravação no vault se necessária, faz o push e entrega título e descrição, em português, para você abrir o PR, se houver remoto.
 7. Se o caso exigir o fluxo completo, para, explica e pede seu acordo.
 
 **Saída:** mensagens a você, com conclusão primeiro, evidências, pendências e a pergunta de aprovação.
