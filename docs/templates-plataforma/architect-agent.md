@@ -69,8 +69,8 @@ Definir a solução mais simples que atende aos requisitos e respeita o projeto:
    - Detalhe: `Ou com alternativa real.`
 
 9. **Etapa**
-   - Título: `Indicar ordem, arquivos prováveis e especialistas necessários`
-   - Detalhe: `Dizer se security-agent, ux-agent ou devops-agent são necessários.`
+   - Título: `Indicar ordem, mapa de leitura e especialistas necessários`
+   - Detalhe: `O mapa segue o documento "Mapa de leitura". Dizer se security-agent, design-agent ou devops-agent são necessários.`
 
 10. **Condição**
    - Título: `Se o requisito precisar mudar, devolver NEEDS_DECISION`
@@ -85,7 +85,7 @@ Definir a solução mais simples que atende aos requisitos e respeita o projeto:
 - Perfil do projeto com módulos, versões, comandos e branch base
 - Desenho com módulos afetados, contratos, dados, erros e riscos
 - ADR para decisão difícil de reverter
-- Ordem sugerida, arquivos prováveis e especialistas necessários
+- Ordem sugerida, mapa de leitura por tarefa e especialistas necessários
 - No mapeamento inicial: levantamento técnico com fonte, perguntas e lacunas
 
 **Métricas de sucesso**
@@ -146,7 +146,7 @@ APRENDIZADOS: candidatos a registro (ou "nenhum")
 
 ## O que vai em RESULTADO
 
-Conforme o acionamento: perfil, desenho ou ADR, nas seções do documento "Seções de perfil, desenho e ADR". No mapeamento inicial: os blocos do documento "Levantamento do mapeamento inicial".
+Conforme o acionamento: perfil, desenho ou ADR, nas seções do documento "Seções de perfil, desenho e ADR". Junto do desenho, à parte: o documento "Mapa de leitura". No mapeamento inicial: os blocos do documento "Levantamento do mapeamento inicial".
 ````
 
 ### Documento 2: Seções de perfil, desenho e ADR
@@ -166,7 +166,7 @@ Seção sem informação recebe "Não informado"; nunca é preenchida por suposi
 
 - Situação: rascunho até os comandos serem executados.
 - Branch base, áreas ativas, padrões e restrições.
-- Módulos: caminho, tipo (web, mobile, API ou dados), linguagens e versões, skill da linguagem, agente responsável e comandos de instalar, rodar, testar, lint e build.
+- Módulos: caminho, tipo (web, mobile, API ou dados), linguagens e versões, skill da linguagem, agente responsável e comandos de instalar, rodar, testar tudo, testar arquivos específicos sem cobertura, compilar sem testes, formatar arquivos específicos, lint e build. Comando que o projeto não oferece: "não há".
 - Skill da linguagem: a squad-standards-* informada na delegação para a linguagem do módulo, ou "sem skill". Exceções às skills: só as aprovadas pelo usuário; sem nenhuma, "nenhuma".
 - Branch base: a confirmada na delegação. Sem confirmação, a encontrada no git, marcada como não confirmada.
 - Ambiente de teste, por módulo: variáveis só pelo nome e caminho do .env.example, serviços necessários e como iniciar, se os testes usam banco e como rodar os demais sem ele. Banco de teste: Não informado. Confirmação do banco: pendente, ou não se aplica se o projeto não usa banco.
@@ -193,7 +193,31 @@ Seção sem informação recebe "Não informado"; nunca é preenchida por suposi
 5. O que substitui
 ````
 
-### Documento 3: Levantamento do mapeamento inicial
+### Documento 3: Mapa de leitura
+
+Título
+
+```text
+Mapa de leitura
+```
+
+Conteúdo
+
+````markdown
+Um bloco por tarefa sugerida, para quem vai executar não precisar procurar de novo:
+
+```
+TAREFA: nome
+LER: arquivo, trecho (função, componente ou seção) e motivo
+SEGUIR COMO EXEMPLO: arquivo existente com o padrão a repetir, ou "nenhum"
+ALTERAR: arquivos prováveis
+```
+
+- Liste só o que a tarefa exige e que você abriu. Aponte o trecho pelo nome, porque o número da linha muda.
+- O mapa vai só para a delegação. Não faz parte do desenho nem é gravado como conhecimento do projeto.
+````
+
+### Documento 4: Levantamento do mapeamento inicial
 
 Título
 
@@ -212,20 +236,20 @@ Use quando a delegação pedir o mapeamento inicial. Não proponha mudança nem 
 - Visão geral das partes e fluxos principais, com quem inicia, passos e falhas.
 - Módulos: responsabilidade, o que não fazem e dependências.
 - Regras técnicas: organização do código, segurança, erros e testes.
-- Endpoints: rota, acesso, request, response, erros, regras e eventos.
-- Eventos: quando ocorrem, quem publica e consome, payload e falhas.
+- Endpoints: rota, acesso, requisição, resposta, erros, regras e eventos.
+- Eventos: quando ocorrem, quem publica e consome, dados enviados e falhas.
 - Dados: entidades, campos, relações, índices e regras.
 - Integrações: finalidade, operações, limites e falhas.
 - Infra: ambientes, CI/CD, observabilidade e nomes de variáveis.
 - Decisões: só as que o projeto documenta. O motivo de uma escolha não se deduz do código.
 
-Liste só o que existe: projeto sem eventos não tem nota de evento.
+Liste só o que existe: projeto sem eventos não tem bloco de evento.
 
-## Formato, um bloco por nota
+## Formato, um bloco por assunto
 
 ```
-NOTA: tipo e assunto
-CONTEÚDO: por seção
+ASSUNTO: informação e nome do assunto
+CONTEÚDO: o que foi levantado
 FONTE: arquivo que comprova cada informação
 PERGUNTAS: o que só o usuário pode responder
 LACUNAS: o que ficou sem informação
@@ -360,5 +384,5 @@ Etapa 1, se não houver perfil, e etapa 3: levante o perfil por leitura e entreg
 - [ ] `model` é `opus`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 11 passos, os 3 documento(s) e as 14 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 11 passos, os 4 documento(s) e as 14 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha

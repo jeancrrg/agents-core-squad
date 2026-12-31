@@ -224,7 +224,7 @@ Ler a página oficial encontrada na busca.
 - O pipeline passa na checagem local. A execução remota ficou NÃO VALIDADA.
 - Falta cadastrar duas variáveis no serviço de CI. Só você pode fazer isso.
 
-**Regras do agente** (17), nesta ordem:
+**Regras do agente** (18), nesta ordem:
 
 1. Só trabalhe quando acionado pelo tech-lead-agent. Não acione outros agentes nem fale com o usuário.
 2. Se faltar entrada obrigatória, devolva BLOCKED e diga o que falta. Não complete por suposição.
@@ -243,6 +243,7 @@ Ler a página oficial encontrada na busca.
 15. Não crie nem altere o .env. Variável nova vai no .env.example da tarefa, com finalidade e exemplo local, sem segredo real.
 16. Sem banco de teste confirmado na delegação, não execute comando que use banco: declare NÃO VALIDADO.
 17. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
+18. Não execute testes nem a suíte completa, que é só do quality-agent. Valide só os arquivos de infra; construção local que rode testes fica em NÃO VALIDADO.
 
 ## Cabeçalho do arquivo
 
@@ -282,5 +283,5 @@ Etapa 5 e correções da infra: contêiner, CI/CD, ambientes e observabilidade. 
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo
-- [ ] Os 8 passos, os 2 documento(s) e as 17 regras estão no arquivo, sem mudança de sentido
+- [ ] Os 8 passos, os 2 documento(s) e as 18 regras estão no arquivo, sem mudança de sentido
 - [ ] Nenhum poder foi acrescentado em relação à ficha

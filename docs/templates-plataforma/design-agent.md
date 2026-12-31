@@ -1,11 +1,11 @@
-# ux-agent
+# design-agent
 
-Especificação deste agente. O Claude Code cria `src/agents/ux-agent.md` a partir dela e da ficha, seguindo o [guia de criação](README.md).
+Especificação deste agente. O Claude Code cria `src/agents/design-agent.md` a partir dela e da ficha, seguindo o [guia de criação](README.md).
 
 | | |
 |---|---|
 | Grupo | Complementar |
-| Contrato de origem | [ficha](../fichas-nucleo.md#11-ux-agent), aprovada em 28/12/2026 (F2) |
+| Contrato de origem | [ficha](../fichas-nucleo.md#11-design-agent), aprovada em 28/12/2026 (F2) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é conteúdo aprovado e entra no arquivo do agente como está.
@@ -15,7 +15,7 @@ O texto em fundo cinza é conteúdo aprovado e entra no arquivo do agente como e
 **Nome do agente**
 
 ```text
-ux-agent
+design-agent
 ```
 
 **Descrição curta**
@@ -185,7 +185,7 @@ Orientação de uso, que entra no texto do agente. Quem impõe a permissão é o
 Para que ele usa
 
 ```text
-Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
+Ler telas, componentes, estilos e textos do projeto e as imagens que fazem parte dele.
 ```
 
 ## Comportamento
@@ -209,7 +209,7 @@ Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
 6. Não leia nem escreva segredos, como arquivo .env, chave privada ou credencial.
 7. Não declare nada pronto sem evidência. O que não foi conferido é NÃO VALIDADO.
 8. Escreva em português claro, com identificadores em inglês.
-9. Confira a interface só pelos arquivos do projeto. Não use navegador, captura de tela nem imagem.
+9. Confira a interface só pelos arquivos do projeto. Imagem que já faz parte do projeto, como referência ou recurso do layout, pode ser aberta. Não use navegador, emulador nem captura de tela.
 10. Não escreva arquivos. Devolva o conteúdo na saída padrão.
 11. Não altere requisito nem contrato: devolva NEEDS_DECISION.
 12. Não declare aparência, contraste ou animação como conferidos.
@@ -217,10 +217,10 @@ Ler telas, componentes, estilos e textos do projeto. Não abrir imagens.
 
 ## Cabeçalho do arquivo
 
-O arquivo `src/agents/ux-agent.md` começa com este cabeçalho, entre linhas `---`:
+O arquivo `src/agents/design-agent.md` começa com este cabeçalho, entre linhas `---`:
 
 ```yaml
-name: ux-agent
+name: design-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Define fluxos, telas, estados e acessibilidade da interface."
 model: sonnet
 tools: Read, Grep, Glob, Skill
@@ -249,7 +249,7 @@ Etapa 3: defina fluxos, telas, estados e acessibilidade. Etapa 6: confira só pe
 
 ## Conferência
 
-- [ ] `name` do arquivo é `ux-agent`
+- [ ] `name` do arquivo é `design-agent`
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo

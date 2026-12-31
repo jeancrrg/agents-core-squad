@@ -25,11 +25,11 @@ São 10: a `squad-init`, que liga o time em um projeto, e 9 de padrões.
 | Skill | Tipo | O que define | Prioridade |
 |---|---|---|---|
 | [`squad-init`](#skill-squad-init) | Ativação | liga o `tech-lead-agent` em um projeto | 1 |
-| `squad-standards-java` | Linguagem | padrões de projeto, camadas, nomes, tratamento de erro e testes em Java | 1 |
+| `squad-standards-java` | Linguagem | padrões de projeto, camadas, nomes, tratamento de erro e testes em Java, com os de aceitação em Cucumber | 1 |
 | `squad-standards-api` | Tema | rotas, formato de erro, paginação e versionamento | 1 |
 | `squad-standards-database` | Tema | nomes de tabelas e colunas, chaves, auditoria e migrations | 1 |
 | `squad-standards-security` | Tema | login, permissões, senhas e dados pessoais | 1 |
-| `squad-standards-testing` | Tema | nomes, estrutura, dados fictícios e o que cobrir | 2 |
+| `squad-standards-testing` | Tema | nomes, estrutura, dados fictícios e o que cobrir nos dois tipos de teste do time: unitário e de aceitação | 2 |
 | `squad-standards-ui` | Tema | componentes, textos, mensagens de erro e acessibilidade | 2 |
 | `squad-standards-observability` | Tema | formato de log, o que nunca registrar, métricas e alertas | 2 |
 | `squad-standards-infra` | Tema | contêiner, etapas do CI/CD e nomes de variáveis | 3 |
@@ -37,7 +37,7 @@ São 10: a `squad-init`, que liga o time em um projeto, e 9 de padrões.
 
 A prioridade é a ordem sugerida para definir o conteúdo com você. As de prioridade 1 vêm antes porque são as decisões mais caras de mudar depois. Todas são criadas antes da validação do time.
 
-Outra linguagem ganha a própria skill quando você pedir, com o mesmo formato.
+Outra linguagem ganha a própria skill quando você pedir, com o mesmo formato. A de Kotlin também define Cucumber para os testes de aceitação.
 
 ## Skills de padrões
 
@@ -64,19 +64,19 @@ Desvio sem exceção aprovada é achado `IMPORTANTE` da revisão e aparece na ap
 
 | Skill | Agentes |
 |---|---|
-| `squad-standards-<linguagem>` | `architect-agent`, devs, `qa-agent` |
+| `squad-standards-<linguagem>` | `architect-agent`, devs, `quality-agent` |
 | `squad-standards-api` | `architect-agent`, `backend-agent` |
 | `squad-standards-database` | `architect-agent`, `data-agent`, `backend-agent` |
 | `squad-standards-security` | `security-agent`, `architect-agent`, `backend-agent` |
-| `squad-standards-testing` | devs, `qa-agent` |
-| `squad-standards-ui` | `ux-agent`, `frontend-agent`, `mobile-agent` |
+| `squad-standards-testing` | devs, `quality-agent` |
+| `squad-standards-ui` | `design-agent`, `frontend-agent`, `mobile-agent` |
 | `squad-standards-observability` | `backend-agent`, `devops-agent` |
 | `squad-standards-infra` | `devops-agent` |
 | `squad-standards-docs` | `docs-agent` |
 
 - "Devs" são `backend-agent`, `frontend-agent`, `mobile-agent` e `data-agent`.
 - O `reviewer-agent` recebe as mesmas skills usadas no trabalho que vai revisar.
-- `product-agent` e `vault-keeper-agent` não usam skills.
+- `product-agent` e `vault-agent` não usam skills.
 - O guard permite aos especialistas abrir só `squad-standards-*`. A indicação da skill certa é responsabilidade do `tech-lead-agent`, sem trava técnica.
 
 ### Formato do conteúdo
@@ -96,7 +96,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 |---|---|
 | Fluxo, aprovações, branches e commits | `tech-lead-agent` |
 | Regra de um projeto só | perfil, no vault |
-| Problema já resolvido e aprendizado | `02-shared/`, no vault |
+| Problema já resolvido e aprendizado | `02-COMPARTILHADO/`, no vault |
 
 **Limite:** a skill orienta e a revisão confere, mas não há trava técnica para estilo de código. O que uma ferramenta consegue verificar deve ir também para o lint do projeto.
 
@@ -110,7 +110,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 3. Procura agentes próprios em `.claude/agents/`. Se houver, avisa quais têm o mesmo nome e prevalecem, e pergunta se continua.
 4. Mostra a linha `"agent": "tech-lead-agent"` que entrará no `.claude/settings.local.json` e grava só com sua confirmação, preservando o resto do arquivo.
 5. Confere se esse arquivo está fora do git. Se não estiver, propõe a linha no `.gitignore`.
-6. Verifica se o projeto tem remoto e se o `gh` está instalado e autenticado, e avisa o que faltar. Sem remoto, as entregas ficam em commits locais. Não cria remoto.
+6. Verifica se o projeto tem remoto e avisa se faltar. Sem remoto, as entregas ficam em commits locais. Com remoto, avisa que o time faz o push e que o PR é aberto por você. Não cria remoto.
 7. Pede que você abra uma nova sessão, porque a troca de agente só vale nela.
 
 **O que não faz:** não analisa código, não define stack, não cria branch de demanda, não acessa nem cita o vault. O levantamento do perfil é da etapa 1, na primeira demanda.
@@ -149,7 +149,7 @@ Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](p
 
 | Skill | Conteúdo aprovado por você | Arquivo criado | `validate.mjs` passa |
 |---|---|---|---|
-| `squad-init` | ☑ P6, 28/12/2026 | ☐ | ☐ |
+| `squad-init` | ☑ P6, 28/12/2026 | ☑ 28/12/2026 | ☑ 28/12/2026 |
 | `squad-standards-java` | ☐ | ☐ | ☐ |
 | `squad-standards-api` | ☐ | ☐ | ☐ |
 | `squad-standards-database` | ☐ | ☐ | ☐ |
