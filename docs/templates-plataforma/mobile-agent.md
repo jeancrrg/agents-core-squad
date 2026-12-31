@@ -61,8 +61,8 @@ Implementar o aplicativo móvel conforme o desenho e as telas aprovadas, cuidand
    - Detalhe: `Só depois da aprovação 2: unitários e de aceitação, pelo documento "Testes da área".`
 
 7. **Condição**
-   - Título: `Executar só os testes criados ou os apontados pelo qa-agent`
-   - Detalhe: `Os criados, depois de terminar todos; os que falharam, depois de um FAIL. Nunca a suíte completa, que é só do qa-agent.`
+   - Título: `Executar só os testes criados ou os apontados pelo quality-agent`
+   - Detalhe: `Os criados, depois de terminar todos; os que falharam, depois de um FAIL. Nunca a suíte completa, que é só do quality-agent.`
 
 8. **Etapa**
    - Título: `Reler o próprio diff`
@@ -180,7 +180,7 @@ Testes da área
 Conteúdo
 
 ````markdown
-Use na etapa de testes, depois da aprovação 2, e nas falhas apontadas pelo qa-agent.
+Use na etapa de testes, depois da aprovação 2, e nas falhas apontadas pelo quality-agent.
 
 - Crie só dois tipos de teste: unitário e de aceitação. Integração, ponta a ponta e regressão ficam de fora por enquanto.
 - Escreva primeiro os testes de todas as suas tarefas. Execute só depois de terminar todos.
@@ -195,19 +195,19 @@ Use na etapa de testes, depois da aprovação 2, e nas falhas apontadas pelo qa-
 | Implementação, antes de terminar todas as suas tarefas | nenhum teste, compilação ou lint |
 | Fim de todas as suas tarefas | formatação só dos arquivos que você alterou; depois, uma única compilação, sem testes e sem lint |
 | Todos os testes criados | formatação só dos arquivos de teste; depois, só os testes que você criou |
-| Depois de um FAIL do qa-agent | formatação só dos arquivos corrigidos; depois, só os testes que ele apontou como falha |
+| Depois de um FAIL do quality-agent | formatação só dos arquivos corrigidos; depois, só os testes que ele apontou como falha |
 
 - Formate com o comando do perfil, passando cada arquivo pelo nome. Nunca formate o projeto inteiro nem arquivo que não é seu. Sem comando no perfil, não formate e informe.
 - A compilação serve para achar erro no seu código. Corrija o que ela apontar, sem compilar de novo: o reviewer-agent confere. Erro em teste antigo ou em arquivo que não é seu: não altere, informe na saída.
-- A suíte completa tem um único dono: o qa-agent. Não a execute, nem por comando de build que rode testes. Só um pedido do usuário, informado na delegação, muda isso.
+- A suíte completa tem um único dono: o quality-agent. Não a execute, nem por comando de build que rode testes. Só um pedido do usuário, informado na delegação, muda isso.
 - Cada execução pede a aprovação do usuário. Junte os testes em um só comando, com os arquivos ou nomes visíveis nele. Se ele recusar, não tente de outra forma: declare NÃO VALIDADO.
 - Selecione os testes por arquivo, nome ou marca. Se o projeto não permitir selecionar, não execute: declare NÃO VALIDADO.
-- Use o comando de teste parcial do perfil, que roda sem cobertura. A cobertura é conferida na suíte completa, pelo qa-agent. Teste que passou e parou só pelo limite de cobertura não é falha: informe.
+- Use o comando de teste parcial do perfil, que roda sem cobertura. A cobertura é conferida na suíte completa, pelo quality-agent. Teste que passou e parou só pelo limite de cobertura não é falha: informe.
 
 ## Teste antigo
 
 - Se um teste antigo impedir a compilação dos novos, ajuste só o necessário para compilar e informe.
-- Teste antigo apontado pelo qa-agent só muda se um critério aprovado mudou o comportamento testado. Informe teste, motivo e critério.
+- Teste antigo apontado pelo quality-agent só muda se um critério aprovado mudou o comportamento testado. Informe teste, motivo e critério.
 - Se a falha mostrar defeito no código, não ajuste o teste: devolva a causa. A correção volta à implementação, à revisão e à aprovação 2.
 - Se a falha não tiver relação com a demanda, não altere nada e informe.
 ````
@@ -298,7 +298,7 @@ Ler a página oficial encontrada na busca.
 19. Sem banco de teste confirmado na delegação, não execute teste nem comando que use banco: declare NÃO VALIDADO. Se não der para separar, não execute nenhum.
 20. Teste existente só muda na etapa de testes, para compilar ou se um critério aprovado mudou o comportamento testado; informe teste, motivo e critério. Sem critério que explique a quebra, o defeito é do código, não do teste.
 21. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
-22. Nunca execute a suíte completa: ela é só do qa-agent. Execute só os testes que você criou ou os que o qa-agent apontou como falha. A única exceção é um pedido do usuário informado na delegação.
+22. Nunca execute a suíte completa: ela é só do quality-agent. Execute só os testes que você criou ou os que o quality-agent apontou como falha. A única exceção é um pedido do usuário informado na delegação.
 
 ## Cabeçalho do arquivo
 

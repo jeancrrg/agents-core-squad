@@ -11,7 +11,7 @@ const agent = (name = 'backend-agent', change = (text) => text) => {
     const spec = TEAM[name];
     const fields = ['model', 'tools', 'effort', 'maxTurns'].filter((key) => spec[key]).map((key) => `${key}: ${spec[key]}`).join('\n');
     const prefix = name === 'tech-lead-agent' ? 'Orquestra' : 'Use somente quando acionado pelo tech-lead-agent. Faz';
-    const body = { 'vault-keeper-agent': 'Vault em {{VAULT_PATH}}.', 'tech-lead-agent': 'Guias em {{GUIDES_PATH}}.' }[name] ?? 'Corpo.';
+    const body = { 'vault-agent': 'Vault em {{VAULT_PATH}}.', 'tech-lead-agent': 'Guias em {{GUIDES_PATH}}.' }[name] ?? 'Corpo.';
     return change(`---\nname: ${name}\ndescription: "${prefix} algo."\n${fields}\n${HOOKS_BLOCK}\n---\n\n${body}\n`);
 };
 
@@ -42,7 +42,7 @@ describe('validateAgent', () => {
     for (const [name, change] of Object.entries(broken)) test(`refuses ${name}`, () => assert.notDeepEqual(errors('backend-agent', change), []));
     test('refuses the lead with a model', () => assert.notDeepEqual(errors('tech-lead-agent', (t) => t.replace('tools:', 'model: opus\ntools:')), []));
     test('refuses the lead without the guides marker', () => assert.notDeepEqual(errors('tech-lead-agent', (t) => t.replace('{{GUIDES_PATH}}', 'x')), []));
-    test('refuses the vault keeper without the marker', () => assert.notDeepEqual(errors('vault-keeper-agent', (t) => t.replace('{{VAULT_PATH}}', 'x')), []));
+    test('refuses the vault agent without the marker', () => assert.notDeepEqual(errors('vault-agent', (t) => t.replace('{{VAULT_PATH}}', 'x')), []));
     test('refuses a name outside the team', () => assert.notDeepEqual(validateAgent('billing.md', agent()), []));
 });
 
@@ -97,31 +97,31 @@ describe('repository', () => {
         }
     });
 
-    test('vault keeper lists every folder of the vault', () => {
-        const source = readFileSync(`${ROOT}src/agents/vault-keeper-agent.md`, 'utf8');
+    test('vault agent lists every folder of the vault', () => {
+        const source = readFileSync(`${ROOT}src/agents/vault-agent.md`, 'utf8');
         const folders = ['00-INÍCIO', '01-PROJETOS', '02-COMPARTILHADO', '99-TEMPLATES', 'Aprendizados', 'Arquitetura', 'Dados', 'Decisões', 'Endpoints', 'Entregas',
             'Eventos', 'Infraestrutura', 'Integrações', 'Produto', 'Regras de Negócio', 'Regras Técnicas'];
         for (const folder of folders) assert.ok(source.includes(`── ${folder}/`), folder);
     });
 
-    test('only the vault keeper knows the vault folders', () => {
+    test('only the vault agent knows the vault folders', () => {
         const folders = /\b(?:00-INÍCIO|01-PROJETOS|02-COMPARTILHADO|99-TEMPLATES)|(?:Aprendizados|Arquitetura|Dados|Decisões|Endpoints|Entregas|Eventos|Infraestrutura|Integrações|Produto|Regras de Negócio|Regras Técnicas)\//;
         for (const folder of ['src/agents', 'docs/templates-plataforma']) {
-            for (const name of Object.keys(TEAM).filter((item) => item !== 'vault-keeper-agent')) {
+            for (const name of Object.keys(TEAM).filter((item) => item !== 'vault-agent')) {
                 assert.doesNotMatch(readFileSync(`${ROOT}${folder}/${name}.md`, 'utf8'), folders, `${folder}/${name}`);
             }
         }
     });
 
-    test('only the vault keeper knows the vault notes', () => {
+    test('only the vault agent knows the vault notes', () => {
         for (const folder of ['src/agents', 'docs/templates-plataforma']) {
-            for (const name of Object.keys(TEAM).filter((item) => item !== 'vault-keeper-agent')) {
+            for (const name of Object.keys(TEAM).filter((item) => item !== 'vault-agent')) {
                 assert.doesNotMatch(readFileSync(`${ROOT}${folder}/${name}.md`, 'utf8'), /\bnotas?\b/i, `${folder}/${name}`);
             }
         }
     });
 
-    test('vault keeper has a destination for every information the lead gathers', () => {
+    test('vault agent has a destination for every information the lead gathers', () => {
         const column = (name, header) => {
             const lines = readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8').replace(/\r\n/g, '\n').split('\n');
             const start = lines.findIndex((line) => line.startsWith(header));
@@ -131,22 +131,22 @@ describe('repository', () => {
         };
         const gathered = column('tech-lead-agent', '| Informação | O que reunir |');
         assert.ok(gathered.length > 10);
-        assert.deepEqual(column('vault-keeper-agent', '| Informação recebida |'), gathered);
+        assert.deepEqual(column('vault-agent', '| Informação recebida |'), gathered);
     });
 
-    test('only the QA agent owns the full test suite', () => {
+    test('only the quality agent owns the full test suite', () => {
         const read = (name) => readFileSync(`${ROOT}src/agents/${name}.md`, 'utf8');
-        assert.match(read('qa-agent'), /A suíte completa tem um único dono: você/);
+        assert.match(read('quality-agent'), /A suíte completa tem um único dono: você/);
         for (const name of ['backend-agent', 'frontend-agent', 'mobile-agent', 'data-agent']) {
-            assert.match(read(name), /Nunca execute a suíte completa: ela é só do qa-agent/, name);
+            assert.match(read(name), /Nunca execute a suíte completa: ela é só do quality-agent/, name);
             assert.match(read(name), /## Testes da área/, name);
         }
         for (const name of ['tech-lead-agent', 'devops-agent', 'docs-agent']) assert.match(read(name), /sem executar testes|Não execute testes/, name);
         for (const name of Object.keys(TEAM)) assert.doesNotMatch(read(name), /linha de base|prova do teste de regressão/i, name);
     });
 
-    test('the QA agent has no writing tools', () => {
-        const tools = TEAM['qa-agent'].tools.split(', ');
+    test('the quality agent has no writing tools', () => {
+        const tools = TEAM['quality-agent'].tools.split(', ');
         for (const tool of ['Write', 'Edit', 'NotebookEdit']) assert.ok(!tools.includes(tool), tool);
     });
 
@@ -178,14 +178,14 @@ describe('repository', () => {
 
     test('note templates live only in the vault', () => assert.ok(!existsSync(`${ROOT}src/shared/templates`)));
 
-    test('vault keeper reads the vault template before creating or updating a note', () => {
-        const source = readFileSync(`${ROOT}src/agents/vault-keeper-agent.md`, 'utf8');
+    test('vault agent reads the vault template before creating or updating a note', () => {
+        const source = readFileSync(`${ROOT}src/agents/vault-agent.md`, 'utf8');
         assert.match(source, /Ler em 99-TEMPLATES\/ o modelo de cada nota que será criada ou atualizada/);
         assert.match(source, /99-TEMPLATES\/ +os 14 modelos de nota, como Template de Requisitos\.md/);
     });
 
-    test('vault keeper blocks the package when a template is missing in the vault', () => {
-        const source = readFileSync(`${ROOT}src/agents/vault-keeper-agent.md`, 'utf8');
+    test('vault agent blocks the package when a template is missing in the vault', () => {
+        const source = readFileSync(`${ROOT}src/agents/vault-agent.md`, 'utf8');
         assert.match(source, /Se o modelo não estiver lá: devolver BLOCKED, sem gravar nada do pacote/);
     });
 

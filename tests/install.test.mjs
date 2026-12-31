@@ -42,7 +42,7 @@ test('installs the 14 agents with real paths, the guard and the vault access', a
     assert.equal(readdirSync(join(target, 'agents', 'squad')).length, 14);
     assert.deepEqual(validateInstalled(target), []);
     assert.match(read('skills', 'squad-init', 'SKILL.md'), /^---\r?\nname: squad-init\r?\n/);
-    assert.ok(read('agents', 'squad', 'vault-keeper-agent.md').includes(vault));
+    assert.ok(read('agents', 'squad', 'vault-agent.md').includes(vault));
     assert.ok(!read('agents', 'squad', 'tech-lead-agent.md').includes(vault));
     const guides = [...read('agents', 'squad', 'tech-lead-agent.md').matchAll(/`([^`]*\/squad\/guides\/[a-z-]+\.md)`/g)].map((match) => match[1]);
     assert.equal(guides.length, 3);
@@ -81,11 +81,11 @@ test('installs no note template and removes the ones from an older version', asy
 
 test('keeps a file edited by the user, on reinstall and on uninstall', async () => {
     await install(options);
-    const file = join(target, 'agents', 'squad', 'qa-agent.md');
+    const file = join(target, 'agents', 'squad', 'quality-agent.md');
     writeFileSync(file, 'edited');
     const result = await install(options);
     assert.equal(readFileSync(file, 'utf8'), 'edited');
-    assert.deepEqual(result.kept, ['agents/squad/qa-agent.md']);
+    assert.deepEqual(result.kept, ['agents/squad/quality-agent.md']);
     await install(options);
     await uninstall(options);
     assert.equal(readFileSync(file, 'utf8'), 'edited');
@@ -93,12 +93,12 @@ test('keeps a file edited by the user, on reinstall and on uninstall', async () 
 
 test('does not overwrite nor remove a file it did not install', async () => {
     mkdirSync(join(target, 'agents', 'squad'), { recursive: true });
-    writeFileSync(join(target, 'agents', 'squad', 'qa-agent.md'), 'mine');
+    writeFileSync(join(target, 'agents', 'squad', 'quality-agent.md'), 'mine');
     writeFileSync(join(target, 'agents', 'other.md'), 'other');
     await install(options);
-    assert.equal(read('agents', 'squad', 'qa-agent.md'), 'mine');
+    assert.equal(read('agents', 'squad', 'quality-agent.md'), 'mine');
     await uninstall(options);
-    assert.equal(read('agents', 'squad', 'qa-agent.md'), 'mine');
+    assert.equal(read('agents', 'squad', 'quality-agent.md'), 'mine');
     assert.equal(read('agents', 'other.md'), 'other');
 });
 

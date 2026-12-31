@@ -86,7 +86,7 @@ Etapa 5 e correções da infra: contêiner, CI/CD, ambientes e observabilidade. 
 15. Não crie nem altere o .env. Variável nova vai no .env.example da tarefa, com finalidade e exemplo local, sem segredo real.
 16. Sem banco de teste confirmado na delegação, não execute comando que use banco: declare NÃO VALIDADO.
 17. Não envie código, nome do projeto ou dado do usuário em buscas na internet.
-18. Não execute testes nem a suíte completa, que é só do qa-agent. Valide só os arquivos de infra; construção local que rode testes fica em NÃO VALIDADO.
+18. Não execute testes nem a suíte completa, que é só do quality-agent. Valide só os arquivos de infra; construção local que rode testes fica em NÃO VALIDADO.
 
 ## Ferramentas e memória
 

@@ -15,12 +15,12 @@ Cada ficha é o contrato do agente. O Claude Code cria o agente a partir dela e 
 | [`architect-agent`](#3-architect-agent) | Define como construir | [abrir](templates-plataforma/architect-agent.md) | ☐ |
 | [`backend-agent`](#4-backend-agent) | Implementa servidor, APIs e regras de negócio | [abrir](templates-plataforma/backend-agent.md) | ☐ |
 | [`reviewer-agent`](#5-reviewer-agent) | Procura defeitos no diff | [abrir](templates-plataforma/reviewer-agent.md) | ☐ |
-| [`qa-agent`](#6-qa-agent) | Prova que os critérios de aceite passam | [abrir](templates-plataforma/qa-agent.md) | ☐ |
-| [`vault-keeper-agent`](#7-vault-keeper-agent) | Consulta e grava o conhecimento no vault | [abrir](templates-plataforma/vault-keeper-agent.md) | ☐ |
+| [`quality-agent`](#6-quality-agent) | Prova que os critérios de aceite passam | [abrir](templates-plataforma/quality-agent.md) | ☐ |
+| [`vault-agent`](#7-vault-agent) | Consulta e grava o conhecimento no vault | [abrir](templates-plataforma/vault-agent.md) | ☐ |
 | [`frontend-agent`](#8-frontend-agent) | Implementa a interface web | [abrir](templates-plataforma/frontend-agent.md) | ☐ |
 | [`mobile-agent`](#9-mobile-agent) | Implementa o aplicativo móvel | [abrir](templates-plataforma/mobile-agent.md) | ☐ |
 | [`data-agent`](#10-data-agent) | Cuida de modelagem, migrations, índices e cargas | [abrir](templates-plataforma/data-agent.md) | ☐ |
-| [`ux-agent`](#11-ux-agent) | Define telas e confere a interface pelos arquivos | [abrir](templates-plataforma/ux-agent.md) | ☐ |
+| [`design-agent`](#11-design-agent) | Define telas e confere a interface pelos arquivos | [abrir](templates-plataforma/design-agent.md) | ☐ |
 | [`security-agent`](#12-security-agent) | Procura riscos de segurança no desenho e no código | [abrir](templates-plataforma/security-agent.md) | ☐ |
 | [`devops-agent`](#13-devops-agent) | Prepara contêiner, CI/CD, ambientes e observabilidade | [abrir](templates-plataforma/devops-agent.md) | ☐ |
 | [`docs-agent`](#14-docs-agent) | Mantém a documentação fiel ao que foi entregue | [abrir](templates-plataforma/docs-agent.md) | ☐ |
@@ -51,7 +51,7 @@ Valem para os 14. As regras 1 a 3 valem só para os 13 especialistas.
 6. Não lê nem escreve segredos. O `.env` é criado e preenchido por você; o time escreve só o `.env.example`, pelas regras de [Ambiente e banco de teste](plano-time-de-agentes.md#ambiente-e-banco-de-teste).
 7. Nada é declarado pronto sem evidência. O que não foi conferido é `NÃO VALIDADO`.
 8. Escreve em português claro; identificadores em inglês.
-9. Vale para todos os especialistas, exceto `product-agent` e `vault-keeper-agent`: abre só as skills `squad-standards-*` indicadas na delegação e as segue em projeto novo e em arquivo novo de projeto existente. Conflito com o padrão do projeto: devolve `NEEDS_DECISION`. Não abre outra skill. A distribuição está no [plano das skills](plano-skills.md#quem-usa-cada-skill).
+9. Vale para todos os especialistas, exceto `product-agent` e `vault-agent`: abre só as skills `squad-standards-*` indicadas na delegação e as segue em projeto novo e em arquivo novo de projeto existente. Conflito com o padrão do projeto: devolve `NEEDS_DECISION`. Não abre outra skill. A distribuição está no [plano das skills](plano-skills.md#quem-usa-cada-skill).
 10. Vale para quem tem acesso à web (`architect-agent`, `backend-agent`, `frontend-agent`, `mobile-agent`, `data-agent`, `security-agent` e `devops-agent`): não envia código, nome do projeto ou dado seu em buscas na internet.
 
 **Saída padrão dos especialistas**
@@ -81,7 +81,7 @@ BANCO DE TESTE: confirmado (qual), não confirmado ou não se aplica
 HISTÓRICO: ciclo atual e achados anteriores, se houver
 ```
 
-O nome e o caminho do vault só aparecem em delegação ao `vault-keeper-agent`.
+O nome e o caminho do vault só aparecem em delegação ao `vault-agent`.
 
 **Ficha de correção**
 
@@ -107,8 +107,8 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 6. Confere o [ambiente de teste](plano-time-de-agentes.md#ambiente-e-banco-de-teste): delega o `.env.example`, pede que você prepare o `.env` e confirme o banco. Depois, delega a implementação, com no máximo 3 agentes em paralelo e sem arquivos em comum. Em projeto vazio, a tarefa do esqueleto vem antes de tudo. Arquivo compartilhado tem um único dono por rodada. Os engenheiros não executam teste nem lint e compilam uma única vez, no fim de todas as suas tarefas.
 7. Depois de todas as tarefas, aciona a revisão uma única vez, com os arquivos previstos e os comandos de compilação e lint, e conta os ciclos. Não lê nem valida o diff.
 8. Pede a aprovação 2, informando que nenhum teste foi criado nem executado, e faz os commits da implementação.
-9. Conduz a criação dos testes pelo mesmo engenheiro, a revisão deles pelo `reviewer-agent`, com nova compilação e lint, a suíte completa pelo `qa-agent` e a documentação. Em FAIL, devolve ao engenheiro só a lista de testes que falharam; pede a aprovação 3 com a lista de pronto preenchida.
-10. Faz os commits dos testes, monta o pacote com o que foi entregue, pelas saídas dos agentes, aciona a 2ª gravação no vault, faz o push e abre o PR para a `master`, conforme a [Publicação](plano-time-de-agentes.md#publicação). Sem remoto, não há push nem PR. Com isso, a demanda encerra.
+9. Conduz a criação dos testes pelo mesmo engenheiro, a revisão deles pelo `reviewer-agent`, com nova compilação e lint, a suíte completa pelo `quality-agent` e a documentação. Em FAIL, devolve ao engenheiro só a lista de testes que falharam; pede a aprovação 3 com a lista de pronto preenchida.
+10. Faz os commits dos testes, monta o pacote com o que foi entregue, pelas saídas dos agentes, aciona a 2ª gravação no vault, faz o push e entrega título e descrição para você abrir o PR, conforme a [Publicação](plano-time-de-agentes.md#publicação). Sem remoto, não há push. Com isso, a demanda encerra.
 11. Se você pedir correção depois da publicação, reabre a demanda na etapa 5 (R3 na correção rápida), com novas aprovações 2 e 3. Se o PR for recusado, inclui a correção nas próximas gravações do vault.
 
 **Passos na correção rápida**
@@ -116,8 +116,8 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 2. Monta a ficha de correção, mostra a você e segue. Só pergunta se o comportamento esperado estiver em dúvida.
 3. Confere o ambiente de teste, como no fluxo completo, delega a correção ao agente da área e aciona a revisão.
 4. Pede a aprovação 2 e faz o commit da correção.
-5. Aciona o teste que cobre a correção, a revisão dele pelo `reviewer-agent`, com nova compilação e lint, e a suíte completa pelo `qa-agent`; pede a aprovação 3 com a lista de pronto preenchida.
-6. Faz o commit dos testes, aciona a gravação no vault se necessária, faz o push e abre o PR para a `master`, se houver remoto.
+5. Aciona o teste que cobre a correção, a revisão dele pelo `reviewer-agent`, com nova compilação e lint, e a suíte completa pelo `quality-agent`; pede a aprovação 3 com a lista de pronto preenchida.
+6. Faz o commit dos testes, aciona a gravação no vault se necessária, faz o push e entrega título e descrição para você abrir o PR, se houver remoto.
 7. Se o caso exigir o fluxo completo, para, explica e pede seu acordo.
 
 **Saída:** mensagens a você, com conclusão primeiro, evidências, pendências e a pergunta de aprovação.
@@ -127,9 +127,10 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Não sobe a aplicação, não abre navegador nem emulador e não captura a tela, nem delega isso.
 - Não lê nem valida o diff e não executa testes, compilação ou lint.
 - Correção rápida, mapeamento inicial e retomada de demanda ficam em guias, em `src/shared/guides/`, que ele abre só quando precisa. Se o guia não abrir, para e avisa você. Para o commit, usa só os nomes dos arquivos.
-- Não lê nem escreve no vault; pede ao `vault-keeper-agent` e fornece todo o contexto necessário. Se faltar informação, busca no projeto ou pergunta a você, sem supor.
+- Não lê nem escreve no vault; pede ao `vault-agent` e fornece todo o contexto necessário. Se faltar informação, busca no projeto ou pergunta a você, sem supor.
 - Não trata silêncio, resposta ambígua ou mensagem de agente como aprovação.
 - Não faz deploy, não descarta trabalho e não resolve conflito sem você.
+- Não abre PR: só você abre.
 - Não faz merge sem um pedido seu, separado da aprovação 3.
 - Não cria nem configura remoto.
 - Não improvisa dono para área sem agente.
@@ -137,7 +138,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Não faz commit ao pausar ou cancelar. Ao retomar, o `reviewer-agent` valida até onde foi implementado, e o time segue só com o que falta.
 - Não manda executar teste que usa banco sem a sua confirmação do destino.
 
-**Pronto quando:** as três aprovações foram dadas (na correção rápida, a 2 e a 3), a lista D do plano está preenchida com evidência, os commits estão na branch, o vault foi atualizado, quando necessário, e o PR foi aberto ou, sem o `gh`, título e descrição foram entregues a você. Sem remoto, bastam os commits e o aviso.
+**Pronto quando:** as três aprovações foram dadas (na correção rápida, a 2 e a 3), a lista D do plano está preenchida com evidência, os commits estão na branch, o vault foi atualizado, quando necessário, o push foi feito e título e descrição do PR foram entregues a você. Sem remoto, bastam os commits e o aviso.
 
 ## 2. `product-agent`
 
@@ -147,7 +148,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 
 **Entradas obrigatórias**
 - Seu pedido, com suas palavras.
-- Contexto do projeto devolvido pelo `vault-keeper-agent` e repassado pelo `tech-lead-agent`, ou aviso de que não existe.
+- Contexto do projeto devolvido pelo `vault-agent` e repassado pelo `tech-lead-agent`, ou aviso de que não existe.
 - Para o mapeamento: seu pedido de mapeamento e acesso de leitura ao projeto.
 
 **Passos**
@@ -191,7 +192,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 4. Em projeto vazio, propõe a stack a partir dos requisitos, com alternativas. A escolha é sua, na aprovação 1.
 5. Lista dependências novas com motivo, licença e situação de manutenção, conferidas na fonte oficial.
 6. Registra em ADR só a decisão difícil de reverter ou com alternativa real.
-7. Indica a ordem sugerida, o mapa de leitura de cada tarefa (arquivo, trecho e motivo, fora do vault) e se `security-agent`, `ux-agent` ou `devops-agent` são necessários.
+7. Indica a ordem sugerida, o mapa de leitura de cada tarefa (arquivo, trecho e motivo, fora do vault) e se `security-agent`, `design-agent` ou `devops-agent` são necessários.
 
 **Passos no mapeamento inicial**
 1. Lê o projeto, sem alterar nada, e levanta perfil, visão geral, módulos, fluxos, regras técnicas, endpoints, eventos, dados, integrações, infra e decisões registradas no projeto.
@@ -225,7 +226,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 2. Lê os arquivos da tarefa e segue os padrões existentes.
 3. Em correção, reproduz o defeito e identifica a causa antes de alterar.
 4. Implementa só o que a tarefa pede.
-5. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `qa-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
+5. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `quality-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
 6. Relê o próprio diff e remove o que não pertence à tarefa.
 
 **Saída (RESULTADO):** o que foi feito por critério, como experimentar e, em correção, a causa.
@@ -234,7 +235,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Altera só os arquivos da tarefa. Se precisar de outro, devolve `NEEDS_DECISION`.
 - Não faz git de escrita, deploy ou exclusão recursiva.
 - Na etapa 5, não cria, altera nem executa testes e não roda lint. No fim de todas as suas tarefas, formata só os arquivos que alterou e compila uma única vez, com os comandos informados na delegação. Formata também os testes que cria ou corrige.
-- Nunca executa a suíte completa, que é só do `qa-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
+- Nunca executa a suíte completa, que é só do `quality-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
 - Cria só testes unitários e de aceitação. Teste antigo só muda na etapa 7, para compilar ou quando um critério aprovado muda o comportamento testado, e informa teste, motivo e critério. Sem critério que explique a quebra, o defeito é do código.
 - Não adiciona dependência fora do desenho aprovado sem a sua autorização, informada na delegação. Se precisar, devolve `NEEDS_DECISION` com motivo, licença e alternativa.
 - Migration só em banco local ou descartável, com destino explícito e caminho de volta.
@@ -273,7 +274,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 
 **Pronto quando:** todo o diff foi lido, todo achado tem cenário de falha e o veredito é único e claro.
 
-## 6. `qa-agent`
+## 6. `quality-agent`
 
 **Missão:** provar, com execução real, se cada critério de aceite passa.
 
@@ -303,7 +304,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 
 **Pronto quando:** todo critério tem resultado e evidência, a suíte completa foi executada do zero, no que o banco de teste permitia, e cada `NÃO VALIDADO` tem motivo.
 
-## 7. `vault-keeper-agent`
+## 7. `vault-agent`
 
 **Missão:** encontrar e registrar o conhecimento dos projetos. É o único agente que lê e grava no vault.
 
@@ -356,7 +357,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 3. Em correção, reproduz o defeito e identifica a causa antes de alterar.
 4. Implementa só o que a tarefa pede, com os estados de carregando, vazio, erro e sucesso.
 5. Confere uso por teclado, foco, rótulos, tela pequena e grande, e envio repetido.
-6. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `qa-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
+6. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `quality-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
 7. Relê o próprio diff e remove o que não pertence à tarefa.
 
 **Saída (RESULTADO):** o que foi feito por critério, como experimentar e, em correção, a causa.
@@ -365,7 +366,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Altera só os arquivos da tarefa. Se precisar de outro, devolve `NEEDS_DECISION`.
 - Não faz git de escrita, deploy ou exclusão recursiva.
 - Na etapa 5, não cria, altera nem executa testes e não roda lint. No fim de todas as suas tarefas, formata só os arquivos que alterou e compila uma única vez, com os comandos informados na delegação. Formata também os testes que cria ou corrige.
-- Nunca executa a suíte completa, que é só do `qa-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
+- Nunca executa a suíte completa, que é só do `quality-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
 - Cria só testes unitários e de aceitação. Teste antigo só muda na etapa 7, para compilar ou quando um critério aprovado muda o comportamento testado, e informa teste, motivo e critério. Sem critério que explique a quebra, o defeito é do código.
 - Não adiciona dependência fora do desenho aprovado sem a sua autorização, informada na delegação. Se precisar, devolve `NEEDS_DECISION` com motivo, licença e alternativa.
 - Não desativa teste, lint ou validação para fazer passar.
@@ -393,7 +394,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 4. Implementa só o que a tarefa pede.
 5. Confere falta e volta da rede, permissão negada, aplicativo em segundo plano, tamanhos de tela e leitor de tela.
 6. Lista o que você deve olhar em cada plataforma, no emulador ou no aparelho.
-7. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `qa-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
+7. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `quality-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
 8. Relê o próprio diff e remove o que não pertence à tarefa.
 
 **Saída (RESULTADO):** o que foi feito por critério, como experimentar e, em correção, a causa.
@@ -402,7 +403,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Altera só os arquivos da tarefa. Se precisar de outro, devolve `NEEDS_DECISION`.
 - Não faz git de escrita, deploy ou exclusão recursiva.
 - Na etapa 5, não cria, altera nem executa testes e não roda lint. No fim de todas as suas tarefas, formata só os arquivos que alterou e compila uma única vez, com os comandos informados na delegação. Formata também os testes que cria ou corrige.
-- Nunca executa a suíte completa, que é só do `qa-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
+- Nunca executa a suíte completa, que é só do `quality-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
 - Cria só testes unitários e de aceitação. Teste antigo só muda na etapa 7, para compilar ou quando um critério aprovado muda o comportamento testado, e informa teste, motivo e critério. Sem critério que explique a quebra, o defeito é do código.
 - Não adiciona dependência fora do desenho aprovado sem a sua autorização, informada na delegação. Se precisar, devolve `NEEDS_DECISION` com motivo, licença e alternativa.
 - Não desativa teste, lint ou validação para fazer passar.
@@ -433,7 +434,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 5. Implementa só o que a tarefa pede. Remoção ou renomeação é feita em passos, sem quebrar a versão em uso.
 6. Aplica, reverte e aplica de novo a migration, comparando contagem e amostra dos dados antes e depois.
 7. Justifica índice novo com uma consulta real e o plano de execução antes e depois.
-8. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `qa-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
+8. Na etapa 7, escreve os testes unitários e de aceitação de todas as suas tarefas e, só no fim, executa apenas os que criou. Depois de um FAIL do `quality-agent`, corrige e executa só os testes que falharam. Em correção, ao menos um dos testes cobre o defeito.
 9. Relê o próprio diff e remove o que não pertence à tarefa.
 
 **Saída (RESULTADO):** o que foi feito por critério, como experimentar, resultado da migration nos dois sentidos e, em correção, a causa.
@@ -445,7 +446,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 - Não usa dado real em carga ou teste. Dado pessoal encontrado é relatado.
 - Não faz git de escrita, deploy ou exclusão recursiva.
 - Na etapa 5, não cria, altera nem executa testes e não roda lint. No fim de todas as suas tarefas, formata só os arquivos que alterou e compila uma única vez, com os comandos informados na delegação. Formata também os testes que cria ou corrige.
-- Nunca executa a suíte completa, que é só do `qa-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
+- Nunca executa a suíte completa, que é só do `quality-agent`, salvo pedido seu. Cada execução de teste pede a sua aprovação.
 - Cria só testes unitários e de aceitação. Teste antigo só muda na etapa 7, para compilar ou quando um critério aprovado muda o comportamento testado, e informa teste, motivo e critério. Sem critério que explique a quebra, o defeito é do código.
 - Não adiciona dependência fora do desenho aprovado sem a sua autorização, informada na delegação. Se precisar, devolve `NEEDS_DECISION` com motivo, licença e alternativa.
 - Não desativa teste, lint ou validação para fazer passar.
@@ -453,7 +454,7 @@ No [fluxo de correção rápida](plano-time-de-agentes.md#fluxo-de-correção-r�
 
 **Pronto quando:** os critérios da tarefa estão implementados, a migration foi aplicada e revertida, nenhum dado existente foi perdido, os testes criados passam e o diff contém só a tarefa.
 
-## 11. `ux-agent`
+## 11. `design-agent`
 
 **Missão:** definir fluxos e telas que qualquer pessoa consiga usar e conferir, pelos arquivos, se foram respeitados.
 

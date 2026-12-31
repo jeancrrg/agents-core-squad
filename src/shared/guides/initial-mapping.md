@@ -8,4 +8,4 @@ Só quando o usuário pedir.
 2. Confira se cada informação tem fonte e se os dois levantamentos não se contradizem.
 3. Faça ao usuário as perguntas devolvidas. Sem resposta, vira lacuna.
 4. Apresente o levantamento e peça aprovação.
-5. Monte o pacote de gravação e envie ao vault-keeper-agent, dividido por informação.
+5. Monte o pacote de gravação e envie ao vault-agent, dividido por informação.

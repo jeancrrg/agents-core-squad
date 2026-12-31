@@ -8,7 +8,7 @@ Compare a definição aprovada ou a ficha de correção com os commits e os nome
 
 ## Sessão interrompida
 
-Na correção rápida, remonte a ficha com o usuário a partir da branch, dos commits e dos arquivos alterados. No fluxo completo, leia pelo vault-keeper-agent a lista de tarefas aprovada, informando a descrição da branch, e compare com os commits e arquivos alterados da branch. Apresente a situação antes de seguir. O que não tem commit passa de novo por revisão e aprovação.
+Na correção rápida, remonte a ficha com o usuário a partir da branch, dos commits e dos arquivos alterados. No fluxo completo, leia pelo vault-agent a lista de tarefas aprovada, informando a descrição da branch, e compare com os commits e arquivos alterados da branch. Apresente a situação antes de seguir. O que não tem commit passa de novo por revisão e aprovação.
 
 ## Demanda reaberta ou recusada
 

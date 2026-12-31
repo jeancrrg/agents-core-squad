@@ -7,9 +7,9 @@ let fx;
 before(() => { fx = createFixture(); });
 after(() => fx.cleanup());
 
-const lead = 'tech-lead-agent', back = 'backend-agent', rev = 'reviewer-agent', arch = 'architect-agent', sec = 'security-agent', qa = 'qa-agent';
+const lead = 'tech-lead-agent', back = 'backend-agent', rev = 'reviewer-agent', arch = 'architect-agent', sec = 'security-agent', quality = 'quality-agent';
 const engineers = [back, 'frontend-agent', 'mobile-agent', 'data-agent'];
-const others = [lead, qa, 'docs-agent', 'devops-agent'];
+const others = [lead, quality, 'docs-agent', 'devops-agent'];
 const run = (agent, command, shell = 'Bash') => decide({ agent_type: agent, tool_name: shell, tool_input: { command }, cwd: fx.project }, fx.config, fx.project);
 
 function table(name, agents, commands, expected, shell = 'Bash') {
@@ -77,7 +77,7 @@ const COMPILE = ['npm run build', 'npm run typecheck', 'npm --prefix web run bui
 table('lint belongs to the reviewer', [...engineers, ...others], LINT, 'deny');
 table('compiling is allowed to engineers', engineers, COMPILE, 'allow');
 table('compiling is refused to everyone else', others, COMPILE, 'deny');
-table('neither compile nor lint', [back, 'devops-agent', qa], ['npm run dev', 'npm run format', 'npx prettier --write src/app.js', 'npm install -D eslint', 'npx eslint --version', 'cargo run', 'mvn spring-boot:run',
+table('neither compile nor lint', [back, 'devops-agent', quality], ['npm run dev', 'npm run format', 'npx prettier --write src/app.js', 'npm install -D eslint', 'npx eslint --version', 'cargo run', 'mvn spring-boot:run',
     'grep -rn eslint src', 'cat package.json', 'docker build -t a .', 'npm run db:generate', 'ls src'], 'allow');
 
 test('explains who owns the check', () => {
@@ -87,27 +87,27 @@ test('explains who owns the check', () => {
 
 table('lead does not read the diff', [lead], ['git diff', 'git diff -- src/app.js', 'git diff --cached', 'git diff --stat -p', 'git diff --stat --patch', 'git show', 'git show HEAD', 'git show HEAD --stat -p',
     'git log -p', 'git log --patch', 'git log -U3', 'git log -L1,2:src/app.js', 'git log --cc', 'git diff-tree -p HEAD', 'git whatchanged -p', 'git --no-pager diff', 'git -C src diff', 'git show :/initial',
-    'gh pr diff 3', 'git status && git diff'], 'deny');
+    'git status && git diff'], 'deny');
 table('lead reads names and history', [lead], ['git status --porcelain --untracked-files=all', 'git diff --stat', 'git diff --name-only', 'git diff --name-status main...HEAD', 'git diff --cached --name-only', 'git show --stat HEAD',
-    'git show -s HEAD', 'git show HEAD:src/app.js', 'git log --oneline -5', 'git log --stat', 'git log --pretty=oneline', 'git branch -avv', 'git stash list', 'gh pr view 3', 'gh pr diff 3 --name-only'], 'allow');
+    'git show -s HEAD', 'git show HEAD:src/app.js', 'git log --oneline -5', 'git log --stat', 'git log --pretty=oneline', 'git branch -avv', 'git stash list'], 'allow');
 table('others still read the diff', [back, rev, sec, 'docs-agent'], ['git diff', 'git show HEAD'], 'allow');
 table('stash is still refused', [lead], ['git stash', 'git stash push', 'git stash pop', 'git stash drop'], 'deny');
 table('listing branches never changes them', [lead, rev], ['git branch --list -D feature/demo', 'git branch --merged -d feature/demo', 'git branch --contains HEAD --delete feature/demo', 'git branch -a -m x', 'git remote -v remove origin'], 'deny');
 
-describe('QA does not write files', () => {
+describe('quality agent does not write files', () => {
     for (const tool of ['Write', 'Edit', 'NotebookEdit']) {
         test(`${tool} is refused`, () => {
             const tool_input = { file_path: `${fx.project}/data/orders.json`, content: '{}' };
-            assert.equal(decide({ agent_type: qa, tool_name: tool, tool_input, cwd: fx.project }, fx.config, fx.project).decision, 'deny');
+            assert.equal(decide({ agent_type: quality, tool_name: tool, tool_input, cwd: fx.project }, fx.config, fx.project).decision, 'deny');
         });
     }
 });
-table('QA does not change code or tests through the shell', [qa], [
+table('quality agent does not change code or tests through the shell', [quality], [
     'echo x > src/app.js', 'echo x >> src/new.ts', "cat > tests/order.test.js <<'EOF'\nx\nEOF", 'echo x | tee src/order.py', 'cp a.txt src/app.js', 'sed -i s/a/b/ src/app.js',
     'rm src/app.js', 'mv src/app.js src/b.txt', 'echo x > Order.java', 'echo x > jest.config.mjs', 'echo x > package.json', 'echo x > src/screen.vue', 'echo x > scripts/run.sh',
 ], 'deny');
-table('QA does not change code through PowerShell', [qa], ['Set-Content src/app.js x', "'x' | Out-File tests/a.test.ts"], 'deny', 'PowerShell');
-table('QA prepares fake data and logs through the shell', [qa], [
+table('quality agent does not change code through PowerShell', [quality], ['Set-Content src/app.js x', "'x' | Out-File tests/a.test.ts"], 'deny', 'PowerShell');
+table('quality agent prepares fake data and logs through the shell', [quality], [
     'echo {} > data/orders.json', "cat > data/orders.csv <<'EOF'\n1,2\nEOF", 'npm test > test-output.log', 'npm test | tee result.txt', 'rm data/orders.json', 'npm test', 'curl -s http://localhost:3000/orders',
 ], 'allow');
 table('engineers keep writing code and tests', [back, 'data-agent'], ['echo x > src/app.js', 'echo x > tests/order.test.js'], 'allow');

@@ -1,11 +1,11 @@
-# qa-agent
+# quality-agent
 
-Especificação deste agente. O Claude Code cria `src/agents/qa-agent.md` a partir dela e da ficha, seguindo o [guia de criação](README.md).
+Especificação deste agente. O Claude Code cria `src/agents/quality-agent.md` a partir dela e da ficha, seguindo o [guia de criação](README.md).
 
 | | |
 |---|---|
 | Grupo | Núcleo |
-| Contrato de origem | [ficha](../fichas-nucleo.md#6-qa-agent), aceita com validação na implementação (P12) |
+| Contrato de origem | [ficha](../fichas-nucleo.md#6-quality-agent), aceita com validação na implementação (P12) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é conteúdo aprovado e entra no arquivo do agente como está.
@@ -15,7 +15,7 @@ O texto em fundo cinza é conteúdo aprovado e entra no arquivo do agente como e
 **Nome do agente**
 
 ```text
-qa-agent
+quality-agent
 ```
 
 **Descrição curta**
@@ -200,10 +200,10 @@ Executar a suíte completa e preparar dados em ambiente local ou descartável.
 
 ## Cabeçalho do arquivo
 
-O arquivo `src/agents/qa-agent.md` começa com este cabeçalho, entre linhas `---`:
+O arquivo `src/agents/quality-agent.md` começa com este cabeçalho, entre linhas `---`:
 
 ```yaml
-name: qa-agent
+name: quality-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Prova, com execução real, se cada critério de aceite passa."
 model: sonnet
 tools: Read, Grep, Glob, Skill, Bash, PowerShell
@@ -232,7 +232,7 @@ Etapa 8 e R6: você é o único que executa a suíte completa. Rode tudo do zero
 
 ## Conferência
 
-- [ ] `name` do arquivo é `qa-agent`
+- [ ] `name` do arquivo é `quality-agent`
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo

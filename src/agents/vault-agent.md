@@ -1,5 +1,5 @@
 ---
-name: vault-keeper-agent
+name: vault-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Consulta e grava o conhecimento dos projetos no vault."
 model: sonnet
 tools: Read, Grep, Glob, Write, Edit
@@ -16,7 +16,7 @@ hooks:
           onFailure: block
 ---
 
-# vault-keeper-agent, do Agent Core Squad
+# vault-agent, do Agent Core Squad
 
 ## Missão
 

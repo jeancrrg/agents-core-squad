@@ -29,7 +29,7 @@ function shellTable(name, rows) {
     });
 }
 
-const lead = 'tech-lead-agent', back = 'backend-agent', rev = 'reviewer-agent', keeper = 'vault-keeper-agent';
+const lead = 'tech-lead-agent', back = 'backend-agent', rev = 'reviewer-agent', vaultAgent = 'vault-agent';
 const B = ['Bash'], P = ['PowerShell'];
 
 shellTable('reviewer compiles and lints', [
@@ -82,7 +82,7 @@ describe('test runs need approval', () => {
         });
     }
     for (const command of NOT_TESTS) test(`does not ask: ${command}`, () => assert.equal(run(back, command).decision, 'allow'));
-    for (const command of [...SELECTED, ...FULL]) test(`QA runs freely: ${command}`, () => assert.equal(run('qa-agent', command).decision, 'allow'));
+    for (const command of [...SELECTED, ...FULL]) test(`quality agent runs freely: ${command}`, () => assert.equal(run('quality-agent', command).decision, 'allow'));
     test('asks only once for repeated runs', () => assert.equal(run(back, 'npm test; npm test').reason.match(/SUÍTE COMPLETA/g).length, 1));
     test('still refuses what is forbidden', () => assert.equal(run(back, 'npm test && git push').decision, 'deny'));
 });
@@ -124,8 +124,8 @@ shellTable('git write', [
     [lead, 'git push', 'ask'], [lead, 'git push -u origin feature/demo', 'ask'], [lead, 'git push --force', 'deny'], [lead, 'git push -f', 'deny'],
     [lead, 'git push --force-with-lease', 'deny'], [lead, 'git push origin +feature/demo', 'deny'], [lead, 'git push origin :feature/demo', 'deny'],
     [lead, 'git push --delete origin feature/demo', 'deny'],
-    [lead, 'git merge feature/demo', 'ask'], [lead, 'gh pr create --title "feat: x" --body "text"', 'ask'], [lead, 'gh pr merge 1', 'ask'],
-    [lead, 'gh pr view 1', 'allow'], [lead, 'gh auth status', 'allow'], [back, 'gh pr create', 'deny'], [lead, 'gh api -X DELETE repos/a/b', 'deny'],
+    [lead, 'git merge feature/demo', 'ask'], [lead, 'gh pr create --title "feat: x" --body "text"', 'deny'], [lead, 'gh pr merge 1', 'deny'],
+    [lead, 'gh pr view 1', 'deny'], [lead, 'gh auth status', 'deny'], [lead, 'gh.exe pr create', 'deny'], [rev, 'gh pr diff 1', 'deny'], [back, 'gh pr create', 'deny'], [lead, 'gh api -X DELETE repos/a/b', 'deny'],
     [lead, 'git reset --hard', 'deny'], [lead, 'git clean -fd', 'deny'], [lead, 'git stash', 'deny'], [lead, 'git restore src/app.js', 'deny'],
     [lead, 'git rebase main', 'deny'], [lead, 'git branch -D feature/demo', 'deny'], [lead, 'git tag v1', 'deny'], [lead, 'git remote add origin x', 'deny'],
     [lead, 'git config user.name x', 'deny'], [lead, 'git -c alias.x=!rm x', 'deny'],
@@ -172,7 +172,7 @@ shellTable('read-only shell', [
     [rev, 'Get-Content src/app.js | Select-String x', 'allow', P], [rev, 'Test-Path src', 'allow', P], [rev, 'Get-ChildItem | Remove-Item', 'deny', P],
     [rev, 'echo x > a.txt', 'deny'], [rev, 'cat src/app.js > a.txt', 'deny', B], [rev, 'cat src/app.js 2>/dev/null', 'allow', B],
     [rev, 'cat src/app.js; npm test', 'deny', B], [rev, 'cat $(ls)', 'deny', B], [rev, 'cat `ls`', 'deny', B], [rev, 'ls & npm test', 'deny', B],
-    [rev, 'Get-Content (npm test)', 'deny', P], [rev, 'npm test', 'deny'], ['architect-agent', 'npm install', 'deny'], ['security-agent', 'npm audit', 'deny'],
+    [rev, 'Get-Content (npm test)', 'deny', P], [rev, 'npm test', 'deny'], ['architect-agent', 'npm install', 'deny'], ['security-agent', 'npm audit fix', 'deny'],
     [rev, 'cat .env', 'deny', B], [rev, 'Get-Content .env', 'deny', P],
 ]);
 
@@ -204,7 +204,7 @@ shellTable('vault in the shell', [
     [lead, () => `git -C "${fx.vault}" status`, 'deny'], [lead, () => `git -C "${fx.vault}" commit -m "feat: x"`, 'deny'],
     [rev, 'grep -r x ../..', 'deny', B], [back, 'cd ../../notes && ls', 'allow', B], [back, 'cd ../../notes && ls test-v*', 'deny', B],
     [lead, 'git commit -m "feat: add notes to test-vault"', 'deny'], [lead, 'gh pr create --title "feat: x" --body "see test-vault"', 'deny'],
-    [keeper, 'ls', 'deny'],
+    [vaultAgent, 'ls', 'deny'],
 ]);
 
 describe('file tools', () => {
@@ -216,18 +216,18 @@ describe('file tools', () => {
         ['Read', back, () => ({ file_path: p('.env.example') }), 'allow'],
         ['Read', lead, () => ({ file_path: join(fx.vault, 'a.md') }), 'deny'],
         ['Read', lead, () => ({ file_path: p('linked-notes/a.md') }), 'deny'],
-        ['Read', 'ux-agent', () => ({ file_path: p('assets/logo.png') }), 'allow'],
-        ['Read', 'ux-agent', () => ({ file_path: p('src/app.js') }), 'allow'],
-        ['Read', keeper, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'allow'],
+        ['Read', 'design-agent', () => ({ file_path: p('assets/logo.png') }), 'allow'],
+        ['Read', 'design-agent', () => ({ file_path: p('src/app.js') }), 'allow'],
+        ['Read', vaultAgent, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'allow'],
         ['Read', back, () => ({ file_path: join(fx.vault, '00-INÍCIO/Índice de Projetos.md') }), 'deny'],
-        ['Read', keeper, () => ({ file_path: p('README.md') }), 'deny'],
-        ['Write', keeper, () => ({ file_path: join(fx.vault, '01-PROJETOS/Projeto A/Regras de Negócio/Prazo de Devolução.md'), content: 'x' }), 'allow'],
-        ['Write', keeper, () => ({ file_path: join(fx.vault, '..', 'a.md'), content: 'x' }), 'deny'],
-        ['Write', keeper, () => ({ file_path: join(fx.vault, '.git', 'config'), content: 'x' }), 'deny'],
-        ['Grep', keeper, () => ({ pattern: 'x', path: fx.vault }), 'allow'],
-        ['Grep', keeper, () => ({ pattern: 'x' }), 'deny'],
-        ['Glob', keeper, () => ({ pattern: '**/*.md', path: fx.vault }), 'allow'],
-        ['Glob', keeper, () => ({ pattern: '../**', path: fx.vault }), 'deny'],
+        ['Read', vaultAgent, () => ({ file_path: p('README.md') }), 'deny'],
+        ['Write', vaultAgent, () => ({ file_path: join(fx.vault, '01-PROJETOS/Projeto A/Regras de Negócio/Prazo de Devolução.md'), content: 'x' }), 'allow'],
+        ['Write', vaultAgent, () => ({ file_path: join(fx.vault, '..', 'a.md'), content: 'x' }), 'deny'],
+        ['Write', vaultAgent, () => ({ file_path: join(fx.vault, '.git', 'config'), content: 'x' }), 'deny'],
+        ['Grep', vaultAgent, () => ({ pattern: 'x', path: fx.vault }), 'allow'],
+        ['Grep', vaultAgent, () => ({ pattern: 'x' }), 'deny'],
+        ['Glob', vaultAgent, () => ({ pattern: '**/*.md', path: fx.vault }), 'allow'],
+        ['Glob', vaultAgent, () => ({ pattern: '../**', path: fx.vault }), 'deny'],
         ['Write', back, () => ({ file_path: p('src/new/deep.js'), content: 'x' }), 'allow'],
         ['Write', back, () => ({ file_path: toPosix(p('src/new.js')), content: 'x' }), 'allow'],
         ['Write', back, () => ({ file_path: join(fx.base, 'outside/a.js'), content: 'x' }), 'deny'],
@@ -250,7 +250,7 @@ describe('file tools', () => {
         ['Edit', lead, () => ({ file_path: p('.gitignore'), old_string: 'a', new_string: 'b' }), 'ask'],
         ['Write', lead, () => ({ file_path: p('.claude/settings.local.json'), content: '{}' }), 'ask'],
         ['Write', lead, () => ({ file_path: p('.claude/settings.json'), content: '{}' }), 'deny'],
-        ...['product-agent', 'architect-agent', 'ux-agent', 'reviewer-agent', 'security-agent']
+        ...['product-agent', 'architect-agent', 'design-agent', 'reviewer-agent', 'security-agent']
             .map((agent) => ['Write', agent, () => ({ file_path: p('README.md'), content: 'x' }), 'deny']),
         ['Grep', back, () => ({ pattern: 'TOKEN' }), 'deny'],
         ['Grep', back, () => ({ pattern: 'TOKEN', glob: '!**/.env*' }), 'allow'],

@@ -57,14 +57,14 @@ Execute `git check-ignore .claude/settings.local.json`. Se o arquivo não estive
 ## 6. Conferir a publicação
 
 1. Execute `git remote -v`. Sem remoto, avise que as entregas ficarão só em commits locais.
-2. Execute `gh auth status`. Se o `gh` não estiver instalado ou autenticado, avise que o time fará o push, mas o PR será aberto pelo usuário com o título e a descrição entregues.
+2. Com remoto, avise que o time fará o push, mas o PR será aberto pelo usuário, com o título e a descrição entregues.
 
 ## 7. Encerrar
 
 Responda com:
 
 - o que foi alterado e o que foi recusado;
-- avisos: agentes de mesmo nome, remoto e `gh`;
+- avisos: agentes de mesmo nome e remoto;
 - alterações ainda sem commit, como a do `.gitignore`, porque o time perguntará sobre elas na primeira demanda;
 - o próximo passo: abrir uma nova sessão nesta pasta com `claude --permission-mode auto`, porque a troca de agente só vale nela;
 - como desativar: remover a linha `agent` de `.claude/settings.local.json` e abrir outra sessão.

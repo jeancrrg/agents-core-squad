@@ -70,7 +70,7 @@ Definir a solução mais simples que atende aos requisitos e respeita o projeto:
 
 9. **Etapa**
    - Título: `Indicar ordem, mapa de leitura e especialistas necessários`
-   - Detalhe: `O mapa segue o documento "Mapa de leitura". Dizer se security-agent, ux-agent ou devops-agent são necessários.`
+   - Detalhe: `O mapa segue o documento "Mapa de leitura". Dizer se security-agent, design-agent ou devops-agent são necessários.`
 
 10. **Condição**
    - Título: `Se o requisito precisar mudar, devolver NEEDS_DECISION`

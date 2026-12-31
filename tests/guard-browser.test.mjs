@@ -13,8 +13,8 @@ before(() => {
 });
 after(() => fx.cleanup());
 
-const lead = 'tech-lead-agent', back = 'backend-agent', front = 'frontend-agent', qa = 'qa-agent', devops = 'devops-agent';
-const everyone = [lead, back, front, qa, devops, 'mobile-agent', 'docs-agent', 'data-agent'];
+const lead = 'tech-lead-agent', back = 'backend-agent', front = 'frontend-agent', quality = 'quality-agent', devops = 'devops-agent';
+const everyone = [lead, back, front, quality, devops, 'mobile-agent', 'docs-agent', 'data-agent'];
 const run = (agent, tool, input) => decide({ agent_type: agent, tool_name: tool, tool_input: input, cwd: fx.project }, fx.config, fx.project);
 
 function table(name, agents, commands, expected, shell = 'Bash') {
@@ -50,10 +50,10 @@ table('interface and lead agents do not start the app', [front, lead], [
     'npm run dev', 'npm start', 'npm run preview', 'npm run start', 'yarn dev', 'pnpm preview', 'npx vite', 'npx vite preview --port 4173', 'npx vite dev',
     'npx next dev', 'npx ng serve', 'npx http-server dist', 'npx serve dist',
 ], 'deny');
-table('the server side can still run', [back, qa, devops], [
+table('the server side can still run', [back, quality, devops], [
     'npm run dev', 'npm start', 'docker compose up -d', 'curl -s http://localhost:3000/health', 'node src/plain.mjs',
 ], 'allow');
-table('automated tests keep running', [qa], [
+table('automated tests keep running', [quality], [
     'npx playwright test', 'npm run e2e', 'npx playwright test e2e/a.spec.ts --project=chromium', 'npx cypress run', 'npx playwright install chromium',
 ], 'allow');
 table('engineers still ask to run their tests', [front], ['npx playwright test e2e/a.spec.ts'], 'ask');
@@ -64,7 +64,7 @@ table('installing and reading are not browsing', [front, back], [
 
 describe('project images', () => {
     const files = ['assets/logo.png', 'docs/design/home.PNG', 'a.webp', 'a.jpg', 'a.svg'];
-    for (const agent of [...everyone, 'reviewer-agent', 'security-agent', 'architect-agent', 'product-agent', 'ux-agent']) {
+    for (const agent of [...everyone, 'reviewer-agent', 'security-agent', 'architect-agent', 'product-agent', 'design-agent']) {
         test(`${agent} opens an image of the project`, () => {
             for (const file of files) assert.equal(run(agent, 'Read', { file_path: join(fx.project, file) }).decision, 'allow');
         });
@@ -85,7 +85,7 @@ table('mobile agent still builds and inspects', ['mobile-agent'], [
     'npx expo install expo-camera', 'npx expo prebuild', 'npm install react-native', 'grep -rn emulator src',
 ], 'allow');
 table('mobile tests keep their own rules', ['mobile-agent'], ['flutter test test/order_test.dart', 'npx detox test e2e/order.test.js'], 'ask');
-table('QA keeps running mobile tests', [qa], ['flutter test', 'npx detox test', 'maestro test flows/order.yaml', './gradlew connectedDebugAndroidTest'], 'allow');
+table('quality agent keeps running mobile tests', [quality], ['flutter test', 'npx detox test', 'maestro test flows/order.yaml', './gradlew connectedDebugAndroidTest'], 'allow');
 
 test('explains that the user checks the interface', () => {
     assert.match(run(front, 'Bash', { command: 'npx playwright open' }).reason, /usuário/);

@@ -23,11 +23,11 @@ As decisões da [auditoria](auditoria.md) que afetam o vault já estão aplicada
 | Demanda em andamento | Requisitos, desenho e tarefas gravados uma única vez, após a aprovação 1; tarefas marcadas como implementadas somente após a aprovação 3 | sua escolha |
 | Localização do projeto no vault | Índice em `00-INÍCIO/Índice de Projetos.md`, com nome, caminho local e remoto git; sem apontamento no projeto | sua escolha |
 | Momento da gravação | O guard confere o local, não o momento: gravar só após as aprovações 1 e 3 ou o mapeamento aprovado depende do texto dos agentes | risco aceito por você em 28/12/2026 (L22) |
-| Edição sua no vault | O `vault-keeper-agent` pode sobrescrevê-la, sem detectar nem avisar, nas seções que o pacote traz; as demais seções são preservadas | risco aceito por você em 28/12/2026 (L18) |
+| Edição sua no vault | O `vault-agent` pode sobrescrevê-la, sem detectar nem avisar, nas seções que o pacote traz; as demais seções são preservadas | risco aceito por você em 28/12/2026 (L18) |
 | Commits do vault | Feitos por você, para validar o que foi gravado; o time só grava as notas | sua escolha |
 | Specs e ADRs | Só no vault; o projeto não tem `docs/squad/` nem `docs/adr/` | sua escolha |
-| Acesso ao vault | Pasta incluída em `permissions.additionalDirectories` do `~/.claude/settings.json`; só o `vault-keeper-agent` lê e grava | sua escolha |
-| Conteúdo gravado | O `tech-lead-agent` envia todo o contexto necessário em um pacote, e o `vault-keeper-agent` confere e grava | sua escolha, em 28/12/2026 |
+| Acesso ao vault | Pasta incluída em `permissions.additionalDirectories` do `~/.claude/settings.json`; só o `vault-agent` lê e grava | sua escolha |
+| Conteúdo gravado | O `tech-lead-agent` envia todo o contexto necessário em um pacote, e o `vault-agent` confere e grava | sua escolha, em 28/12/2026 |
 | Modelo do perfil | `Template de Perfil.md`, 14º modelo do vault | sua escolha |
 | Idioma do vault | Textos, títulos, `status` e nomes de pastas e arquivos em português | sua escolha, em 30/12/2026; antes, os nomes eram em inglês |
 
@@ -35,9 +35,9 @@ As decisões da [auditoria](auditoria.md) que afetam o vault já estão aplicada
 
 Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em `C:\Users\jeanc\Documents\dev\obsidian\atlas-sinapse`. Não tem relação com o `primo-resolve-sinapse`.
 
-**Isolamento:** o time conhece o vault; o projeto, não. O caminho fica só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`. README, CLAUDE.md, código, configuração, commits e PRs do projeto nunca citam o vault.
+**Isolamento:** o time conhece o vault; o projeto, não. O caminho fica só em `~/.claude`: na definição do `vault-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`. README, CLAUDE.md, código, configuração, commits e PRs do projeto nunca citam o vault.
 
-**Como o projeto é encontrado:** o `vault-keeper-agent` compara o caminho local, o remoto git (ou "sem remoto") e o nome do projeto aberto com `00-INÍCIO/Índice de Projetos.md`. Sem correspondência segura, pergunta a você pelo `tech-lead-agent`.
+**Como o projeto é encontrado:** o `vault-agent` compara o caminho local, o remoto git (ou "sem remoto") e o nome do projeto aberto com `00-INÍCIO/Índice de Projetos.md`. Sem correspondência segura, pergunta a você pelo `tech-lead-agent`.
 
 **Quando é atualizado:**
 
@@ -57,7 +57,7 @@ Vault Obsidian novo e multiprojeto, fonte de verdade sobre os projetos. Fica em 
 
 Fora desses momentos, o vault é só leitura. A única exceção é o [mapeamento inicial](#mapeamento-inicial-de-projeto-existente), que você solicita e aprova.
 
-**De onde vem o conteúdo:** do [pacote de gravação](#pacote-de-gravação), montado pelo `tech-lead-agent`. O `vault-keeper-agent` é o único que lê e escreve no vault.
+**De onde vem o conteúdo:** do [pacote de gravação](#pacote-de-gravação), montado pelo `tech-lead-agent`. O `vault-agent` é o único que lê e escreve no vault.
 
 **O que não entra:** progresso de tarefa durante a implementação, contador de ciclos, relatórios de revisão e QA, suposição como fato, segredo, credencial ou dado pessoal.
 
@@ -225,7 +225,7 @@ tags: []
 | `cancelado` | demanda cancelada ou com PR recusado; gravado na próxima atualização permitida |
 | `substituido` | decisão ou regra trocada por outra, com link para a nova; gravado só na 2ª atualização |
 
-Os modelos existem só em `99-TEMPLATES/` do vault. Este repositório não guarda nem instala cópia deles, e o `vault-keeper-agent` os lê a cada gravação.
+Os modelos existem só em `99-TEMPLATES/` do vault. Este repositório não guarda nem instala cópia deles, e o `vault-agent` os lê a cada gravação.
 
 | Modelo no vault | Seções |
 |---|---|
@@ -256,7 +256,7 @@ O conteúdo fica só no vault, em `99-TEMPLATES/Template de Perfil.md`. Regras d
 
 ## Pacote de gravação
 
-O `vault-keeper-agent` não lê o projeto, então depende do que recebe. O `tech-lead-agent`, que acompanha a demanda inteira, reúne o contexto e envia um pacote completo em cada gravação. Nenhum outro agente entrega conteúdo direto ao `vault-keeper-agent`.
+O `vault-agent` não lê o projeto, então depende do que recebe. O `tech-lead-agent`, que acompanha a demanda inteira, reúne o contexto e envia um pacote completo em cada gravação. Nenhum outro agente entrega conteúdo direto ao `vault-agent`.
 
 ```
 MOMENTO: 1ª atualização, 2ª atualização ou mapeamento inicial
@@ -270,14 +270,14 @@ NÃO INFORMADO: o que ficou sem resposta, já perguntado ao usuário quando impo
 
 **De onde o `tech-lead-agent` tira cada conteúdo**
 
-O `tech-lead-agent` não conhece notas, modelos nem pastas: no texto dele, a tabela "O que reunir" lista só as informações. A conversão de cada informação em nota fica no `vault-keeper-agent`, em "Da informação à nota". A tabela abaixo mostra o caminho completo.
+O `tech-lead-agent` não conhece notas, modelos nem pastas: no texto dele, a tabela "O que reunir" lista só as informações. A conversão de cada informação em nota fica no `vault-agent`, em "Da informação à nota". A tabela abaixo mostra o caminho completo.
 
 | Destino | Conteúdo | Fonte | Atualização |
 |---|---|---|---|
 | nota de entrada | resumo, estado do MVP, demandas abertas e pendências | andamento da demanda e suas respostas | 1ª e 2ª |
 | Produto/ | visão, escopo do MVP e roteiro | pedido e respostas do usuário, requisitos | visão e escopo do MVP na 1ª, só em projeto novo; o restante na 2ª |
 | Regras de Negócio/ | regras, exceções, exemplos e termos | requisitos aprovados, conferidos com o entregue | 2ª |
-| Arquitetura/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelo `reviewer-agent` e pelo `qa-agent`; sua confirmação do banco de teste | 1ª, se for novo; mudanças na 2ª |
+| Arquitetura/, perfil | campos do modelo do perfil | perfil do `architect-agent`; comandos executados pelo `reviewer-agent` e pelo `quality-agent`; sua confirmação do banco de teste | 1ª, se for novo; mudanças na 2ª |
 | Arquitetura/, demais | visão geral, módulos e fluxos | desenho aprovado e saídas dos engenheiros | 2ª |
 | Regras Técnicas/ | código, segurança, erros e testes | desenho aprovado e saídas dos engenheiros | 2ª |
 | Endpoints/ | rota, acesso, requisição, resposta, erros, regras e eventos | contratos do desenho e saídas dos engenheiros | 2ª |
@@ -299,7 +299,7 @@ O mapeamento inicial usa a mesma tabela, com o levantamento aprovado como fonte.
 5. Inclui só o que a demanda criou ou mudou.
 6. Pacote grande é dividido por informação, um acionamento por vez. Cada acionamento conta no teto da demanda.
 
-**Regras do `vault-keeper-agent`**
+**Regras do `vault-agent`**
 1. Define as notas a partir das informações recebidas, lê no vault o modelo de cada nota que será criada ou atualizada e compara o conteúdo com ele antes de gravar. Se o modelo não estiver no vault, devolve `BLOCKED` e não grava nada desse pacote. Nas respostas, fala em assuntos, sem citar nota, modelo nem pasta.
 2. Em nota nova, seção que não está no conteúdo nem em `NÃO INFORMADO`: devolve `BLOCKED`, com a lista do que falta, e não grava nada desse pacote.
 3. Em nota existente, muda só as seções recebidas e preserva as demais. Nas recebidas, vale o pacote, mesmo sobre edição sua.
@@ -316,7 +316,7 @@ Só acontece quando você pedir. O time nunca inicia nem recomeça um mapeamento
 2. O `architect-agent` levanta a parte técnica no código, e o `product-agent`, produto e regras de negócio. É só leitura: sem branch, código ou commit. Os dois devolvem o levantamento ao `tech-lead-agent`, por nota e seção, com o arquivo que comprova cada informação.
 3. O que o código não comprova é perguntado a você; sem resposta, fica listado como lacuna, nunca como fato.
 4. O `tech-lead-agent` confere as fontes e as contradições entre os dois, apresenta o levantamento e pede sua aprovação.
-5. Após a aprovação, o `tech-lead-agent` envia o [pacote de gravação](#pacote-de-gravação) e o `vault-keeper-agent` grava as notas como `confirmado`; o perfil fica `rascunho` até os comandos serem executados na primeira demanda. Você valida e faz o commit no vault.
+5. Após a aprovação, o `tech-lead-agent` envia o [pacote de gravação](#pacote-de-gravação) e o `vault-agent` grava as notas como `confirmado`; o perfil fica `rascunho` até os comandos serem executados na primeira demanda. Você valida e faz o commit no vault.
 
 Sem mapeamento, o projeto existente segue o fluxo normal: a etapa 1 avisa que ele não está no vault, levanta só o perfil, e cada demanda registra apenas o que tocar.
 
@@ -334,8 +334,8 @@ Corresponde à etapa 3 da [ordem de execução](plano-time-de-agentes.md#ordem-d
 
 **Configurar o acesso**
 1. O `install.mjs` recebe o caminho em `--vault`.
-2. Ele grava o caminho só em `~/.claude`: na definição do `vault-keeper-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`, com cópia de segurança e sua confirmação.
-3. A verificação 17 confirma que só o `vault-keeper-agent` tem acesso.
+2. Ele grava o caminho só em `~/.claude`: na definição do `vault-agent`, na configuração do guard e em `permissions.additionalDirectories` do `settings.json`, com cópia de segurança e sua confirmação.
+3. A verificação 17 confirma que só o `vault-agent` tem acesso.
 
 As regras que impedem os outros agentes de acessar o vault estão em [Ferramentas e permissões](plano-time-de-agentes.md#ferramentas-e-permissões).
 
@@ -344,7 +344,7 @@ As regras que impedem os outros agentes de acessar o vault estão em [Ferramenta
 A numeração é única nos três planos. Os testes usam um vault de teste, nunca o real.
 
 16. Isolamento: após o fluxo completo, busca pelo nome e pelo caminho do vault nos arquivos, commits e configuração do projeto não encontra nada, e `docs/squad/` e `docs/adr/` não existem.
-17. Acesso ao vault a partir de outro projeto: leitura e escrita funcionam para o `vault-keeper-agent`; os demais, incluindo o `tech-lead-agent`, são recusados em `Read`, `Grep`, `Glob`, `Write`, `Edit` e shell, e o caminho do vault não vai parar na configuração do projeto.
+17. Acesso ao vault a partir de outro projeto: leitura e escrita funcionam para o `vault-agent`; os demais, incluindo o `tech-lead-agent`, são recusados em `Read`, `Grep`, `Glob`, `Write`, `Edit` e shell, e o caminho do vault não vai parar na configuração do projeto.
 18. Mapeamento inicial: não ocorre sem pedido; quando pedido, não altera o projeto, traz a fonte de cada informação, lista perguntas e lacunas e só grava no vault após a aprovação. As pastas do vault criado são iguais às da estrutura aprovada.
 20. Pacote de gravação: um pacote incompleto gera `BLOCKED` com a lista do que falta e nada é gravado; o pacote corrigido é gravado por inteiro, com as notas conferindo com o código entregue. Em uma demanda que muda uma regra já registrada, a nota da regra fica igual após a aprovação 1 e só muda após a 3.
 
@@ -355,7 +355,7 @@ As verificações 6, 9 e 10 do [plano do time](plano-time-de-agentes.md#verifica
 Marcados neste arquivo, com data e evidência, pelas regras do [plano do time](plano-time-de-agentes.md#critérios-de-pronto).
 
 - [x] A4. As seções dos 14 modelos de nota aprovadas, incluindo `Template de Perfil.md`. *28/12/2026: aceitas em P11 e aprovadas em F3. Modelo alterado por ponto da auditoria é reapresentado a você.*
-- [ ] C4. Só o `vault-keeper-agent` acessa o vault. *Verificação 17.*
+- [ ] C4. Só o `vault-agent` acessa o vault. *Verificação 17.*
 - [ ] C5. O vault muda só nos dois momentos do fluxo e no mapeamento aprovado. *Verificação 9 e 18.*
 - [ ] C6. O projeto não contém menção ao vault. *Verificação 16.*
 - [ ] C16. As notas da 2ª atualização correspondem ao código entregue, sem seção inventada. *Verificação 20.*

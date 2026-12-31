@@ -1,5 +1,5 @@
 ---
-name: qa-agent
+name: quality-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Prova, com execução real, se cada critério de aceite passa."
 model: sonnet
 tools: Read, Grep, Glob, Skill, Bash, PowerShell
@@ -16,7 +16,7 @@ hooks:
           onFailure: block
 ---
 
-# qa-agent, do Agent Core Squad
+# quality-agent, do Agent Core Squad
 
 ## Missão
 

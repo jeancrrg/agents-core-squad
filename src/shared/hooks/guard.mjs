@@ -5,16 +5,17 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { fileURLToPath } from 'node:url';
 
 const LEAD = 'tech-lead-agent';
-const KEEPER = 'vault-keeper-agent';
+const VAULT_AGENT = 'vault-agent';
 const DOCS = 'docs-agent';
 const REVIEWER = 'reviewer-agent';
-const QA = 'qa-agent';
+const QUALITY = 'quality-agent';
+const SECURITY = 'security-agent';
 const ENGINEERS = new Set(['backend-agent', 'frontend-agent', 'mobile-agent', 'data-agent']);
-const NON_WRITERS = new Set(['product-agent', 'architect-agent', 'ux-agent', 'reviewer-agent', 'security-agent']);
+const NON_WRITERS = new Set(['product-agent', 'architect-agent', 'design-agent', 'reviewer-agent', 'security-agent']);
 const READ_ONLY_SHELL = new Set(['architect-agent', 'reviewer-agent', 'security-agent']);
-const WITHOUT_SKILLS = new Set(['product-agent', KEEPER]);
-const AGENTS = new Set([LEAD, KEEPER, DOCS, ...NON_WRITERS, 'backend-agent', 'frontend-agent', 'mobile-agent',
-    'data-agent', 'devops-agent', 'qa-agent']);
+const WITHOUT_SKILLS = new Set(['product-agent', VAULT_AGENT]);
+const AGENTS = new Set([LEAD, VAULT_AGENT, DOCS, ...NON_WRITERS, 'backend-agent', 'frontend-agent', 'mobile-agent',
+    'data-agent', 'devops-agent', 'quality-agent']);
 const SEARCH_BUDGET_MS = 8000;
 const USER_CHECKS = 'A conferência visual da interface é só do usuário, na aplicação local. Declare NÃO VALIDADO e informe o que ele deve olhar.';
 const IS_WINDOWS = process.platform === 'win32';
@@ -198,7 +199,7 @@ const mentionsVault = (ctx, text) => {
     const plain = unify(String(text ?? ''));
     return ctx.vaultTexts.some((item) => plain.includes(item)) || plain.includes(ctx.vaultTexts[1].replace(/^([a-z]):/, '/$1'));
 };
-const refuseVault = () => deny('Só o vault-keeper-agent acessa o vault. Peça a consulta ou a gravação pelo tech-lead-agent.');
+const refuseVault = () => deny('Só o vault-agent acessa o vault. Peça a consulta ou a gravação pelo tech-lead-agent.');
 
 function checkVaultReach(ctx, path, recursive) {
     if (isInside(path, ctx.vault) || (recursive && isInside(ctx.vault, path))) refuseVault();
@@ -224,8 +225,8 @@ const PROJECT_FILE = /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json|composer\
 function checkWrite(ctx, rawPath, text = '') {
     const path = realPath(rawPath, ctx.cwd);
     if (isSecret(path) || isSecret(String(rawPath))) deny('Arquivo de segredo não pode ser criado nem alterado pelo time. Use o .env.example.');
-    if (ctx.agent === KEEPER) {
-        if (!isInside(path, ctx.vault)) deny('O vault-keeper-agent só escreve dentro do vault.');
+    if (ctx.agent === VAULT_AGENT) {
+        if (!isInside(path, ctx.vault)) deny('O vault-agent só escreve dentro do vault.');
         if (/(^|[\\/])\.git([\\/]|$)/i.test(relative(ctx.vault, path))) deny('O time não usa git no vault.');
         return;
     }
@@ -242,7 +243,7 @@ function checkWrite(ctx, rawPath, text = '') {
         return;
     }
     if (/(^|\/)\.claude(\/|$)/i.test(rel)) deny('Especialista não altera a configuração do Claude Code.');
-    if (ctx.agent === QA && (CODE_FILE.test(rel) || PROJECT_FILE.test(rel) || runGit(ctx.project, 'ls-files', '--', rel || '.'))) deny('O qa-agent não altera código, testes nem arquivo do projeto. Pelo terminal, prepara só dados fictícios e registros da execução. Devolva a falha ao tech-lead-agent.');
+    if (ctx.agent === QUALITY && (CODE_FILE.test(rel) || PROJECT_FILE.test(rel) || runGit(ctx.project, 'ls-files', '--', rel || '.'))) deny('O quality-agent não altera código, testes nem arquivo do projeto. Pelo terminal, prepara só dados fictícios e registros da execução. Para analisar um resultado, passe o script direto ao interpretador, sem criar arquivo. Devolva a falha ao tech-lead-agent.');
     if (ctx.agent === DOCS && !isDocumentation(rel)) deny('O docs-agent só altera a documentação do repositório.');
 }
 
@@ -254,7 +255,7 @@ const globBase = (pattern) => {
 
 function checkFileTool(ctx, tool, input) {
     if (tool === 'Write' || tool === 'Edit' || tool === 'NotebookEdit') {
-        if (ctx.agent === QA) deny('O qa-agent não escreve arquivos. Dados fictícios são preparados pelo terminal.');
+        if (ctx.agent === QUALITY) deny('O quality-agent não escreve arquivos. Dados fictícios são preparados pelo terminal.');
         const path = input.file_path ?? input.notebook_path;
         if (!path) deny('Escrita sem caminho de arquivo.');
         checkWrite(ctx, path, input.content ?? input.new_string ?? input.new_source);
@@ -264,19 +265,19 @@ function checkFileTool(ctx, tool, input) {
         if (!input.file_path) deny('Leitura sem caminho de arquivo.');
         const path = realPath(input.file_path, ctx.cwd);
         if (isSecret(path) || isSecret(input.file_path)) deny('Arquivo de segredo não pode ser lido pelo time.');
-        if (ctx.agent === KEEPER) { if (!isInside(path, ctx.vault)) deny('O vault-keeper-agent só lê dentro do vault.'); return; }
+        if (ctx.agent === VAULT_AGENT) { if (!isInside(path, ctx.vault)) deny('O vault-agent só lê dentro do vault.'); return; }
         checkVaultReach(ctx, path, false);
         return;
     }
     const root = realPath(input.path ?? '.', ctx.cwd);
     const scope = tool === 'Glob' ? realPath(globBase(input.pattern ?? ''), root) : root;
     const climbs = tool === 'Glob' && /(^|[\\/{,])\.\.([\\/]|$)/.test(input.pattern ?? '');
-    if (ctx.agent === KEEPER) {
-        if (!isInside(root, ctx.vault) || !isInside(scope, ctx.vault) || climbs) deny('O vault-keeper-agent só busca dentro do vault.');
+    if (ctx.agent === VAULT_AGENT) {
+        if (!isInside(root, ctx.vault) || !isInside(scope, ctx.vault) || climbs) deny('O vault-agent só busca dentro do vault.');
         if (tool === 'Glob') return;
     }
     if (tool === 'Glob') { checkVaultReach(ctx, root, true); checkVaultReach(ctx, scope, true); return; }
-    if (ctx.agent === KEEPER) {
+    if (ctx.agent === VAULT_AGENT) {
         const found = findSecret(root, makeFilter(splitGlobs(input.glob)));
         if (found) deny(`A busca alcança um arquivo que pode conter segredo (${found}). Refaça com exclusão explícita.`);
         return;
@@ -459,7 +460,7 @@ function readOptions(words, valued = []) {
 
 const GIT_READ = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse', 'check-ignore', 'ls-remote', 'merge-base',
     'describe', 'cat-file', 'grep', 'shortlog', 'rev-list', 'show-ref', 'for-each-ref', 'ls-tree', 'diff-tree', 'version', 'help', 'reflog', 'whatchanged']);
-const GIT_READ_ONLY_AGENTS = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse', 'grep', 'merge-base', 'ls-tree', 'rev-list']);
+const GIT_READ_ONLY_AGENTS = new Set(['status', 'diff', 'log', 'show', 'blame', 'ls-files', 'rev-parse', 'grep', 'merge-base', 'ls-tree', 'rev-list', 'check-ignore']);
 const GIT_SUMMARY = /^--(stat|shortstat|numstat|dirstat|compact-summary|summary|name-only|name-status|no-patch|quiet|exit-code)(=|$)|^-s$/;
 const GIT_PATCH = /^(-[a-z]*p|-u|-c|-m|-W|-U\d*|-L.*)$|^--(pat|unif|cc|word-diff|color-words|func|bin)/;
 const BRANCH_NAME = /^(feature|hotfix)\/[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -516,6 +517,7 @@ function checkGit(ctx, words, state) {
         if (sub !== 'check-ignore') checkPathWords(ctx, args);
         return;
     }
+    if (readOnly && GIT_READ.has(sub)) deny(`git ${sub} não está na lista permitida ao ${ctx.agent}.`);
     if (ctx.agent !== LEAD) deny('Só o tech-lead-agent usa git de escrita. Devolva a alteração sem commit.');
     if (!isInside(realPath('.', cwd), ctx.project)) deny('Git de escrita só na pasta do projeto.');
 
@@ -596,17 +598,6 @@ function checkCommit(ctx, args, cwd, state) {
     const branch = runGit(cwd, 'symbolic-ref', '--short', 'HEAD');
     if (!branch || !BRANCH_NAME.test(branch)) deny('Commit só em branch feature/ ou hotfix/.');
     ctx.asks.push(`Confirma o commit "${subject}" na branch ${branch}?`);
-}
-
-function checkGh(ctx, words) {
-    const { operands } = readOptions(words.slice(1), ['-R', '--repo']);
-    const action = operands.slice(0, 2).join(' ').toLowerCase();
-    if (ctx.agent === LEAD && action === 'pr diff' && !words.includes('--name-only')) deny('O tech-lead-agent não lê o diff, que é validado pelo reviewer-agent. Use --name-only.');
-    if (/^(pr (view|list|diff|checks|status)|(auth|run|repo|issue|release|workflow) (status|view|list)|status|version|help)\b/.test(action) || words[1] === '--version') return;
-    if (ctx.agent !== LEAD) deny('Só o tech-lead-agent publica no repositório remoto.');
-    if (action !== 'pr create' && action !== 'pr merge') deny(`gh ${action} não é permitido ao time.`);
-    if (words.some((word) => /^(--body-file|-F)/.test(word) || word.includes('$('))) deny('O texto do PR precisa estar escrito no comando, com --title e --body.');
-    ctx.asks.push(action === 'pr create' ? 'Confirma a abertura do PR?' : `Confirma o merge do PR (${words.join(' ')})?`);
 }
 
 const RUNNERS = new Set(['npx', 'bunx', 'pnpm', 'yarn', 'npm', 'bun', 'poetry', 'uv', 'uvx', 'pipenv', 'bundle', 'python', 'python3', 'py', 'php', 'docker', 'docker-compose', 'podman', 'corepack']);
@@ -945,6 +936,22 @@ function isCompileOrLint(ctx, words) {
     return isCheckTool(ctx, words);
 }
 
+const AUDIT_OPTION = /^(--json|--audit-level=\w+|--omit=\w+)$/;
+
+function isAuditQuery(words) {
+    if (words[0] !== 'npm' || words[1] !== 'audit') return false;
+    const { options, operands } = readOptions(words.slice(2), ['--audit-level', '--omit']);
+    return !operands.length && options.every(({ name, value }) => AUDIT_OPTION.test(value === undefined ? name : `${name}=${value}`));
+}
+
+function isAudit(ctx, words) {
+    if (!isInside(realPath('.', ctx.cwd), ctx.project)) return false;
+    if (isAuditQuery(words)) return true;
+    if (words.length !== 3 || words[0] !== 'npm' || words[1] !== 'run' || words[2] !== 'audit') return false;
+    const scripts = packageScripts(ctx, '.');
+    return typeof scripts.audit === 'string' && !scripts.preaudit && !scripts.postaudit && isAuditQuery(scripts.audit.trim().split(/\s+/));
+}
+
 const TEST_RUNNERS = /^(jest|vitest|mocha|ava|karma|pytest|tox|nox|rspec|phpunit|pest|behave|cucumber|cucumber-js|ctest)$/;
 const TEST_VERBS = /^(go|cargo|dotnet|flutter|dart|mix|deno|bun|ng|make|just|task|rake|artisan|turbo|nx|lerna|swift|sbt|react-scripts|playwright|detox|maestro)$/;
 const TEST_SCRIPT = /(^|[:-])(t|tests?|e2e|spec)($|[:-])/;
@@ -1183,13 +1190,35 @@ function checkBrowser(ctx, words, segment) {
     if (/^(tech-lead|frontend|mobile)-agent$/.test(ctx.agent) && startsApp(direct)) deny(`O ${ctx.agent} não sobe a aplicação: quem sobe é o usuário. ${USER_CHECKS}`);
 }
 
+const VARIABLE_CHANGES = /^(unset|read|export|declare|typeset|local|readonly|mapfile|readarray|eval|source|let|printf|for)$/;
+
+function trackVariables(state, segment, words) {
+    if (words.length) {
+        if (segment.words.some((word) => VARIABLE_CHANGES.test(word) || word === '.')) state.variables.clear();
+        return;
+    }
+    for (const word of segment.words) {
+        const [, name, value] = /^([A-Za-z_]\w*)=([\s\S]*)$/.exec(word) ?? [];
+        if (!name || segment.grouped || segment.piped || /[$`]/.test(value)) state.variables.delete(name ?? word.split(/\+?=/)[0]);
+        else state.variables.set(name, value);
+    }
+}
+
+function expandWords(state, words) {
+    return words.flatMap((word) => {
+        const [, plain, braced] = /^\$(?:(\w+)|\{(\w+)\})$/.exec(word) ?? [];
+        const value = state.variables.get(plain ?? braced);
+        return value === undefined ? [word] : value.split(/\s+/).filter(Boolean);
+    });
+}
+
 function askForTests(ctx, words) {
-    const run = ctx.agent === QA ? null : testRun(ctx, words);
+    const run = ctx.agent === QUALITY ? null : testRun(ctx, words);
     if (!run) return;
     const command = words.join(' ');
     const question = run === 'selected'
         ? `Aprova a execução dos testes criados? O ${ctx.agent} vai rodar só os testes indicados no comando: ${command}`
-        : `ATENÇÃO, SUÍTE COMPLETA: o ${ctx.agent} quer rodar todos os testes, o que é papel só do qa-agent. Aprova mesmo assim? Comando: ${command}`;
+        : `ATENÇÃO, SUÍTE COMPLETA: o ${ctx.agent} quer rodar todos os testes, o que é papel só do quality-agent. Aprova mesmo assim? Comando: ${command}`;
     if (!ctx.asks.includes(question)) ctx.asks.push(question);
 }
 
@@ -1205,9 +1234,9 @@ function analyzeSegment(ctx, segment, shell, state) {
     if (READ_ONLY_SHELL.has(ctx.agent)) {
         const plain = words.length === original.length && !segment.grouped;
         const reads = (READERS[shell].has(name) && isSafeRead(name, args) || name === 'git' || isVersionQuery(words)) && !segment.words[0]?.includes('/');
-        const checks = ctx.agent === REVIEWER && words.length > 0 && isCompileOrLint(ctx, words);
+        const checks = ctx.agent === REVIEWER && words.length > 0 && isCompileOrLint(ctx, words) || ctx.agent === SECURITY && isAudit(ctx, words);
         if (!plain || !(reads || checks)) {
-            deny(`Comando fora da lista permitida ao ${ctx.agent}${ctx.agent === REVIEWER ? ', que só lê, compila e roda lint, sem testes e sem correção automática' : ', que usa o shell só para leitura'}: "${original.slice(0, 4).join(' ').slice(0, 80)}". Use Read, Grep e Glob, ou comandos simples de leitura, sem laço, variável ou substituição.`);
+            deny(`Comando fora da lista permitida ao ${ctx.agent}${ctx.agent === REVIEWER ? ', que só lê, compila e roda lint, sem testes e sem correção automática' : ', que usa o shell só para leitura'}: "${original.slice(0, 4).join(' ').slice(0, 80)}". Use Read, Grep e Glob, ou comandos simples de leitura, sem laço, variável ou substituição.${/^[gm]?awk$/.test(name) ? ' Para separar colunas, use cut.' : ''}`);
         }
         if (redirects.some(({ operator, target }) => operator.startsWith('>') && !DEVICES.test(target))) deny(`O ${ctx.agent} não grava arquivos.`);
         if (name === 'rg' && args.some((arg) => /^(--pre|--hostname-bin|--search-zip|-[a-zA-Z]*z)/.test(arg))) deny('Esta opção do rg executa outro programa e não é permitida.');
@@ -1218,6 +1247,7 @@ function analyzeSegment(ctx, segment, shell, state) {
         if (operator.startsWith('>')) checkWrite(ctx, target, original.join(' '));
         else if (operator === '<') checkPathWords(ctx, [target]);
     }
+    if (shell === 'Bash') trackVariables(state, segment, words);
     if (!words.length) { checkPathWords(ctx, original); return; }
 
     checkBrowser(ctx, words, segment);
@@ -1258,9 +1288,9 @@ function analyzeSegment(ctx, segment, shell, state) {
         return;
     }
     if (name === 'git') { checkGit(ctx, words, state); return; }
-    if (name === 'gh') { checkGh(ctx, words); return; }
+    if (name === 'gh') deny('O time não abre, altera nem integra PR. Isso é feito só por você, no GitHub.');
 
-    askForTests(ctx, words);
+    askForTests(ctx, expandWords(state, words));
     if (!testRun(ctx, words)) checkOwner(ctx, words);
     const isPipedDelete = segment.source && /^(remove-item|ri|rm|del|erase|rd|rmdir)$/.test(name) && segment.source.args.some((arg) => /^-(r|recurse)/i.test(arg));
     for (let index = 0; index < words.length; index += 1) {
@@ -1286,6 +1316,8 @@ function analyzeSegment(ctx, segment, shell, state) {
 function analyzeShell(ctx, source, shell, state) {
     if (state.depth > 8) deny('Comando aninhado demais para ser conferido.');
     state.depth += 1;
+    const outerVariables = state.variables;
+    state.variables = new Map();
     const { segments, nested } = parseShell(source.replace(/\r\n/g, '\n'), shell);
     if (READ_ONLY_SHELL.has(ctx.agent) && nested.length) deny(`Substituição de comando não é permitida ao ${ctx.agent}.`);
     segments.forEach((segment, index) => {
@@ -1299,12 +1331,13 @@ function analyzeShell(ctx, source, shell, state) {
         analyzeSegment(ctx, segment, shell, state);
     });
     for (const inner of nested) analyzeShell(ctx, inner, shell, state);
+    state.variables = outerVariables;
     state.depth -= 1;
 }
 
 function checkShell(ctx, tool, command = '') {
-    if (ctx.agent === KEEPER) deny('O vault-keeper-agent não usa o shell.');
-    if (mentionsVault(ctx, command)) deny('O comando cita o vault. Só o vault-keeper-agent o acessa, e nada do projeto pode citá-lo.');
+    if (ctx.agent === VAULT_AGENT) deny('O vault-agent não usa o shell.');
+    if (mentionsVault(ctx, command)) deny('O comando cita o vault. Só o vault-agent o acessa, e nada do projeto pode citá-lo.');
     if (/\[(system\.)?io\.(file|directory)(info)?\]::(write|append|delete|copy|move|create|replace|open)/i.test(command)) {
         deny('Use as ferramentas de arquivo em vez de gravar pelo .NET.');
     }

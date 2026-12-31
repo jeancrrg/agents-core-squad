@@ -1,11 +1,11 @@
-# vault-keeper-agent
+# vault-agent
 
-Especificação deste agente. O Claude Code cria `src/agents/vault-keeper-agent.md` a partir dela e da ficha, seguindo o [guia de criação](README.md).
+Especificação deste agente. O Claude Code cria `src/agents/vault-agent.md` a partir dela e da ficha, seguindo o [guia de criação](README.md).
 
 | | |
 |---|---|
 | Grupo | Núcleo |
-| Contrato de origem | [ficha](../fichas-nucleo.md#7-vault-keeper-agent), aceita com validação na implementação (P12) |
+| Contrato de origem | [ficha](../fichas-nucleo.md#7-vault-agent), aceita com validação na implementação (P12) |
 | Papel no time | especialista |
 
 O texto em fundo cinza é conteúdo aprovado e entra no arquivo do agente como está.
@@ -15,7 +15,7 @@ O texto em fundo cinza é conteúdo aprovado e entra no arquivo do agente como e
 **Nome do agente**
 
 ```text
-vault-keeper-agent
+vault-agent
 ```
 
 **Descrição curta**
@@ -351,10 +351,10 @@ Ler e gravar notas só dentro do vault.
 
 ## Cabeçalho do arquivo
 
-O arquivo `src/agents/vault-keeper-agent.md` começa com este cabeçalho, entre linhas `---`:
+O arquivo `src/agents/vault-agent.md` começa com este cabeçalho, entre linhas `---`:
 
 ```yaml
-name: vault-keeper-agent
+name: vault-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Consulta e grava o conhecimento dos projetos no vault."
 model: sonnet
 tools: Read, Grep, Glob, Write, Edit
@@ -383,7 +383,7 @@ Etapa 1: consulte o vault e resuma. Após as aprovações 1 e 3: grave só o con
 
 ## Conferência
 
-- [ ] `name` do arquivo é `vault-keeper-agent`
+- [ ] `name` do arquivo é `vault-agent`
 - [ ] `model` é `sonnet`
 - [ ] `description` começa com "Use somente quando acionado pelo tech-lead-agent"
 - [ ] `tools`, `effort`, `maxTurns` e `hooks` iguais aos deste arquivo

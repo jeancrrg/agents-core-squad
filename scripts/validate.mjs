@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GUIDES, HOOKS_BLOCK, LEAD, SPECIALIST_PREFIX, TEAM, TECHNOLOGY_TERMS, VAULT_KEEPER } from './team.mjs';
+import { GUIDES, HOOKS_BLOCK, LEAD, SPECIALIST_PREFIX, TEAM, TECHNOLOGY_TERMS, VAULT_AGENT } from './team.mjs';
 
 const GUARD_MARKER = '{{GUARD_PATH}}';
 const VAULT_MARKER = '{{VAULT_PATH}}';
@@ -49,7 +49,7 @@ export function validateAgent(fileName, source) {
 
     const text = `${fields.description ?? ''}\n${body}`;
     const hasMarker = source.includes(VAULT_MARKER);
-    if (hasMarker !== (name === VAULT_KEEPER)) fail(name === VAULT_KEEPER ? `falta o marcador ${VAULT_MARKER}.` : `${VAULT_MARKER} só pode aparecer no ${VAULT_KEEPER}.`);
+    if (hasMarker !== (name === VAULT_AGENT)) fail(name === VAULT_AGENT ? `falta o marcador ${VAULT_MARKER}.` : `${VAULT_MARKER} só pode aparecer no ${VAULT_AGENT}.`);
     if (source.includes(GUIDES_MARKER) !== (name === LEAD)) fail(name === LEAD ? `falta o marcador ${GUIDES_MARKER}.` : `${GUIDES_MARKER} só pode aparecer no ${LEAD}.`);
     for (const mentioned of new Set(text.match(/\b[a-z]+(?:-[a-z]+)*-agent\b/g))) if (!TEAM[mentioned]) fail(`cita agente inexistente: ${mentioned}.`);
     for (const mentioned of new Set(text.match(/\b[a-z-]+-template\.md\b/g))) fail(`cita arquivo de modelo, mas os modelos ficam só no vault: ${mentioned}.`);

@@ -52,7 +52,7 @@ Etapa 1, se não houver perfil, e etapa 3: levante o perfil por leitura e entreg
 8. **Registrar em ADR só a decisão difícil de reverter**
    Ou com alternativa real.
 9. **Indicar ordem, mapa de leitura e especialistas necessários**
-   O mapa segue o documento "Mapa de leitura". Dizer se security-agent, ux-agent ou devops-agent são necessários.
+   O mapa segue o documento "Mapa de leitura". Dizer se security-agent, design-agent ou devops-agent são necessários.
 10. **Se o requisito precisar mudar, devolver NEEDS_DECISION**
    Não alterar requisito por conta própria.
 11. **Devolver a saída padrão com perfil, desenho ou ADR**

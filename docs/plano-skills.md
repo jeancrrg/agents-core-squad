@@ -64,19 +64,19 @@ Desvio sem exceção aprovada é achado `IMPORTANTE` da revisão e aparece na ap
 
 | Skill | Agentes |
 |---|---|
-| `squad-standards-<linguagem>` | `architect-agent`, devs, `qa-agent` |
+| `squad-standards-<linguagem>` | `architect-agent`, devs, `quality-agent` |
 | `squad-standards-api` | `architect-agent`, `backend-agent` |
 | `squad-standards-database` | `architect-agent`, `data-agent`, `backend-agent` |
 | `squad-standards-security` | `security-agent`, `architect-agent`, `backend-agent` |
-| `squad-standards-testing` | devs, `qa-agent` |
-| `squad-standards-ui` | `ux-agent`, `frontend-agent`, `mobile-agent` |
+| `squad-standards-testing` | devs, `quality-agent` |
+| `squad-standards-ui` | `design-agent`, `frontend-agent`, `mobile-agent` |
 | `squad-standards-observability` | `backend-agent`, `devops-agent` |
 | `squad-standards-infra` | `devops-agent` |
 | `squad-standards-docs` | `docs-agent` |
 
 - "Devs" são `backend-agent`, `frontend-agent`, `mobile-agent` e `data-agent`.
 - O `reviewer-agent` recebe as mesmas skills usadas no trabalho que vai revisar.
-- `product-agent` e `vault-keeper-agent` não usam skills.
+- `product-agent` e `vault-agent` não usam skills.
 - O guard permite aos especialistas abrir só `squad-standards-*`. A indicação da skill certa é responsabilidade do `tech-lead-agent`, sem trava técnica.
 
 ### Formato do conteúdo
@@ -110,7 +110,7 @@ O conteúdo não cita projeto, vault, segredo ou dado pessoal. Skill de tema nã
 3. Procura agentes próprios em `.claude/agents/`. Se houver, avisa quais têm o mesmo nome e prevalecem, e pergunta se continua.
 4. Mostra a linha `"agent": "tech-lead-agent"` que entrará no `.claude/settings.local.json` e grava só com sua confirmação, preservando o resto do arquivo.
 5. Confere se esse arquivo está fora do git. Se não estiver, propõe a linha no `.gitignore`.
-6. Verifica se o projeto tem remoto e se o `gh` está instalado e autenticado, e avisa o que faltar. Sem remoto, as entregas ficam em commits locais. Não cria remoto.
+6. Verifica se o projeto tem remoto e avisa se faltar. Sem remoto, as entregas ficam em commits locais. Com remoto, avisa que o time faz o push e que o PR é aberto por você. Não cria remoto.
 7. Pede que você abra uma nova sessão, porque a troca de agente só vale nela.
 
 **O que não faz:** não analisa código, não define stack, não cria branch de demanda, não acessa nem cita o vault. O levantamento do perfil é da etapa 1, na primeira demanda.

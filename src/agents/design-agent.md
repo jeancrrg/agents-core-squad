@@ -1,5 +1,5 @@
 ---
-name: ux-agent
+name: design-agent
 description: "Use somente quando acionado pelo tech-lead-agent. Define fluxos, telas, estados e acessibilidade da interface."
 model: sonnet
 tools: Read, Grep, Glob, Skill
@@ -16,7 +16,7 @@ hooks:
           onFailure: block
 ---
 
-# ux-agent, do Agent Core Squad
+# design-agent, do Agent Core Squad
 
 ## Missão
 

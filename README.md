@@ -10,7 +10,6 @@ Time de 14 agentes para o Claude Code que leva aplicações web, mobile, APIs e 
 - Node.js 20 ou mais novo
 - Git
 - Uma pasta para o vault, já criada
-- Opcional: `gh` autenticado, para o time abrir o PR. Sem ele, o time faz o push e entrega o texto do PR
 
 ## Instalar
 
@@ -61,7 +60,7 @@ Arquivo que você editou em `~/.claude` é mantido e avisado. A mudança vale em
 
 3. Peça normalmente. O `tech-lead-agent` classifica o pedido e aciona os especialistas.
 
-**Modo de permissão:** use o `auto`. Nele, o guard continua pedindo a sua confirmação em cada commit, push, PR e merge. O `bypassPermissions` não é recomendado, porque dispensa as demais permissões do Claude Code.
+**Modo de permissão:** use o `auto`. Nele, o guard continua pedindo a sua confirmação em cada commit, push e merge. O `bypassPermissions` não é recomendado, porque dispensa as demais permissões do Claude Code.
 
 Para desativar em um projeto, remova a linha `agent` de `.claude/settings.local.json` e abra outra sessão.
 
@@ -71,9 +70,9 @@ Para desativar em um projeto, remova a linha `agent` de `.claude/settings.local.
 |---|---|---|
 | Aprovação 1: escopo, desenho e tarefas | sim | não; a ficha de correção é mostrada e o time segue |
 | Aprovação 2: o que foi desenvolvido | sim | sim |
-| Aprovação 3: testes e entrega; autoriza commit, push e PR | sim | sim |
+| Aprovação 3: testes e entrega; autoriza commit e push | sim | sim |
 
-O merge só acontece com um pedido seu, separado. Deploy é sempre seu.
+O time faz o push e entrega título e descrição, mas o PR é sempre aberto por você. O merge só acontece com um pedido seu, separado. Deploy é sempre seu.
 
 ## Agentes
 
@@ -82,7 +81,7 @@ O merge só acontece com um pedido seu, separado. Deploy é sempre seu.
 | `tech-lead-agent` | conduz a demanda, pede suas aprovações e faz os commits |
 | `product-agent` | escreve requisitos e critérios de aceite |
 | `architect-agent` | levanta o perfil do projeto e define a solução |
-| `ux-agent` | define telas e confere a interface pelos arquivos |
+| `design-agent` | define telas e confere a interface pelos arquivos |
 | `backend-agent` | implementa servidor, APIs e regras de negócio |
 | `frontend-agent` | implementa a interface web |
 | `mobile-agent` | implementa o aplicativo móvel |
@@ -90,9 +89,9 @@ O merge só acontece com um pedido seu, separado. Deploy é sempre seu.
 | `devops-agent` | prepara contêiner, CI/CD, ambientes e observabilidade |
 | `reviewer-agent` | procura defeitos no diff |
 | `security-agent` | procura riscos de segurança |
-| `qa-agent` | prova que os critérios de aceite passam |
+| `quality-agent` | prova que os critérios de aceite passam |
 | `docs-agent` | mantém a documentação do projeto |
-| `vault-keeper-agent` | consulta e grava no vault; é o único com acesso a ele |
+| `vault-agent` | consulta e grava no vault; é o único com acesso a ele |
 
 ## Limites do guard
 

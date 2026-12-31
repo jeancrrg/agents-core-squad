@@ -12,8 +12,8 @@ Os 14 são criados de uma só vez. Os grupos só organizam as fichas.
 
 | Grupo | Agentes |
 |---|---|
-| Núcleo | [tech-lead-agent](tech-lead-agent.md), [product-agent](product-agent.md), [architect-agent](architect-agent.md), [backend-agent](backend-agent.md), [reviewer-agent](reviewer-agent.md), [qa-agent](qa-agent.md), [vault-keeper-agent](vault-keeper-agent.md) |
-| Complementares | [frontend-agent](frontend-agent.md), [mobile-agent](mobile-agent.md), [data-agent](data-agent.md), [ux-agent](ux-agent.md), [security-agent](security-agent.md), [devops-agent](devops-agent.md), [docs-agent](docs-agent.md) |
+| Núcleo | [tech-lead-agent](tech-lead-agent.md), [product-agent](product-agent.md), [architect-agent](architect-agent.md), [backend-agent](backend-agent.md), [reviewer-agent](reviewer-agent.md), [quality-agent](quality-agent.md), [vault-agent](vault-agent.md) |
+| Complementares | [frontend-agent](frontend-agent.md), [mobile-agent](mobile-agent.md), [data-agent](data-agent.md), [design-agent](design-agent.md), [security-agent](security-agent.md), [devops-agent](devops-agent.md), [docs-agent](docs-agent.md) |
 
 ## O que cada template define
 
@@ -57,4 +57,4 @@ Os rótulos do template, como "Título", "Detalhe" e "Gatilho", são só organiz
 - **`hooks` é obrigatório.** Sem ele, o `guard.mjs` não roda e nenhuma permissão é imposta. Ele declara `onFailure: block` e `timeout: 15`. A "Liberdade" descrita em Ferramentas é só orientação em texto.
 - **Especialista não pede aprovação a você.** Subagente não usa `AskUserQuestion`. As aprovações são do `tech-lead-agent`, e as confirmações, do guard.
 - **`tech-lead-agent` não declara `model`, `effort` nem `maxTurns`,** para usar os da sessão.
-- **Nome e caminho do vault não aparecem.** O `vault-keeper-agent` traz só o marcador `{{VAULT_PATH}}`, e o instalador grava o caminho real na sua máquina.
+- **Nome e caminho do vault não aparecem.** O `vault-agent` traz só o marcador `{{VAULT_PATH}}`, e o instalador grava o caminho real na sua máquina.

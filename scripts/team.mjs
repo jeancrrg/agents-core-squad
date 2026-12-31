@@ -10,19 +10,19 @@ export const SPECIALISTS = {
     'architect-agent': specialist(RESEARCHER, 'high', 40, 'opus'),
     'backend-agent': specialist(DEV, 'medium', 60),
     'reviewer-agent': specialist(CHECKER, 'high', 40),
-    'qa-agent': specialist(CHECKER, 'medium', 60),
-    'vault-keeper-agent': specialist('Read, Grep, Glob, Write, Edit', 'medium', 40),
+    'quality-agent': specialist(CHECKER, 'medium', 60),
+    'vault-agent': specialist('Read, Grep, Glob, Write, Edit', 'medium', 40),
     'frontend-agent': specialist(DEV, 'medium', 60),
     'mobile-agent': specialist(DEV, 'medium', 60),
     'data-agent': specialist(DEV, 'medium', 60),
-    'ux-agent': specialist('Read, Grep, Glob, Skill', 'medium', 30),
+    'design-agent': specialist('Read, Grep, Glob, Skill', 'medium', 30),
     'security-agent': specialist(RESEARCHER, 'high', 40),
     'devops-agent': specialist(DEV, 'medium', 60),
     'docs-agent': specialist(EXECUTOR, 'medium', 30),
 };
 
 export const LEAD = 'tech-lead-agent';
-export const VAULT_KEEPER = 'vault-keeper-agent';
+export const VAULT_AGENT = 'vault-agent';
 
 export const TEAM = {
     [LEAD]: {

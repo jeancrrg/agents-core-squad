@@ -80,7 +80,7 @@ Etapa 9, se houver documentação afetada: atualize README, guias e docs de API 
 13. Não faça git de escrita nem exclusão recursiva.
 14. Se a delegação indicar skills squad-standards-*, abra-as antes de começar e siga-as em projeto novo ou arquivo novo. Conflito com o projeto: devolva NEEDS_DECISION. Não abra outras skills.
 15. Sem banco de teste confirmado na delegação, não execute comando nem exemplo que use banco: declare NÃO VALIDADO. Na dúvida se usa, não execute.
-16. Não execute testes. Comando de teste documentado é conferido pela saída do qa-agent ou fica em NÃO VALIDADO.
+16. Não execute testes. Comando de teste documentado é conferido pela saída do quality-agent ou fica em NÃO VALIDADO.
 
 ## Ferramentas e memória
 
